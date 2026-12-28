@@ -20,7 +20,7 @@
 :root{color-scheme:light dark;--h:285;--bg:light-dark(#fff,oklch(.18 .03 var(--h)));--ink:light-dark(oklch(.22 .06 var(--h)),#f4f2fc);--soft:light-dark(oklch(.47 .05 var(--h)),oklch(.77 .05 var(--h)));--field:light-dark(oklch(.82 .1 var(--h)),oklch(.35 .11 var(--h)));--tint:light-dark(oklch(.955 .025 var(--h)),oklch(.25 .045 var(--h)));--line:light-dark(oklch(.88 .035 var(--h)),oklch(.37 .06 var(--h)));--hot:light-dark(oklch(.54 .2 calc(var(--h) + 110)),oklch(.8 .13 calc(var(--h) + 110)));--hotink:light-dark(#fff,oklch(.2 .06 calc(var(--h) + 110)));--board:light-dark(oklch(.22 .06 var(--h)),oklch(.55 .12 var(--h)))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
+[hidden]{display:none!important}.veil body,.veil dialog{visibility:hidden}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -141,7 +141,7 @@ input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;disp
 .o-anime .spine::before{opacity:.85;background-size:cover}.o-anime .spine em{color:#fff;text-shadow:0 1px 4px #000c,0 0 2px #000}.o-anime .front::after,.o-anime .spine i{content:"";position:absolute;inset:0;border:2px solid;border-image:linear-gradient(135deg,#ffe9a8,#ff9fd0,#9fd8ff,#ffe9a8) 1}.o-anime .front::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,#fff0 35%,#ffb8e855 45%,#b8e6ff55 55%,#fff0 65%)}
 .o-other .front,.o-food .front,.o-podcast .front{border-radius:3px}
 .o-music .front,.o-podcast .front{box-shadow:inset 6px 0 0 #0005}
-.bx .sd{position:absolute;bottom:-7px;left:calc(var(--T)*-1);width:calc(var(--T) + 8px);height:12px;background:radial-gradient(closest-side,#0007,#0000);transform:translateZ(-1px)}
+.bx .sd{position:absolute;bottom:-7px;left:calc(var(--T)*-1);width:calc(var(--T) + 8px);height:12px;background:radial-gradient(closest-side,#0007,#0000)}
 .fcap{position:absolute;z-index:99;inset:auto 16px 6px;text-align:center;font-weight:750;line-height:1.2;pointer-events:none}.fcap span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.fcap small{display:block;font-size:13px;font-weight:550;color:var(--soft)}
 .lg .fcap{left:50%;right:auto;bottom:18px;width:min(330px,calc(100vw - 32px));transform:translateX(-50%);pointer-events:auto;text-align:left;border-radius:22px;padding:14px 16px;background:light-dark(#fffc,#1b1826c4);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 10px 34px #0003,inset 0 0 0 1px light-dark(#fff9,#fff2);font-size:18px}
 .lg .fcap .p{font-size:14px;font-weight:500;color:var(--soft);margin-top:4px;-webkit-line-clamp:2}.lg .fcap .row{justify-content:space-between;margin-top:8px;flex-wrap:nowrap}.fcap.in>*{animation:rise .38s cubic-bezier(.2,.9,.25,1.15)}
@@ -154,6 +154,7 @@ nav{inset:auto 12px calc(10px + env(safe-area-inset-bottom))!important;max-width
 nav .add{transform:none!important;border-radius:50%!important;background:linear-gradient(140deg,oklch(.72 .19 calc(var(--h) + 110)),oklch(.55 .22 calc(var(--h) + 30)))!important;color:#fff!important}
 button{transition:scale .25s cubic-bezier(.2,1.6,.4,1)}button:active{scale:.95}.bx:active,.flow button:active{scale:1}
 #sheet,#ask{transition:translate .42s cubic-bezier(.2,.95,.25,1),opacity .25s,overlay .42s allow-discrete,display .42s allow-discrete}#sheet:not([open]){translate:0 100%}#ask:not([open]){opacity:0;translate:0 24px}@starting-style{#sheet[open]{translate:0 100%}#ask[open]{opacity:0;translate:0 24px}}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.week button{display:grid;gap:7px;align-content:start;text-align:center;font-size:13px;font-weight:650;color:var(--soft);min-height:80px}.week i{display:block;aspect-ratio:2/3;border-radius:6px;background:var(--tint)}.week .now-day{color:var(--hot)}.week .now-day i{box-shadow:inset 0 0 0 2px var(--hot)}.week .ring{display:none}.week .cv,.week .cv.sq,.week .cv.gm{aspect-ratio:2/3}
 .enter>*{animation:rise .45s cubic-bezier(.2,.9,.25,1) backwards}.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(4){animation-delay:.15s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -191,10 +192,14 @@ const openDB = () => new Promise((ok, no) => {
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); r.onblocked = () => no(new Error('blocked'));
 });
 const mem = { items: new Map(), meta: new Map(), pics: new Map() };
-const tx = (store, mode, fn) => new Promise((ok, no) => {
+const connect = async () => { db = await openDB(); db.onversionchange = () => db.close(); };
+const run = (store, mode, fn) => new Promise((ok, no) => {
   const t = db.transaction(store, mode), r = fn(t.objectStore(store));
   t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error);
 });
+const tx = async (store, mode, fn) => { // iPhones sometimes drop the storage connection: reopen it and try once more
+  try { return await run(store, mode, fn); } catch (e) { if (!/InvalidState|Unknown/.test(e?.name)) throw e; await connect(); return run(store, mode, fn); }
+};
 /* With a passcode set, every record is stored as AES-GCM ciphertext. The random data key is itself locked by the passcode (PBKDF2). */
 let KEY = null, lockRec = null;
 const b64 = u => { let t = ''; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 32768) t += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(t); };
@@ -252,7 +257,7 @@ const key = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : uid();
 const pic = v => /^data:image\/(jpeg|png|webp|gif);base64,[\w+/=]+$/.test(v) ? v : '';
 const arr = v => Array.isArray(v) ? v : [];
 const stamp = v => typeof v === 'string' && !isNaN(Date.parse(v)) ? v : new Date().toISOString();
-const cleanItem = o => ({ id: key(o.id), kind: str(o.kind, 40) || 'other', title: str(o.title) || 'Untitled', by: str(o.by), year: num(o.year) || '', status: STAT.includes(o.status) ? o.status : 'want', rating: Math.min(10, Math.round(num(o.rating))), cover: pic(o.cover), pics: arr(o.pics).map(key), tags: arr(o.tags).map(t => str(t, 60)).filter(Boolean), started: date(o.started), finished: date(o.finished), at: num(o.at), of: num(o.of), seasons: arr(o.seasons).map(s => ({ name: str(s?.name, 80), eps: num(s?.eps), seen: num(s?.seen) })), again: num(o.again), notes: str(o.notes, 1e6), log: arr(o.log).map(l => ({ id: key(l?.id), date: date(l?.date) || today(), text: str(l?.text, 1e6), mins: num(l?.mins) })), tone: /^#[0-9a-f]{6}$/.test(o.tone) ? o.tone : '', fav: !!o.fav, pin: !!o.pin, sticky: str(o.sticky, 200), about: str(o.about, 5000), genres: arr(o.genres).map(t => str(t, 60)).filter(Boolean), src: str(o.src, 80), due: date(o.due), dueWhat: str(o.dueWhat, 200), x: Object.fromEntries(Object.entries(o.x && typeof o.x === 'object' ? o.x : {}).map(([k, v]) => [k, str(String(v), 2000)])), ex: !!o.ex, created: stamp(o.created), updated: stamp(o.updated) });
+const cleanItem = o => ({ id: key(o.id), kind: str(o.kind, 40) || 'other', title: str(o.title) || 'Untitled', by: str(o.by), year: num(o.year) || '', status: STAT.includes(o.status) ? o.status : 'want', rating: Math.min(10, Math.round(num(o.rating))), cover: pic(o.cover), pics: arr(o.pics).map(key), tags: arr(o.tags).map(t => str(t, 60)).filter(Boolean), started: date(o.started), finished: date(o.finished), at: num(o.at), of: num(o.of), seasons: arr(o.seasons).map(s => ({ name: str(s?.name, 80), eps: num(s?.eps), seen: num(s?.seen) })), again: num(o.again), notes: str(o.notes, 1e6), log: arr(o.log).map(l => ({ id: key(l?.id), date: date(l?.date) || today(), text: str(l?.text, 1e6), mins: num(l?.mins) })), tone: /^#[0-9a-f]{6}$/.test(o.tone) ? o.tone : '', fav: !!o.fav, pin: !!o.pin, sticky: str(o.sticky, 200), about: str(o.about, 5000), genres: arr(o.genres).map(t => str(t, 60)).filter(Boolean), src: str(o.src, 80), due: date(o.due), dueWhat: str(o.dueWhat, 200), x: Object.fromEntries(Object.entries(o.x && typeof o.x === 'object' ? o.x : {}).map(([k, v]) => [k, str(String(v), 2000)])), ex: !!o.ex, tried: date(o.tried), tries: num(o.tries), was: o.was && typeof o.was === 'object' && date(o.was.on) ? { on: o.was.on, at: num(o.was.at), seen: arr(o.was.seen).map(num), started: date(o.was.started), finished: date(o.was.finished) } : null, created: stamp(o.created), updated: stamp(o.updated) });
 const cleanCol = c => ({ id: key(c.id), name: str(c.name, 120) || 'Untitled', about: str(c.about, 2000), view: ['shelf', 'grid', 'list', 'timeline'].includes(c.view) ? c.view : 'shelf', sort: c.sort === 'manual' || SORT[c.sort] ? c.sort : 'manual', ids: arr(c.ids).filter(x => typeof x === 'string'), ex: !!c.ex, pin: !!c.pin, cover: pic(c.cover), rule: c.rule && typeof c.rule === 'object' ? { kind: str(c.rule.kind, 40), status: STAT.includes(c.rule.status) ? c.rule.status : '', rating: num(c.rule.rating), tag: str(c.rule.tag, 60) } : null });
 const cleanPlan = p => ({ id: key(p.id), title: str(p.title) || 'Plan', date: date(p.date), note: str(p.note, 1e5), cost: num(p.cost), item: str(p.item, 40), done: !!p.done });
 const cleanField = f => ({ id: key(f.id), name: str(f.name, 60) || 'Detail', type: ['text', 'number', 'date'].includes(f.type) ? f.type : 'text' });
@@ -269,6 +274,8 @@ const saveCols = () => { touched(); return put('meta', { id: 'cols', v: cols });
 const savePlans = () => { touched(); return put('meta', { id: 'plans', v: plans }); };
 const saveFields = () => put('meta', { id: 'fields', v: fields });
 const saveKinds = () => put('meta', { id: 'kinds', v: kinds });
+let days = {}; // which things you touched on which day, for the week strip
+const touch = i => { const l = days[today()] ??= []; if (l.at(-1) !== i.id) { days[today()] = [...l.filter(x => x !== i.id), i.id]; for (const d of Object.keys(days).sort().slice(0, -400)) delete days[d]; put('meta', { id: 'days', v: days }); } };
 const savePrefs = () => put('meta', prefs);
 const touched = () => { if (!prefs.dirty) { prefs.dirty = today(); savePrefs(); } navigator.storage?.persist?.().catch(() => {}); };
 
@@ -310,23 +317,39 @@ const fill = async (i, r) => { // fills only what is still empty; your own edits
   if (!i.src) i.src = r.src || '';
   for (const f of ['by', 'year', 'about', 'of']) if (!i[f] && r[f]) i[f] = r[f];
   if (!i.genres.length) i.genres = r.genres || [];
-  (r.seasons || []).forEach((s, n) => { if (!i.seasons[n]) i.seasons[n] = { ...s, seen: i.status === 'done' ? s.eps : 0 }; else if (s.eps) i.seasons[n].eps = s.eps; });
+  (r.seasons || []).forEach((s, n) => { if (!i.seasons[n]) i.seasons[n] = { ...s, seen: i.status === 'done' ? s.eps : 0 }; else if (!i.seasons[n].eps) i.seasons[n].eps = s.eps; });
   if (i.seasons.length) i.of = 0;
   if (r.due) { i.due = r.due; i.dueWhat = r.dueWhat; }
   if (!i.cover) for (const get1 of [() => r.img, async () => (await wiki(i.kind, i.title, 4)).find(x => x.img && same(x.title, i.title))?.img]) { try { const u = await get1(); if (u) i.cover = await art(u); } catch {} if (i.cover) break; }
   return i;
 };
+const mergeFound = async (id, n) => { // onto the item as it is now, so an edit saved while loading always stays
+  const now = items.find(x => x.id === id); if (!now || (lockRec && !KEY)) return null;
+  for (const f of ['src', 'by', 'year', 'about', 'of']) if (!now[f] && n[f]) now[f] = n[f];
+  if (!now.cover && n.cover) { now.cover = n.cover; now.tone = ''; }
+  if (!now.genres.length) now.genres = n.genres;
+  n.seasons.forEach((s, k) => { if (!now.seasons[k]) now.seasons[k] = { ...s, seen: now.status === 'done' ? s.eps : 0 }; else if (!now.seasons[k].eps) now.seasons[k].eps = s.eps; });
+  if (now.seasons.length) now.of = 0;
+  if (n.due) { now.due = n.due; now.dueWhat = n.dueWhat; }
+  await saveItem(now); return now;
+};
+const best = (l, i) => { const eq = l.filter(x => x.img && plain(x.title) === plain(i.title)); return eq.find(x => i.year && Math.abs(x.year - i.year) < 2) || ((!i.year || eq.length === 1) && eq[0]) || l.find(x => x.img && same(x.title, i.title) && (!i.year || !x.year || Math.abs(x.year - i.year) < 2)); };
 let filling = false;
-const autoFill = async list => { // one title at a time, gently
-  if (filling || prefs.offline) return; filling = true; let got = 0, miss = 0;
+const autoFill = async (list, quiet) => { // one title at a time, gently
+  if (filling || prefs.offline) return; filling = true; let got = 0, miss = 0, busy = 0;
   try { for (const { id } of list) {
     if (prefs.offline || (lockRec && !KEY)) break;
     const i = items.find(x => x.id === id); if (!i || i.cover) continue;
-    try { const l = await lookup(i.kind, i.title), r = l.find(x => plain(x.title) === plain(i.title) && x.img && (!i.year || x.year === i.year)) || l.find(x => same(x.title, i.title) && x.img); if (r) { const n = await fill(clone(i), r), now = items.find(x => x.id === id); if (now && (KEY || !lockRec)) { for (const f of ['src', 'by', 'year', 'about', 'of', 'cover']) if (!now[f]) now[f] = n[f]; if (!now.genres.length) now.genres = n.genres; if (!now.seasons.length) now.seasons = n.seasons; if (n.due) { now.due = n.due; now.dueWhat = n.dueWhat; } await saveItem(now); n.cover ? got++ : miss++; if (!ed && !ask.open && !sheet.open && !busyTyping()) render(); } } else miss++; } catch { miss++; }
+    try {
+      const l = await lookup(i.kind, i.title), r = best(l, i), now = r && await mergeFound(id, await fill(clone(i), r));
+      if (now?.cover) { got++; if (!ed && !ask.open && !sheet.open && !busyTyping() && !calmDown()) render(); } else { miss++; const x = items.find(y => y.id === id); if (x) { x.tried = today(); x.tries = (x.tries || 0) + 1; await saveItem(x); } }
+    } catch (e) { miss++; if (/HTTP (429|5)|abort|fetch|load/i.test(e?.message + e?.name) && ++busy > 2) break; } // the catalog is busy or we're offline: leave the rest for next time
     await new Promise(r => setTimeout(r, 1300));
   } } finally { filling = false; }
-  if (list.length > 1 && got + miss) toast(`Artwork added to ${got}${miss ? `. ${miss} had no clear match.` : ''}`);
+  if (!quiet && list.length > 1 && got + miss) toast(busy > 2 ? `${got ? `Artwork added to ${got}. ` : ''}The artwork catalogs aren't answering. The app will try again later.` : `Artwork added to ${got}${miss ? `. ${miss} had no clear match.` : ''}`);
 };
+const retryArt = () => autoFill(items.filter(i => !i.cover && !i.ex && i.tried !== today() && (i.tries || 0) < 5).slice(0, 25), true);
+let lastSwipe = 0; const calmDown = () => Date.now() - lastSwipe < 1500;
 const busyTyping = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
 /* A small, safe Markdown: everything is escaped before any formatting is added. */
 const md = t => { let list = ''; const em = x => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^\w*])[*_](.+?)[*_](?![\w*])/g, '$1<i>$2</i>'); const inl = x => x.split(/(\[[^\]]+\]\(https:\/\/[^\s)]+\))/).map((p, n) => { if (n % 2 === 0) return em(p); const [, a, u] = /^\[([^\]]+)\]\((.+)\)$/.exec(p); return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${em(a)}</a>`; }).join(''); let o = ''; const end = () => { if (list) o += `</${list}>`; list = ''; };
@@ -398,7 +421,9 @@ const mountFlow = el => {
   };
   const kick = () => { raf ||= requestAnimationFrame(paint); };
   const to = n => el.scrollTo({ left: Math.max(0, Math.min(l.length - 1, n)) * STEP, behavior: calm.matches ? 'auto' : 'smooth' });
-  el.addEventListener('scroll', kick, { passive: true });
+  el.at = () => at;
+  el.spin = n => { if (calm.matches) return to(n); const s = el.scrollLeft, e = n * STEP, far = s > (l.length - 1) * STEP / 2 ? 0 : (l.length - 1) * STEP, t = performance.now(); el.style.scrollSnapType = 'none'; const go = now => { if (!el.isConnected) return; const k = Math.min(1, (now - t) / 2600), a = Math.min(1, k / .38), b = Math.max(0, (k - .38) / .62); el.scrollLeft = k < .38 ? s + (far - s) * (a * a * (3 - 2 * a)) : far + (e - far) * (1 - (1 - b) ** 4); if (k < 1) requestAnimationFrame(go); else el.style.scrollSnapType = ''; }; requestAnimationFrame(go); };
+  el.addEventListener('scroll', () => { lastSwipe = Date.now(); kick(); }, { passive: true });
   el.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); to(at + d); } else if (e.key === 'Enter' && e.target === el) { e.preventDefault(); detail(l[at].id); } });
   let down = null, moved = false; // mouse drag; touch scrolls natively
   el.addEventListener('pointerdown', e => { moved = false; if (e.pointerType === 'mouse' && !e.target.closest('.fcap')) down = { x: e.clientX, s: el.scrollLeft }; });
@@ -445,18 +470,25 @@ const nowCard = i => {
   ${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}<div class="row" style="justify-content:space-between"><span class="sub">${up || `${p.at}${p.of ? ` of ${p.of}` : ''} ${esc(u)}`}</span><button class="btn ink" data-a="bump" data-id="${i.id}" aria-label="Add one to ${esc(i.title)}">+1</button></div></div></article>`;
 };
 let hero = '';
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const onDay = d => { const ids = new Set(days[d] || []); for (const i of items) if ((i.status === 'done' && i.finished === d) || i.log.some(l => l.date === d)) ids.add(i.id); return [...ids].map(id => items.find(i => i.id === id)).filter(Boolean); };
+const weekStrip = () => {
+  const t = new Date(), w = Array.from({ length: 7 }, (_, n) => { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 6 + n); return [d, ymd(d), onDay(ymd(d))]; }), n = w.filter(x => x[2].length).length, fin = items.filter(i => i.status === 'done' && i.finished >= w[0][1] && i.finished <= w[6][1]).length;
+  return `<section><div class="hd"><h2>Your week</h2><button class="lnk" data-a="go" data-to="logbook">Logbook</button></div><div class="week">${w.map(([d, k, l]) => `<button data-a="day" data-d="${k}" aria-label="${day(k)}, ${l.length} ${l.length === 1 ? 'thing' : 'things'}"${k === today() ? ' class="now-day"' : ''}><span>${d.toLocaleDateString(undefined, { weekday: 'short' })}</span>${l.length ? cover(l.at(-1), 1) : '<i></i>'}</button>`).join('')}</div><p class="sub" style="margin-top:10px">${n ? `You spent time with your shelf on ${n} of the last 7 days${fin ? ` and finished ${fin}` : ''}.` : 'Tap +1 on something, finish it or write about it, and the day fills in.'}</p></section>`;
+};
 const home = () => {
   const by = s => items.filter(i => i.status === s).sort((a, b) => b.updated.localeCompare(a.updated));
   const doing = by('doing'), want = by('want'), done = by('done').sort((a, b) => (b.finished || '').localeCompare(a.finished || ''));
   const old = prefs.dirty && items.some(i => !i.ex) && (Date.now() - new Date(prefs.dirty)) / 864e5 > 14;
   const every = [...doing, ...want, ...done, ...by('paused')].filter(i => !hero || i.kind === hero), btns = `<span class="row" style="flex:none"><button class="ico" data-a="go" data-to="planner" aria-label="Planner">${ic('cal')}</button><button class="ico" data-a="go" data-to="options" aria-label="Settings and backup">${ic('gear')}</button></span>`;
-  let h = items.length ? `<div class="amb"><div class="wrap"><div class="top"><h1>My Shelf</h1>${btns}</div><div class="chips" style="margin-top:12px"><button class="chip" data-a="hero" data-kind="" aria-pressed="${!hero}">Everything</button>${shown().filter(k => items.some(i => i.kind === k.id)).map(k => `<button class="chip" data-a="hero" data-kind="${k.id}" aria-pressed="${hero === k.id}">${esc(k.name)}</button>`).join('')}</div>${every.length ? shelf(every, 'hero' + hero, 'big') : '<p style="padding:40px 0">Nothing here right now.</p>'}</div></div><main class="wrap">` : head('My Shelf', 'Games, shows, movies, anime, books, anything') + '<main class="wrap">';
+  let h = items.length ? `<div class="amb"><div class="wrap"><div class="top"><h1>My Shelf</h1>${btns}</div><div class="chips" style="margin-top:12px"><button class="chip" data-a="hero" data-kind="" aria-pressed="${!hero}">Everything</button>${shown().filter(k => items.some(i => i.kind === k.id)).map(k => `<button class="chip" data-a="hero" data-kind="${k.id}" aria-pressed="${hero === k.id}">${esc(k.name)}</button>`).join('')}</div>${every.length ? shelf(every, 'hero' + hero, 'big') + (every.length > 3 ? '<div style="text-align:center;padding-bottom:16px"><button class="btn main" data-a="surprise">Pick something for me</button></div>' : '') : '<p style="padding:40px 0">Nothing here right now.</p>'}</div></div><main class="wrap">` : head('My Shelf', 'Games, shows, movies, anime, books, anything') + '<main class="wrap">';
   if (!db) h += `<div class="note"><b>This browser is blocking storage, so nothing you add will be kept after you close the page.</b></div>`;
   if (draft) h += `<div class="note"><span>You left <b>${esc(draft.title || 'an entry')}</b> unfinished.</span><span class="row"><button class="btn ink" data-a="resume">Continue</button><button class="btn" data-a="undraft">Discard</button></span></div>`;
   if (prefs.timer) { const i = items.find(x => x.id === prefs.timer.id); if (i) h += `<div class="note"><span>Timing <b>${esc(i.title)}</b> since ${new Date(prefs.timer.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span><button class="btn ink" data-a="stop">Stop</button></div>`; }
   if (old) h += `<div class="note"><span>Your latest changes aren't backed up. A lost phone would lose them.</span><button class="btn ink" data-a="backup">Back up now</button></div>`;
   if (items.some(i => i.ex)) h += `<div class="note"><span>These are examples to look around with.</span><button class="btn" data-a="unexample">Remove examples</button></div>`;
   if (!items.length) return h + `<div class="empty"><h2>Your shelf is empty</h2><p>Pick what you want to add first. Titles and artwork fill in by themselves. Everything else you write stays on this device.</p><div class="row">${kinds.filter(k => k.on).map(k => `<button class="chip" style="background:var(--bg)" data-a="new" data-kind="${k.id}">${esc(k.one)}</button>`).join('')}</div><div class="row"><button class="btn main" data-a="bulk">Paste a whole list</button><button class="btn" style="background:var(--bg)" data-a="examples">Look around with examples</button></div></div></main>`;
+  h += weekStrip();
   if (doing.length) h += `<section><div class="hd"><h2>In progress</h2></div><div class="now">${doing.slice(0, 8).map(nowCard).join('')}</div></section>`;
   const soon = upcoming().slice(0, 3); if (soon.length) h += `<section><div class="hd"><h2>Coming up</h2><button class="lnk" data-a="go" data-to="planner">Planner</button></div>${soon.map(planRow).join('')}</section>`;
   const pins = items.filter(i => i.pin); if (pins.length) h += `<section><div class="hd"><h2>Pinned</h2></div>${shelf(pins, 'pins')}</section>`;
@@ -531,7 +563,18 @@ let seen = ''; const render = () => {
 const curCol = () => cols.find(c => 'c-' + c.id === route());
 
 /* ---------- item page ---------- */
-let openId = null, ed = null, edWas = '';
+let openId = null, ed = null, edWas = '', edBase = null;
+const snap = () => ({ ...clone(ed), base: ed.isNew ? null : clone(edBase) });
+const colsOf = id => cols.filter(c => c.ids.includes(id)).map(c => c.id);
+/* Combine an edit with whatever was saved since it began: untouched fields take the saved value, and so does progress. */
+const LIVE = ['at', 'seasons', 'status', 'started', 'finished', 'rating', 'again', 'due', 'dueWhat', 'was'], SKIP = ['id', 'cols', 'isNew', 'base', 'uncovered', 'ex', 'updated', 'created'];
+const combine = (e, base, stale) => {
+  const now = !e.isNew && items.find(x => x.id === e.id); if (!now) return null;
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const f in now) if (!SKIP.includes(f) && (f === 'log' || (base ? eq(e[f], base[f]) || (stale && LIVE.includes(f) && !eq(now[f], base[f])) : LIVE.includes(f)))) e[f] = clone(now[f]);
+  if (base && eq(e.cols, base.cols)) e.cols = colsOf(e.id);
+  return now;
+};
 let jots = {}, jt; // journal text not added yet, per item: survives re-drawing, closing, reloading and locking
 const jotOf = id => jots[id] || { t: '', d: '', m: '', e: '' };
 const saveJots = () => { clearTimeout(jt); if (lockRec && !KEY) return Promise.resolve(); return put('meta', { id: 'jots', v: jots }); };
@@ -561,19 +604,28 @@ const detail = (id, keep) => {
 const elsewhere = i => { const q = E(i.title); return ({ show: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['IMDb', `https://www.imdb.com/find/?q=${q}`]], movie: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['IMDb', `https://www.imdb.com/find/?q=${q}`]], anime: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['AniList', `https://anilist.co/search/anime?search=${q}`]], game: [['How long to beat', `https://howlongtobeat.com/?q=${q}`]], book: [['Audible', `https://www.audible.com/search?keywords=${q}`], ['Open Library', `https://openlibrary.org/search?q=${q}`]], music: [['Apple Music', `https://music.apple.com/us/search?term=${q}`], ['Spotify', `https://open.spotify.com/search/${q}`]] }[i.kind] || []).concat([['Wikipedia', `https://en.wikipedia.org/w/index.php?search=${q}`]]); };
 const rate = r => `<div class="rate" role="group" aria-labelledby="rl">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-a="rate" data-n="${n}" aria-label="${n} stars${r === n * 2 ? ', tap again for a half' : ''}" aria-pressed="${r >= n * 2 - 1}">${r >= n * 2 ? '★' : r === n * 2 - 1 ? '<span class="half">★</span>' : '<span style="color:var(--line)">★</span>'}</button>`).join('')}</div>`;
 const nextRate = (r, n) => r === n * 2 ? n * 2 - 1 : r === n * 2 - 1 ? 0 : n * 2;
-const setStatus = (i, s) => { i.status = s; if (s === 'doing' && !i.started) i.started = today(); if (s === 'done') { if (!i.finished) i.finished = today(); if (i.seasons.length) i.seasons.forEach(x => { x.seen = Math.max(x.seen, x.eps); }); else if (i.of) i.at = Math.max(i.at, i.of); } };
+const setStatus = (i, s) => {
+  const w = i.was;
+  if (s === 'done' && i.status !== 'done') i.was = { on: today(), at: i.at, seen: i.seasons.map(x => x.seen), started: i.started, finished: i.finished };
+  else if (s !== 'done' && i.status === 'done' && w) { // a finish taken back within a week returns the count it replaced
+    if ((Date.now() - new Date(w.on)) / 864e5 < 8) { i.at = w.at; i.seasons.forEach((x, n) => { x.seen = w.seen[n] ?? 0; }); i.started = w.started; i.finished = w.finished; }
+    i.was = null;
+  }
+  i.status = s; if (s === 'doing' && !i.started) i.started = today();
+  if (s === 'done') { if (!i.finished) i.finished = today(); if (i.seasons.length) i.seasons.forEach(x => { x.seen = Math.max(x.seen, x.eps); }); else if (i.of) i.at = Math.max(i.at, i.of); }
+};
 const move = (i, d, n) => {
   if (i.seasons.length) { const s = n == null ? i.seasons.find(s => !s.eps || s.seen < s.eps) || i.seasons.at(-1) : i.seasons[n]; s.seen = Math.max(0, s.eps ? Math.min(s.eps, s.seen + d) : s.seen + d); }
   else i.at = Math.max(0, i.of ? Math.min(i.of, i.at + d) : i.at + d);
   if (d > 0 && i.status === 'want') setStatus(i, 'doing');
   const p = prog(i); return d > 0 && p.of && p.at >= p.of && i.status !== 'done';
 };
-const offerDone = i => toast(`That's all of ${i.title}.`, 'Mark finished', async () => { setStatus(i, 'done'); await saveItem(i); refresh(); });
+const offerDone = i => toast(`That's all of ${i.title}.`, 'Mark finished', async () => { setStatus(i, 'done'); await saveItem(i); touch(i); refresh(); });
 const refresh = () => { render(); if (sheet.open && openId && !ed) detail(openId, true); };
 
 /* ---------- editor ---------- */
 const blank = kind => cleanItem({ kind: kind || prefs.last || 'game', title: ' ' });
-const edit = (i, isNew) => { ed = clone(i); ed.isNew = isNew; ed.cols ??= cols.filter(c => c.ids.includes(i.id)).map(c => c.id); edWas = JSON.stringify(ed); form(); };
+const edit = (i, isNew) => { ed = clone(i); ed.isNew = isNew; ed.cols ??= colsOf(i.id); edBase = clone(ed); edWas = JSON.stringify(ed); form(); };
 const F = (f, l, v, more = '') => `<label>${l}<input id="f-${f}" data-f="${f}" value="${esc(v)}" ${more}></label>`;
 const form = keep => {
   const k = K(ed.kind);
@@ -598,15 +650,17 @@ const form = keep => {
   if (keep) back(); else if (ed.isNew) $('f-title').focus();
   loadPics(sheet);
 };
-let dt; const keepDraft = () => { clearTimeout(dt); dt = setTimeout(() => { if (ed) { draft = clone(ed); put('meta', { id: 'draft', v: draft }); } }, 400); };
+let dt; const keepDraft = () => { clearTimeout(dt); dt = setTimeout(() => { if (ed) { draft = snap(); put('meta', { id: 'draft', v: draft }); } }, 400); };
 const dropDraft = () => { clearTimeout(dt); draft = null; return del('meta', 'draft'); };
 const closeSheet = () => { ed = null; openId = null; sheet.close(); sheet.innerHTML = ''; render(); };
 const cancelEdit = async () => { if (JSON.stringify(ed) !== edWas && !await confirmBox('Discard your changes?', 'Discard', 'Keep editing')) return; const back = !ed.isNew && ed.id; await dropDraft(); ed = null; back ? detail(back) : closeSheet(); };
 const saveEdit = async () => {
   if (!ed.title.trim()) { $('f-title').focus(); return toast('Give it a title first.'); }
+  combine(ed, edBase, false);
   const inC = ed.cols, i = cleanItem({ ...ed, title: ed.title.trim(), ex: false, tags: Array.isArray(ed.tags) ? ed.tags : ed.tags.split(',').map(t => t.trim()).filter(Boolean) });
   const now = items.find(x => x.id === i.id); if (now?.cover && !i.cover && !ed.uncovered) { i.cover = now.cover; i.tone = now.tone; } // artwork that arrived while editing
   if (i.status === 'done' && !i.finished && ed.isNew) i.finished = today();
+  if (ed.uncovered && !i.cover) i.tries = 9; // a cover you removed stays removed
   await saveItem(i);
   for (const c of cols.filter(c => !c.rule)) { const has = c.ids.includes(i.id), want = inC.includes(c.id); if (want && !has) c.ids.push(i.id); if (!want && has) c.ids = c.ids.filter(x => x !== i.id); }
   await saveCols(); prefs.last = i.kind; await savePrefs(); await dropDraft();
@@ -669,7 +723,7 @@ const fromRes = r => cleanItem({ kind: S.kind, title: r.title, by: r.by, year: r
 
 /* ---------- backup ---------- */
 const pack = async b => { if (!KEY) return JSON.stringify(b); const r = await enc(KEY, b); return JSON.stringify({ app: 'my-shelf', locked: lockRec, iv: b64(r.iv), ct: b64(r.ct) }); };
-const makeBackup = async () => pack({ app: 'my-shelf', version: 1, saved: new Date().toISOString(), items, cols, kinds, plans, fields, hue: prefs.hue, pics: (await all('pics')).filter(p => items.some(i => i.pics.includes(p.id))) });
+const makeBackup = async () => pack({ app: 'my-shelf', version: 1, saved: new Date().toISOString(), items, cols, kinds, plans, fields, days, hue: prefs.hue, pics: (await all('pics')).filter(p => items.some(i => i.pics.includes(p.id))) });
 const makeCsv = () => { const q = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }; return '\ufeff' + [['Title', 'Kind', 'Status', 'Rating out of 5', 'By', 'Year', 'Started', 'Finished', 'Progress', 'Total', 'Tags', 'Genres', 'Minutes', 'Collections', 'Sticky note', 'Thoughts', 'Journal', ...fields.map(f => f.name)], ...items.map(i => { const p = prog(i); return [i.title, K(i.kind).one, label(i.status, i.kind), i.rating ? i.rating / 2 : '', i.by, i.year, i.started, i.finished, p.at, p.of || '', i.tags.join(', '), i.genres.join(', '), spent(i), cols.filter(c => c.rule ? inCol(c).includes(i) : c.ids.includes(i.id)).map(c => c.name).join(', '), i.sticky, i.notes, [...i.log].sort((a, b) => a.date.localeCompare(b.date)).map(l => `${l.date}${l.mins ? ` (${hrs(l.mins)})` : ''}: ${l.text}`).join('\n'), ...fields.map(f => i.x[f.id])]; })].map(r => r.map(q).join(',')).join('\r\n'); };
 let out = null;
 const saveFile = async (text, name, type, isBackup, title) => {
@@ -690,6 +744,8 @@ const restore = async text => {
   for (const c of arr(b.cols).filter(isObj).map(cleanCol)) { const o = cols.find(x => x.id === c.id); if (o) o.ids = [...new Set([...o.ids, ...c.ids])]; else cols.push(c); }
   for (const k of arr(b.kinds).filter(isObj).map(cleanKind)) { const o = kinds.find(x => x.id === k.id); if (o) o.on ||= k.on; else kinds.push(k); }
   for (const [mine, theirs, f] of [[plans, b.plans, cleanPlan], [fields, b.fields, cleanField]]) for (const x of arr(theirs).filter(isObj).map(f)) if (!mine.some(y => y.id === x.id)) mine.push(x);
+  for (const [d, l] of Object.entries(b.days && typeof b.days === 'object' ? b.days : {})) if (date(d)) days[d] = [...new Set([...(days[d] || []), ...arr(l).filter(x => typeof x === 'string')])];
+  await put('meta', { id: 'days', v: days });
   await savePlans(); await saveFields();
   await saveKinds(); await saveCols(); render(); toast(`Restored ${take.length} things`);
 };
@@ -711,14 +767,16 @@ const A = {
   new: d => adder(d.kind || (route() === 'library' ? lib.kind : '')),
   hand: () => { const i = blank(S.kind); if (S.q.trim()) i.title = S.q.trim(); edit(i, true); if (S.col) { ed.cols = [S.col]; edWas = JSON.stringify(ed); form(); } },
   fkind: d => { S.kind = d.kind; search(); },
-  quick: async d => { const r = S.list[d.n], i = fromRes(r); S.added[r.src] = i.id; prefs.last = i.kind; await saveItem(i); await savePrefs(); const c = cols.find(c => c.id === S.col); if (c) { c.ids.push(i.id); await saveCols(); } found2(); toast(`Added ${i.title}`); const n = await fill(clone(i), r), now = items.find(x => x.id === i.id); if (!now || (lockRec && !KEY)) return; for (const f of ['cover', 'due', 'dueWhat', 'about', 'by', 'year']) if (!now[f]) now[f] = n[f]; if (!now.genres.length) now.genres = n.genres; if (!now.seasons.length) { now.seasons = n.seasons; if (n.seasons.length) now.of = 0; } await saveItem(now); if (!sheet.open) render(); },
+  quick: async d => { const r = S.list[d.n], i = fromRes(r); S.added[r.src] = i.id; prefs.last = i.kind; await saveItem(i); await savePrefs(); const c = cols.find(c => c.id === S.col); if (c) { c.ids.push(i.id); await saveCols(); } found2(); toast(`Added ${i.title}`); if (await mergeFound(i.id, await fill(clone(i), r)) && !sheet.open) render(); },
   pickres: async d => { const r = S.list[d.n]; toast('Getting details…'); const i = await fill(fromRes(r), r); hideToast(); if (!sheet.open || ed) return; edit(i, true); if (S.col) ed.cols = [S.col]; edWas = ''; form(); keepDraft(); },
-  find: async () => { const i = cur(); toast('Looking…'); try { const l = await lookup(i.kind, i.title); if (!l.length) return toast('No match found.'); const r = await box(`<h2>Which one is it?</h2><p>This fills in what's missing and never changes your own edits.</p><div>${l.map((x, n) => `<div class="res" style="grid-template-columns:54px minmax(0,1fr) auto">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}<span><b>${esc(x.title)}</b><br><span class="sub">${esc([x.year, x.by || x.line].filter(Boolean).join(', '))}</span></span><button class="btn" data-a="choose" data-n="${n}">Use</button></div>`).join('')}</div><button class="btn" data-a="no">Cancel</button>`); if (r == null) return; toast('Getting details…'); await fill(i, l[r]); await saveItem(i); refresh(); toast(i.cover ? 'Filled in' : 'Details added, but no artwork was available'); } catch { toast("The catalog didn't answer. Try again later."); } },
+  find: async () => { const i = cur(); toast('Looking…'); try { const l = await lookup(i.kind, i.title); if (!l.length) return toast('No match found.'); const r = await box(`<h2>Which one is it?</h2><p>This fills in what's missing and never changes your own edits.</p><div>${l.map((x, n) => `<div class="res" style="grid-template-columns:54px minmax(0,1fr) auto">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}<span><b>${esc(x.title)}</b><br><span class="sub">${esc([x.year, x.by || x.line].filter(Boolean).join(', '))}</span></span><button class="btn" data-a="choose" data-n="${n}">Use</button></div>`).join('')}</div><button class="btn" data-a="no">Cancel</button>`); if (r == null) return; toast('Getting details…'); const now = await mergeFound(i.id, await fill(clone(i), l[r])); if (!now) return; refresh(); toast(now.cover ? 'Filled in' : 'Details added, but no artwork was available'); } catch { toast("The catalog didn't answer. Try again later."); } },
   choose: d => reply(+d.n), refill: () => { toast('Filling in artwork. You can keep using the app.'); autoFill(items.filter(i => !i.cover)); },
   recheck: async () => { toast('Checking…'); let n = 0; for (let i of items.filter(i => /^(tvmaze|anilist):/.test(i.src) && i.kind !== 'manga' && !['done', 'dropped'].includes(i.status))) { if (lockRec && !KEY) return; try { const r = await more({ src: i.src, kind: i.kind }); i = items.find(x => x.id === i.id); if (!i) continue; r.seasons?.forEach((s, k) => { if (!i.seasons[k]) i.seasons[k] = s; else if (s.eps) i.seasons[k].eps = s.eps; }); if (r.due) { i.due = r.due; i.dueWhat = r.dueWhat; } await saveItem(i); n++; } catch {} await new Promise(r => setTimeout(r, 900)); } if (lockRec && !KEY) return; render(); toast(`Checked ${n} ${n === 1 ? 'series' : 'series'}`); },
   pin: async () => { const i = cur(); i.pin = !i.pin; await saveItem(i); refresh(); }, pincol: async () => { const c = curCol(); c.pin = !c.pin; await saveCols(); render(); },
   start: async () => { const t = prefs.timer, was = t && t.id !== openId && items.find(x => x.id === t.id); if (was) { if (!await confirmBox(`${was.title} is still being timed. Save that session and start this one?`, 'Save and start', 'Keep timing it')) return; was.log.push({ id: uid(), date: today(), text: '', mins: Math.max(1, Math.round((Date.now() - t.at) / 60000)) }); await saveItem(was); } prefs.timer = { id: openId, at: Date.now() }; const i = cur(); if (i.status === 'want') { setStatus(i, 'doing'); await saveItem(i); } await savePrefs(); refresh(); },
-  stop: async () => { const t = prefs.timer, i = items.find(x => x.id === t?.id); if (!i) return; const m = Math.max(1, Math.round((Date.now() - t.at) / 60000)), r = await box(`<h2>${esc(i.title)}</h2><label>Minutes<input id="ses-mins" inputmode="numeric" value="${m}"></label><label>Anything to remember?<textarea id="ses-text" style="min-height:90px"></textarea></label><div class="row"><button class="btn main" data-a="yes">Save session</button><button class="btn" data-a="no">Keep timing</button><button class="btn warn" data-a="toss">Discard</button></div>`); if (!r) return; delete prefs.timer; await savePrefs(); if (r !== 'toss') { i.log.push({ id: uid(), date: today(), text: r.st, mins: num(r.sm) }); await saveItem(i); } refresh(); }, toss: () => reply('toss'),
+  stop: async () => { const t = prefs.timer, i = items.find(x => x.id === t?.id); if (!i) return; const m = Math.max(1, Math.round((Date.now() - t.at) / 60000)), r = await box(`<h2>${esc(i.title)}</h2><label>Minutes<input id="ses-mins" inputmode="numeric" value="${m}"></label><label>Anything to remember?<textarea id="ses-text" style="min-height:90px"></textarea></label><div class="row"><button class="btn main" data-a="yes">Save session</button><button class="btn" data-a="no">Keep timing</button><button class="btn warn" data-a="toss">Discard</button></div>`); if (!r) return; delete prefs.timer; await savePrefs(); if (r !== 'toss') { i.log.push({ id: uid(), date: today(), text: r.st, mins: num(r.sm) }); await saveItem(i); touch(i); } refresh(); }, toss: () => reply('toss'),
+  surprise: () => { const f = document.querySelector('.flow.lg'), ids = f.dataset.ids.split(' '), w = ids.map((id, n) => [items.find(i => i.id === id), n]).filter(x => x[0]?.status === 'want' && x[1] !== f.at()), l = w.length ? w : ids.map((_, n) => [0, n]).filter(x => x[1] !== f.at()); f.spin(l[Math.floor(Math.random() * l.length)][1]); },
+  day: async d => { const l = onDay(d.d), r = await box(`<h2>${day(d.d)}</h2>${l.length ? `<div class="list">${l.map(i => line(i).replace('data-a="open"', 'data-a="dayopen"')).join('')}</div>` : '<p>Nothing logged this day.</p>'}<button class="btn" data-a="no">Close</button>`); if (r) detail(r); }, dayopen: d => reply(d.id),
   hero: d => { hero = d.kind; render(); },
   tab: d => { tab = d.t; limit = 120; render(); },
   hue: async d => { prefs.hue = +d.h; await savePrefs(); render(); },
@@ -731,13 +789,13 @@ const A = {
   unpass: async () => { if (await confirmBox('Turn off the passcode and store everything unencrypted?', 'Turn off')) { await rekey(null, null); render(); } },
   locknow: () => lock(),
   edit: () => edit(cur()), cancel: cancelEdit, save: saveEdit,
-  resume: () => { const n = clone(draft); ed = n; edWas = ''; form(); }, undraft: async () => { await dropDraft(); render(); },
+  resume: () => { const { base, ...e } = clone(draft), now = combine(e, base, true); ed = e; edBase = now ? { ...clone(now), cols: colsOf(e.id), isNew: false } : clone(e); edWas = now ? JSON.stringify(edBase) : ''; form(); }, undraft: async () => { await dropDraft(); render(); },
   see: d => { Object.assign(lib, { status: d.s, kind: d.kind || '', q: '', view: 'grid' }); limit = 120; location.hash = 'library'; },
   kind: d => { lib.kind = d.kind; limit = 120; render(); }, more: () => { limit += 120; drawResults(); },
-  bump: async d => { const i = items.find(x => x.id === d.id), end = move(i, 1); await saveItem(i); refresh(); if (end) offerDone(i); },
-  ep: async d => { const i = cur(), end = move(i, +d.d, +d.n); await saveItem(i); refresh(); if (end) offerDone(i); },
-  step: async d => { const i = cur(), end = move(i, +d.d); await saveItem(i); refresh(); if (end) offerDone(i); },
-  status: async d => { const i = cur(); setStatus(i, d.s); await saveItem(i); refresh(); },
+  bump: async d => { const i = items.find(x => x.id === d.id), end = move(i, 1); await saveItem(i); touch(i); refresh(); if (end) offerDone(i); },
+  ep: async d => { const i = cur(), end = move(i, +d.d, +d.n); await saveItem(i); if (+d.d > 0) touch(i); refresh(); if (end) offerDone(i); },
+  step: async d => { const i = cur(), end = move(i, +d.d); await saveItem(i); if (+d.d > 0) touch(i); refresh(); if (end) offerDone(i); },
+  status: async d => { const i = cur(), old = i.status; if (old === d.s) return; setStatus(i, d.s); await saveItem(i); if (d.s === 'done') touch(i); refresh(); if (d.s === 'done') toast('Marked finished', 'Undo', async () => { const n = items.find(x => x.id === i.id); if (n?.status !== 'done') return; setStatus(n, old); await saveItem(n); refresh(); }); },
   fav: async () => { const i = cur(); i.fav = !i.fav; await saveItem(i); refresh(); },
   rate: async d => { if (ed) { ed.rating = nextRate(ed.rating, +d.n); keepDraft(); form(true); } else { const i = cur(); i.rating = nextRate(i.rating, +d.n); await saveItem(i); refresh(); } },
   log: async () => { const t = val('log-text'), m = num(val('log-mins')); if (!t && !m) return; const i = cur(), l = i.log.find(x => x.id === jotOf(i.id).e), v = { date: val('log-date') || l?.date || today(), text: t, mins: m }; l ? Object.assign(l, v) : i.log.push({ id: uid(), ...v }); await saveItem(i); delete jots[i.id]; await saveJots(); refresh(); },
@@ -799,23 +857,31 @@ document.addEventListener('change', async e => {
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 
 /* ---------- start ---------- */
-const erase = async () => { for (const s of ['items', 'meta', 'pics']) await del(s, (await raw(s)).map(x => x.id)); KEY = lockRec = null; items = []; cols = []; plans = []; fields = []; kinds = clone(KINDS); prefs = { id: 'prefs' }; draft = null; jots = {}; clearTimeout(jt); };
+const erase = async () => { for (const s of ['items', 'meta', 'pics']) await del(s, (await raw(s)).map(x => x.id)); KEY = lockRec = null; items = []; cols = []; plans = []; fields = []; kinds = clone(KINDS); prefs = { id: 'prefs' }; draft = null; jots = {}; days = {}; clearTimeout(jt); };
 const lockScreen = (msg = '') => { $('nav').parentElement.hidden = true; $('app').innerHTML = `<div class="lock"><h1>My Shelf</h1><form id="unlock"><label class="vh" for="pass-0">Passcode</label><input id="pass-0" type="password" autocomplete="current-password" placeholder="Passcode"><button class="btn main">Unlock</button></form><p role="alert">${msg}</p><button class="lnk" style="color:inherit" data-a="forgot">Forgot it?</button></div>`; $('pass-0').focus(); };
-const lock = async () => { if (!lockRec || !KEY) return; clearTimeout(dt); await saveJots(); if (ed) { draft = clone(ed); await put('meta', { id: 'draft', v: draft }); } KEY = null; jots = {}; items = []; cols = []; plans = []; fields = []; draft = null; prefs = { id: 'prefs' }; ed = openId = null; S.list = []; S.q = lib.q = ''; reply(null); ask.innerHTML = ''; out = null; hideToast(); T.textContent = ''; if (sheet.open) sheet.close(); sheet.innerHTML = ''; lockScreen(); };
+let lastSave = Promise.resolve();
+const lock = () => { // clear the screen and the key first; the unsaved words are encrypted and stored afterwards, so a storage failure can't keep the app open
+  if (!lockRec || !KEY) return;
+  const k = KEY, rows = [{ id: 'jots', v: jots }]; if (ed) rows.push({ id: 'draft', v: snap() });
+  clearTimeout(dt); clearTimeout(jt); KEY = null; jots = {}; items = []; cols = []; plans = []; fields = []; days = {}; draft = null; prefs = { id: 'prefs' }; ed = openId = edBase = null; edWas = ''; S.list = []; S.q = lib.q = ''; out = null;
+  try { reply(null); ask.innerHTML = ''; hideToast(); T.textContent = ''; if (sheet.open) sheet.close(); sheet.innerHTML = ''; } finally { lockScreen(); }
+  lastSave = (async () => { const sealed = await Promise.all(rows.map(async r => ({ id: r.id, ...await enc(k, r) }))); await tx('meta', 'readwrite', o => { for (const r of sealed) o.put(r); }); })().catch(() => {});
+};
 A.forgot = async () => { if (await confirmBox('A forgotten passcode can\'t be recovered. Erase this device\'s shelf and start over? You can then restore a backup whose passcode you know.', 'Erase and start over')) { await erase(); render(); } };
-document.addEventListener('submit', async e => { e.preventDefault(); if (e.target.id !== 'unlock') return; const p = $('pass-0').value; e.target.querySelector('button').textContent = 'Unlocking…'; try { KEY = await openLock(p, lockRec); } catch { return lockScreen('That passcode isn\'t right.'); } await load(); });
-let away = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); if (Object.keys(jots).length) saveJots(); if (ed && (!lockRec || KEY)) { clearTimeout(dt); draft = clone(ed); put('meta', { id: 'draft', v: draft }); } } else if (away && Date.now() - away > 60000) lock(); });
+document.addEventListener('submit', async e => { e.preventDefault(); if (e.target.id !== 'unlock') return; const p = $('pass-0').value; e.target.querySelector('button').textContent = 'Unlocking…'; try { KEY = await openLock(p, lockRec); } catch { return lockScreen('That passcode isn\'t right.'); } await Promise.race([lastSave, new Promise(r => setTimeout(r, 3000))]); try { await load(); } catch { KEY = null; lockScreen('This device\'s storage didn\'t answer. Try again.'); } });
+let away = 0; document.addEventListener('visibilitychange', () => { document.documentElement.classList.toggle('veil', document.hidden && !!lockRec); if (document.hidden) { away = Date.now(); if (Object.keys(jots).length) saveJots(); if (ed && (!lockRec || KEY)) { clearTimeout(dt); draft = snap(); put('meta', { id: 'draft', v: draft }); } } else if (away && Date.now() - away > 60000) lock(); });
 const load = async () => {
   const m = new Map((await all('meta')).map(x => [x.id, x]));
   items = (await all('items')).map(cleanItem); cols = arr(m.get('cols')?.v).map(cleanCol); plans = arr(m.get('plans')?.v).map(cleanPlan); fields = arr(m.get('fields')?.v).map(cleanField);
   if (m.has('kinds')) { kinds = m.get('kinds').v.map(cleanKind); for (const k of KINDS) if (!kinds.some(x => x.id === k.id)) kinds.push(clone(k)); }
-  prefs = m.get('prefs') || prefs; draft = m.get('draft')?.v || null; jots = m.get('jots')?.v || {};
+  prefs = m.get('prefs') || prefs; draft = m.get('draft')?.v || null; jots = m.get('jots')?.v || {}; days = Object.fromEntries(Object.entries(m.get('days')?.v || {}).filter(([d]) => date(d)).map(([d, l]) => [d, arr(l).filter(x => typeof x === 'string')]));
   render();
   const used = new Set([...items, draft || { pics: [] }].flatMap(i => i.pics)), stale = db ? (await tx('pics', 'readonly', o => o.getAllKeys())).filter(k => !used.has(k)) : [];
   if (stale.length) del('pics', stale);
+  setTimeout(retryArt, 2500);
 };
 const boot = async () => {
-  try { db = await openDB(); db.onversionchange = () => db.close(); } catch { db = null; }
+  try { await connect(); } catch { db = null; }
   lockRec = (await raw('meta')).find(x => x.id === 'lock') || null;
   if (lockRec) lockScreen(); else await load();
 };
