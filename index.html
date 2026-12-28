@@ -336,17 +336,17 @@ const mergeFound = async (id, n) => { // onto the item as it is now, so an edit 
 const best = (l, i) => { const eq = l.filter(x => x.img && plain(x.title) === plain(i.title)); return eq.find(x => i.year && Math.abs(x.year - i.year) < 2) || ((!i.year || eq.length === 1) && eq[0]) || l.find(x => x.img && same(x.title, i.title) && (!i.year || !x.year || Math.abs(x.year - i.year) < 2)); };
 let filling = false;
 const autoFill = async (list, quiet) => { // one title at a time, gently
-  if (filling || prefs.offline) return; filling = true; let got = 0, miss = 0, busy = 0;
+  if (filling || prefs.offline) return; filling = true; let got = 0, miss = 0, busy = 0; const down = {}; // a catalog that fails twice is skipped, the others carry on
   try { for (const { id } of list) {
-    if (prefs.offline || (lockRec && !KEY)) break;
-    const i = items.find(x => x.id === id); if (!i || i.cover) continue;
+    if (prefs.offline || navigator.onLine === false || (lockRec && !KEY)) break;
+    const i = items.find(x => x.id === id); if (!i || i.cover || down[i.kind] > 1) continue;
     try {
       const l = await lookup(i.kind, i.title), r = best(l, i), now = r && await mergeFound(id, await fill(clone(i), r));
       if (now?.cover) { got++; if (!ed && !ask.open && !sheet.open && !busyTyping() && !calmDown()) render(); } else { miss++; const x = items.find(y => y.id === id); if (x) { x.tried = today(); x.tries = (x.tries || 0) + 1; await saveItem(x); } }
-    } catch (e) { miss++; if (/HTTP (429|5)|abort|fetch|load/i.test(e?.message + e?.name) && ++busy > 2) break; } // the catalog is busy or we're offline: leave the rest for next time
+    } catch (e) { miss++; busy++; down[i.kind] = (down[i.kind] || 0) + 1; }
     await new Promise(r => setTimeout(r, 1300));
   } } finally { filling = false; }
-  if (!quiet && list.length > 1 && got + miss) toast(busy > 2 ? `${got ? `Artwork added to ${got}. ` : ''}The artwork catalogs aren't answering. The app will try again later.` : `Artwork added to ${got}${miss ? `. ${miss} had no clear match.` : ''}`);
+  if (!quiet && list.length > 1 && got + miss) toast(busy ? `${got ? `Artwork added to ${got}. ` : ''}Some artwork catalogs aren't answering. The app will try again later.` : `Artwork added to ${got}${miss ? `. ${miss} had no clear match.` : ''}`);
 };
 const retryArt = () => autoFill(items.filter(i => !i.cover && !i.ex && i.tried !== today() && (i.tries || 0) < 5).slice(0, 25), true);
 let lastSwipe = 0; const calmDown = () => Date.now() - lastSwipe < 1500;
