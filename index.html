@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Shelf</title>
+<meta name="claude:search" content="A private tracker for games, shows, movies, anime, books and anything else. Titles and artwork fill in from public catalogs; status, ratings, journal, sessions, lists, a planner and yearly recaps stay on the device. Also a media log, watchlist or backlog tracker.">
+<!-- The browser enforces this line: the page may contact only the title and artwork catalogs named here, and nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://en.wikipedia.org https://upload.wikimedia.org https://api.tvmaze.com https://static.tvmaze.com https://graphql.anilist.co https://s4.anilist.co https://openlibrary.org https://covers.openlibrary.org https://archive.org https://*.us.archive.org; manifest-src 'self'; worker-src 'self'; connect-src https://en.wikipedia.org https://upload.wikimedia.org https://api.tvmaze.com https://static.tvmaze.com https://graphql.anilist.co https://s4.anilist.co https://openlibrary.org https://covers.openlibrary.org https://archive.org https://*.us.archive.org; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Shelf">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@property --h{syntax:"<number>";inherits:true;initial-value:285}
+:root{color-scheme:light dark;--h:285;--bg:light-dark(#fff,oklch(.18 .03 var(--h)));--ink:light-dark(oklch(.22 .06 var(--h)),#f4f2fc);--soft:light-dark(oklch(.47 .05 var(--h)),oklch(.77 .05 var(--h)));--field:light-dark(oklch(.82 .1 var(--h)),oklch(.35 .11 var(--h)));--tint:light-dark(oklch(.955 .025 var(--h)),oklch(.25 .045 var(--h)));--line:light-dark(oklch(.88 .035 var(--h)),oklch(.37 .06 var(--h)));--hot:light-dark(oklch(.54 .2 calc(var(--h) + 110)),oklch(.8 .13 calc(var(--h) + 110)));--hotink:light-dark(#fff,oklch(.2 .06 calc(var(--h) + 110)));--board:light-dark(oklch(.22 .06 var(--h)),oklch(.55 .12 var(--h)))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,7vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{font-size:22px;line-height:1.2;font-weight:800}h3{font-size:16px;font-weight:750;line-height:1.3}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+header{background:var(--field);padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:20px}
+header .top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sub{color:var(--soft);font-size:14px}header .sub{color:var(--ink)}
+main{padding-top:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+section>.hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.lnk{color:var(--hot);font-weight:700;min-height:44px;padding:0 4px;display:inline-flex;align-items:center}
+.btn{min-height:44px;padding:9px 18px;border-radius:14px;background:var(--tint);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.main{background:var(--hot);color:var(--hotink)}.btn.ink{background:var(--ink);color:var(--bg)}.btn.warn{color:var(--hot)}
+.ico{width:44px;height:44px;border-radius:14px;display:inline-grid;place-items:center;background:var(--tint);flex:none}header .ico{background:var(--bg)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:8px 15px;border-radius:22px;background:var(--tint);font-weight:650;white-space:nowrap}header .chip{background:var(--bg)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input:not([type=checkbox],[type=file]),select,textarea{width:100%;min-height:46px;padding:10px 13px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);font-size:16px}
+textarea{min-height:150px;resize:vertical;line-height:1.55}
+label{display:block;font-weight:650;font-size:14px}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:1fr 1fr 72px 1fr 1fr;align-items:center}
+nav button{min-height:60px;display:grid;place-items:center;align-content:center;font-size:13px;font-weight:650;color:var(--soft)}
+nav button[aria-current=page]{color:var(--hot)}
+nav .add{width:56px;height:56px;min-height:0;border-radius:20px;background:var(--hot);color:var(--hotink);margin:auto;transform:translateY(-10px)}nav .add svg{width:28px;height:28px}
+.cv{position:relative;display:block;width:100%;aspect-ratio:2/3;border-radius:5px 8px 8px 5px;overflow:hidden;text-align:left;background:var(--c);color:var(--k)}
+.cv.sq{aspect-ratio:1}.cv.gm{aspect-ratio:3/4}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.cv .art{position:absolute;inset:0;width:100%;height:100%}
+.cv b{position:absolute;inset:9% 9% auto 12%;font-weight:800;line-height:1.08;font-size:clamp(13px,15cqw,30px);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cv::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0003 0 3%,#fff3 3% 5%,#0000 6%)}
+.cw{container-type:inline-size;display:block}
+.shelf{display:flex;align-items:flex-end;gap:14px;overflow-x:auto;padding:4px 10px 0;scroll-snap-type:x proximity;scrollbar-width:none}.shelf::-webkit-scrollbar{display:none}
+.shelf>button{flex:0 0 clamp(104px,26vw,136px);scroll-snap-align:start;scroll-margin-left:10px}
+.board{height:11px;border-radius:3px;background:var(--board);margin-bottom:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:20px 14px;align-items:end}
+.grid>button,.shelf>button{text-align:left}
+.cap{display:block;font-size:14px;line-height:1.25;font-weight:650;margin-top:7px;overflow-wrap:anywhere}.cap small{display:block;font-size:13px;color:var(--soft);font-weight:500}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.now article{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;background:var(--tint);border-radius:18px;padding:12px;align-items:center}
+.now .t{text-align:left;font-weight:750;overflow-wrap:anywhere;min-height:32px}
+.bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:var(--hot);border-radius:9px}
+.list{display:grid;overflow-wrap:anywhere}.list>button,.list>div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:13px;align-items:center;text-align:left;padding:9px 0;border-bottom:1.5px solid var(--line);width:100%}
+.stars{color:var(--hot);letter-spacing:1px;white-space:nowrap}
+.tl{display:grid;grid-template-columns:86px minmax(0,1fr);gap:0 16px}.tl>strong{padding-top:10px;line-height:1.2}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.col{text-align:left;background:var(--tint);border-radius:18px;padding:16px;display:grid;gap:12px}.col .fan{display:flex;gap:8px;align-items:flex-end;height:112px;overflow:hidden}.col .fan>*{flex:0 0 74px}
+.fan .none{height:104px;border:2px dashed var(--line);border-radius:7px}
+.empty{background:var(--tint);border-radius:22px;padding:26px 22px;display:grid;gap:14px;justify-items:start}
+.note{background:var(--tint);border-radius:16px;padding:14px 16px;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(680px,100%);max-width:100%;max-height:none;border-radius:24px 24px 0 0;margin:auto auto 0;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog:not([open]){display:none}dialog::backdrop{background:#0b0720a6}
+#sheet{height:calc(100dvh - 24px - env(safe-area-inset-top))}
+#ask{width:min(440px,calc(100% - 32px));border-radius:22px;margin:auto;max-height:90dvh}
+@media(min-width:720px){#sheet{height:min(860px,92dvh);border-radius:24px;margin:auto}}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1.5px solid var(--line)}
+.bd{overflow-y:auto;overscroll-behavior:contain;padding:18px 16px calc(28px + env(safe-area-inset-bottom));display:grid;gap:20px;align-content:start;grid-auto-rows:max-content;flex:1}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;max-width:66ch}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.pics img{width:100%;border-radius:12px;display:block}.pics div{position:relative}.pics .ico{position:absolute;top:6px;right:6px;background:var(--bg)}
+.sea{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1.5px solid var(--line)}
+.sed{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}
+.rate{display:flex;gap:2px}.rate button{width:44px;height:44px;font-size:32px;line-height:1;color:var(--hot)}.half{position:relative;display:inline-block;color:var(--line)}.half::before{content:"★";position:absolute;left:0;width:50%;overflow:hidden;color:var(--hot)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere;font-weight:600}
+.yr{display:grid;gap:9px}.yr div{display:grid;grid-template-columns:92px minmax(0,1fr) 34px;gap:10px;align-items:center}.yr i{display:block;height:24px;border-radius:5px;background:var(--field);min-width:3px}.yr b{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(72px,20vw,132px);font-weight:850;line-height:.9;letter-spacing:-.05em}
+.tick{display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px;font-weight:550}.tick input{width:22px;height:22px;accent-color:var(--hot);flex:none}
+#toast{position:fixed;inset:auto 16px calc(92px + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border:0;border-radius:16px;padding:8px 16px;font-weight:650}
+#toast button{margin-left:14px;min-height:40px;text-decoration:underline;font-weight:800}
+.cv .ring{position:absolute;right:6px;bottom:6px;width:34px;height:34px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),#fff5 0);display:grid;place-items:center;z-index:1;box-shadow:0 1px 5px #0006}.cv .ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#16121f}.cv .ring svg{position:relative;width:18px;height:18px;color:#fff}
+.sticky{position:absolute;z-index:2;left:-3px;bottom:16px;max-width:88%;background:#ffe45c;color:#2b2300;font-size:13px;line-height:1.2;font-weight:650;padding:6px 8px;transform:rotate(-3deg);box-shadow:0 2px 6px #0004;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere}.cw{position:relative}
+.art-hero{position:relative;isolation:isolate;overflow:hidden;margin:-18px -16px 0;padding:28px 16px 22px;display:grid;justify-items:center;text-align:center;gap:16px;background:var(--field);color:var(--ink)}.art-hero.pic{color:#fff;background:#16121f}.art-hero .bg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.5) saturate(1.3);z-index:-1}.art-hero>.cw{width:min(46vw,200px);filter:drop-shadow(0 12px 22px #0007)}.art-hero h1{font-size:clamp(26px,7vw,38px)}
+.res{display:grid;grid-template-columns:54px minmax(0,1fr) 44px;gap:13px;align-items:center;padding:9px 0;border-bottom:1.5px solid var(--line)}.res .t{text-align:left;display:grid;grid-template-columns:subgrid;grid-column:span 2;align-items:center;gap:13px}.res img,.res .ph{width:54px;height:78px;object-fit:cover;border-radius:6px;background:var(--tint);display:block}
+.md>*{margin:0 0 .6em;overflow-wrap:anywhere;max-width:66ch}.md ul,.md ol{padding-left:22px}.md blockquote{padding-left:14px;border-left:3px solid var(--line);color:var(--soft)}.md a{color:var(--hot)}
+.sw{width:44px;height:44px;border-radius:50%;background:oklch(.72 .14 var(--s))}.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.story{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none}.story>div{flex:0 0 min(100%,420px);scroll-snap-align:start;min-height:440px;border-radius:26px;background:oklch(.35 .13 calc(var(--h) + var(--d)));color:#fff;padding:26px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}.story .grid{grid-template-columns:repeat(3,1fr)}.story li{font-weight:750;font-size:20px}.story ol{margin:0;padding-left:26px}
+.lock{min-height:100dvh;background:var(--field);display:grid;place-content:center;gap:16px;padding:24px;justify-items:center;text-align:center}.lock form{display:grid;gap:12px;width:min(300px,80vw)}
+input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}a.btn{text-decoration:none;color:inherit}
+@property --tone{syntax:"<color>";inherits:true;initial-value:#8a7fd8}
+.flow{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(50% - 50vw);width:100vw;cursor:grab;outline-offset:-4px;-webkit-user-select:none;user-select:none}.flow::-webkit-scrollbar{display:none}
+.flow .track{position:relative;height:100%}.flow .track>i{position:absolute;top:0;height:1px;width:1px;scroll-snap-align:start}
+.stage{position:sticky;left:0;width:100vw;height:100%;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:auto 0 0;height:var(--floor);background:linear-gradient(color-mix(in oklab,var(--ink) 13%,transparent),transparent 60%)}
+.bx{position:absolute;left:0;bottom:var(--floor);width:0;height:var(--H);transform-style:preserve-3d;will-change:transform;padding:0;display:block}
+.bx .f{position:absolute;top:0;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:block;background:var(--c);color:var(--k)}
+.bx .spine{right:0;width:var(--T);border-radius:2px}
+.bx .front{left:0;width:var(--W);transform-origin:0 50%;transform:rotateY(90deg)}
+.bx .back{right:var(--T);width:var(--W);transform-origin:100% 50%;transform:rotateY(-90deg);padding:14px;text-align:left;font-size:13px;line-height:1.4}
+.bx .fore{right:0;width:var(--T);transform:translateZ(calc(var(--W)*-1)) rotateY(180deg);background:var(--c)}
+.bx .disc{left:0;width:var(--W);transform-origin:0 50%;transform:rotateY(90deg) translateX(calc(var(--o,0)*36%)) translateZ(-3px);border-radius:50%;background:radial-gradient(circle,#0000 0 4%,var(--c) 4% 17%,#16151a 17.5%),repeating-radial-gradient(circle,#0000 0 2px,#fff1 2px 3px);background-blend-mode:screen;height:calc(var(--W)*.96);top:2%}
+.bx .spine em{position:absolute;left:50%;top:8%;bottom:8%;writing-mode:vertical-rl;transform:translateX(-50%);font-style:normal;font-weight:800;font-size:clamp(10px,calc(var(--T)*.52),17px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:84%}
+.bx .spine::before{content:"";position:absolute;inset:0;background:var(--img) 0 0/auto 100%;opacity:.28}
+.bx .spine::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0005,#fff3 22%,#0000 45%,#0000 70%,#0004)}
+.bx .cv{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0}.bx .cv b{font-size:calc(var(--W)*.14)}
+.bx .shade{position:absolute;inset:0;background:#000;opacity:calc((1 - var(--o,1))*.4);pointer-events:none}
+/* Books: cloth hinge, rounded boards, page block */
+.o-book .front{border-radius:2px 5px 5px 2px}.o-book .fore,.o-manga .fore,.o-place .fore{background:repeating-linear-gradient(90deg,#efe8d8 0 1px,#cfc6b2 1px 2px)}
+.o-book .spine em{top:12%}.o-book .spine{border-block:solid color-mix(in oklab,var(--c),#000 25%);border-width:calc(var(--H)*.035) 0}
+/* Manga: slim paperback, white spine foot, paper obi band */
+.o-manga .spine{background:linear-gradient(var(--c) 0 74%,#fff 74%)}.o-manga .spine em{bottom:30%;max-height:62%}
+.o-manga .front::after,.o-manga.cv::before{content:"";position:absolute;inset:auto 0 0;height:15%;background:linear-gradient(90deg,#fffd,#fffb),var(--c);border-top:2px solid var(--c);z-index:1}.o-manga .spine i{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);width:calc(var(--T)*.62);aspect-ratio:1;border-radius:50%;background:var(--c)}
+/* Games: colored translucent plastic case with the paper sleeve inset */
+.o-game .front{background:linear-gradient(120deg,var(--p),color-mix(in oklab,var(--p),#fff 25%) 45%,var(--p));border-radius:3px 8px 8px 3px}.o-game .front .cv{inset:9% 4% 3% 5%;width:auto;height:auto;border-radius:2px}
+.o-game .front::before{content:"";position:absolute;z-index:1;top:3.4%;left:7%;width:26%;height:2.4%;border-radius:4px;background:#fffc}
+.o-game .front::after,.o-movie .front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff5 0 14%,#fff0 32%,#fff0 68%,#fff2 82%,#fff0);border-radius:inherit;box-shadow:inset 0 0 0 1.5px #fff4}
+.o-game .spine{background:linear-gradient(var(--p) 0 9%,var(--c) 9% 97%,var(--p) 97%);border-radius:3px}.o-game .spine em{top:13%}.o-game .fore{background:var(--p)}
+/* Movies: slim black disc case */
+.o-movie .front{background:#141318;border-radius:2px 7px 7px 2px}.o-movie .front .cv{inset:1.6% 3% 1.6% 5%;width:auto;height:auto;border-radius:2px}.o-movie .spine{border-inline:1.5px solid #141318}.o-movie .fore{background:#141318}
+/* Shows: a box set with one disc case per season */
+.o-show .fore{background:repeating-linear-gradient(90deg,#17161c 0 calc(var(--T)/var(--n) - 1px),#777 0 calc(var(--T)/var(--n)))}.o-show .spine{border-inline:3px solid color-mix(in oklab,var(--c),#000 35%)}
+.o-show .spine i{position:absolute;inset:auto 0 4%;text-align:center;font:800 calc(var(--T)*.42)/1 inherit;font-size:calc(var(--T)*.42);font-style:normal}.o-show .spine em{bottom:16%;max-height:74%}
+/* Anime: collector's box with the art wrapping the spine and a foil edge */
+.o-anime .spine::before{opacity:.85;background-size:cover}.o-anime .spine em{color:#fff;text-shadow:0 1px 4px #000c,0 0 2px #000}.o-anime .front::after,.o-anime .spine i{content:"";position:absolute;inset:0;border:2px solid;border-image:linear-gradient(135deg,#ffe9a8,#ff9fd0,#9fd8ff,#ffe9a8) 1}.o-anime .front::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,#fff0 35%,#ffb8e855 45%,#b8e6ff55 55%,#fff0 65%)}
+.o-other .front,.o-food .front,.o-podcast .front{border-radius:3px}
+.o-music .front,.o-podcast .front{box-shadow:inset 6px 0 0 #0005}
+.bx .sd{position:absolute;bottom:-7px;left:calc(var(--T)*-1);width:calc(var(--T) + 8px);height:12px;background:radial-gradient(closest-side,#0007,#0000);transform:translateZ(-1px)}
+.fcap{position:absolute;z-index:99;inset:auto 16px 6px;text-align:center;font-weight:750;line-height:1.2;pointer-events:none}.fcap span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.fcap small{display:block;font-size:13px;font-weight:550;color:var(--soft)}
+.lg .fcap{left:50%;right:auto;bottom:18px;width:min(330px,calc(100vw - 32px));transform:translateX(-50%);pointer-events:auto;text-align:left;border-radius:22px;padding:14px 16px;background:light-dark(#fffc,#1b1826c4);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 10px 34px #0003,inset 0 0 0 1px light-dark(#fff9,#fff2);font-size:18px}
+.lg .fcap .p{font-size:14px;font-weight:500;color:var(--soft);margin-top:4px;-webkit-line-clamp:2}.lg .fcap .row{justify-content:space-between;margin-top:8px;flex-wrap:nowrap}.fcap.in>*{animation:rise .38s cubic-bezier(.2,.9,.25,1.15)}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}}
+.amb{background:linear-gradient(light-dark(color-mix(in oklab,var(--tone) 62%,#fff),color-mix(in oklab,var(--tone) 52%,#0b0910)),light-dark(color-mix(in oklab,var(--tone) 24%,#fff),color-mix(in oklab,var(--tone) 22%,#0b0910)) 74%,var(--bg));transition:--tone .7s;padding-top:calc(14px + env(safe-area-inset-top));overflow:hidden}
+.amb .top{display:flex;gap:12px;align-items:center;justify-content:space-between}.amb .chip,.amb .ico{background:light-dark(#fff9,#fff2)}.amb .chip[aria-pressed=true]{background:var(--ink)}
+.spin{height:calc(var(--H) + 34px);width:100%;position:relative;touch-action:pan-y;cursor:grab}.spin .bx{left:50%;bottom:20px}.spin .bx .front,.spin .bx .back{box-shadow:none}
+.back h4{margin:0 0 6px;font-size:15px;line-height:1.15}.back p{display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
+nav{inset:auto 12px calc(10px + env(safe-area-inset-bottom))!important;max-width:460px;margin:auto;padding:0!important;border:0!important;border-radius:32px;background:light-dark(#ffffffd9,#211c33d9)!important;-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:0 10px 34px #0004,inset 0 0 0 1px light-dark(#fff,#fff2)}
+nav .add{transform:none!important;border-radius:50%!important;background:linear-gradient(140deg,oklch(.72 .19 calc(var(--h) + 110)),oklch(.55 .22 calc(var(--h) + 30)))!important;color:#fff!important}
+button{transition:scale .25s cubic-bezier(.2,1.6,.4,1)}button:active{scale:.95}.bx:active,.flow button:active{scale:1}
+#sheet,#ask{transition:translate .42s cubic-bezier(.2,.95,.25,1),opacity .25s,overlay .42s allow-discrete,display .42s allow-discrete}#sheet:not([open]){translate:0 100%}#ask:not([open]){opacity:0;translate:0 24px}@starting-style{#sheet[open]{translate:0 100%}#ask[open]{opacity:0;translate:0 24px}}
+.enter>*{animation:rise .45s cubic-bezier(.2,.9,.25,1) backwards}.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(4){animation-delay:.15s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<div id="app"><header><div class="wrap"><h1>My Shelf</h1></div></header></div>
+<nav aria-label="Main"><div id="nav"></div></nav>
+<dialog id="sheet" aria-label="Details"></dialog>
+<dialog id="ask" aria-label="Question"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<input type="file" id="pick-image" accept="image/*" multiple hidden>
+<input type="file" id="pick-backup" accept=".json,application/json" hidden>
+<script>
+{
+'use strict';
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); };
+const plain = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const num = v => { const n = parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
+const clone = o => JSON.parse(JSON.stringify(o));
+const P = { plus: 'M12 5v14M5 12h14', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', lib: 'M5 4v16M10 4v16M14 5l5 15', col: 'M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z', log: 'M6 4h13v16H6zM3 8h4M3 12h4M3 16h4M11 9h5M11 13h5', gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 104 0 2 2 0 10-4 0M6 17a2 2 0 104 0 2 2 0 10-4 0', x: 'M6 6l12 12M18 6L6 18', up: 'M6 14l6-6 6 6', down: 'M6 10l6 6 6-6', minus: 'M5 12h14', check: 'M5 13l5 5L20 7', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', pin: 'M9 4h6l-1 6 4 4H6l4-4zM12 14v6', play: 'M7 5l12 7-12 7z' };
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+/* ---------- storage: IndexedDB on this device only ---------- */
+let db = null;
+const openDB = () => new Promise((ok, no) => {
+  const r = indexedDB.open('my-shelf', 1);
+  r.onupgradeneeded = () => { for (const s of ['items', 'meta', 'pics']) r.result.createObjectStore(s, { keyPath: 'id' }); };
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); r.onblocked = () => no(new Error('blocked'));
+});
+const mem = { items: new Map(), meta: new Map(), pics: new Map() };
+const tx = (store, mode, fn) => new Promise((ok, no) => {
+  const t = db.transaction(store, mode), r = fn(t.objectStore(store));
+  t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error);
+});
+/* With a passcode set, every record is stored as AES-GCM ciphertext. The random data key is itself locked by the passcode (PBKDF2). */
+let KEY = null, lockRec = null;
+const b64 = u => { let t = ''; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 32768) t += String.fromCharCode(...a.subarray(i, i + 32768)); return btoa(t); };
+const unb = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const enc = async (key, v) => { const iv = rnd(12); return { iv, ct: await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(v))) }; };
+const dec = async (key, r) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.iv }, key, r.ct)));
+const seal = async (v, key = KEY) => {
+  if (lockRec && !KEY) throw new Error('locked'); // work still running when the app locks must never be stored in the clear
+  return key && v.id !== 'lock' ? { id: v.id, ...await enc(key, v) } : v;
+};
+const unseal = r => r?.ct ? dec(KEY, r) : r;
+const passKey = async (pass, salt, n) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: n }, await crypto.subtle.importKey('raw', new TextEncoder().encode(pass.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+const makeLock = async (pass, key) => { const salt = rnd(16), n = 600000, w = await enc(await passKey(pass, salt, n), b64(await crypto.subtle.exportKey('raw', key))); return { id: 'lock', salt: b64(salt), n, iv: b64(w.iv), key: b64(w.ct) }; };
+const openLock = async (pass, l) => crypto.subtle.importKey('raw', unb(await dec(await passKey(pass, unb(l.salt), Math.min(5e6, l.n)), { iv: unb(l.iv), ct: unb(l.key) })), 'AES-GCM', true, ['encrypt', 'decrypt']);
+const raw = s => db ? tx(s, 'readonly', o => o.getAll()) : Promise.resolve([...mem[s].values()]);
+const all = async s => Promise.all((await raw(s)).filter(r => r.id !== 'lock').map(unseal));
+const get = async (s, id) => unseal(db ? await tx(s, 'readonly', o => o.get(id)) : mem[s].get(id));
+const failed = e => { toast(e?.name === 'QuotaExceededError' ? 'Not saved: this device is out of space.' : 'Not saved: the device refused to store it.'); throw e; };
+const put = async (s, v) => { const rows = await Promise.all([v].flat().map(x => seal(x))); return db ? tx(s, 'readwrite', o => { for (const x of rows) o.put(x); }).catch(failed) : rows.forEach(x => mem[s].set(x.id, x)); };
+const del = (s, ids) => db ? tx(s, 'readwrite', o => { for (const x of [ids].flat()) o.delete(x); }).catch(failed) : Promise.resolve([ids].flat().forEach(x => mem[s].delete(x)));
+const rekey = async (key, lock) => { // rewrite everything in one transaction, so a crash leaves the old state whole
+  const rows = {}; for (const s of ['items', 'meta', 'pics']) rows[s] = await Promise.all((await all(s)).map(x => seal(x, key)));
+  await new Promise((ok, no) => { const t = db.transaction(['items', 'meta', 'pics'], 'readwrite'); for (const s in rows) { const o = t.objectStore(s); for (const r of rows[s]) o.put(r); } lock ? t.objectStore('meta').put(lock) : t.objectStore('meta').delete('lock'); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }).catch(failed);
+  KEY = key; lockRec = lock;
+};
+
+/* ---------- model ---------- */
+const KINDS = [
+  { id: 'game', name: 'Games', one: 'Game', want: 'Want to play', doing: 'Playing', unit: 'hours', by: 'Studio', on: true },
+  { id: 'show', name: 'Shows', one: 'Show', want: 'Want to watch', doing: 'Watching', unit: 'episodes', by: 'Creator or network', on: true, seasons: true },
+  { id: 'movie', name: 'Movies', one: 'Movie', want: 'Want to watch', doing: 'Watching', unit: 'minutes', by: 'Director', on: true },
+  { id: 'anime', name: 'Anime', one: 'Anime', want: 'Want to watch', doing: 'Watching', unit: 'episodes', by: 'Studio', on: true, seasons: true },
+  { id: 'book', name: 'Books', one: 'Book', want: 'Want to read', doing: 'Reading', unit: 'pages', by: 'Author', on: true },
+  { id: 'manga', name: 'Manga', one: 'Manga', want: 'Want to read', doing: 'Reading', unit: 'chapters', by: 'Author', on: false },
+  { id: 'music', name: 'Music', one: 'Album', want: 'Want to hear', doing: 'Listening', unit: 'tracks', by: 'Artist', on: false },
+  { id: 'podcast', name: 'Podcasts', one: 'Podcast', want: 'Want to hear', doing: 'Listening', unit: 'episodes', by: 'Host', on: false },
+  { id: 'place', name: 'Places', one: 'Place', want: 'Want to visit', doing: 'Visiting', unit: 'visits', by: 'Where', on: false },
+  { id: 'food', name: 'Food', one: 'Food', want: 'Want to try', doing: 'Trying', unit: 'times', by: 'Where', on: false },
+  { id: 'other', name: 'Other things', one: 'Thing', want: 'Want to', doing: 'In progress', unit: 'steps', by: 'By', on: true }];
+const STAT = ['want', 'doing', 'done', 'paused', 'dropped'];
+let items = [], cols = [], plans = [], fields = [], kinds = clone(KINDS), prefs = { id: 'prefs' }, draft = null;
+const K = id => kinds.find(k => k.id === id) || kinds.find(k => k.id === 'other') || KINDS[10];
+const label = (s, k) => ({ want: k ? K(k).want : 'Up next', doing: k ? K(k).doing : 'In progress', done: 'Finished', paused: 'Paused', dropped: 'Dropped' })[s];
+const shown = () => kinds.filter(k => k.on || items.some(i => i.kind === k.id));
+const prog = i => i.seasons?.length ? { at: i.seasons.reduce((a, s) => a + s.seen, 0), of: i.seasons.reduce((a, s) => a + s.eps, 0) } : { at: i.at || 0, of: i.of || 0 };
+const stars = r => r ? `<span class="stars" role="img" aria-label="${r / 2} out of 5">${'★'.repeat(r >> 1)}${r % 2 ? '½' : ''}</span>` : '';
+const when = i => i.finished || i.started || i.created.slice(0, 10);
+const SORT = { added: ['Recently added', (a, b) => b.created.localeCompare(a.created)], title: ['Title', (a, b) => a.title.localeCompare(b.title, undefined, { numeric: true })], rating: ['Rating', (a, b) => (b.rating || 0) - (a.rating || 0)], date: ['Date finished', (a, b) => (b.finished || '').localeCompare(a.finished || '')], year: ['Release year', (a, b) => (b.year || 0) - (a.year || 0)] };
+
+/* Everything read from a file is rebuilt field by field, so a damaged backup cannot break the app. */
+const str = (v, n = 300) => typeof v === 'string' ? v.slice(0, n) : '';
+const date = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
+const key = v => typeof v === 'string' && /^[\w-]{1,40}$/.test(v) ? v : uid();
+const pic = v => /^data:image\/(jpeg|png|webp|gif);base64,[\w+/=]+$/.test(v) ? v : '';
+const arr = v => Array.isArray(v) ? v : [];
+const stamp = v => typeof v === 'string' && !isNaN(Date.parse(v)) ? v : new Date().toISOString();
+const cleanItem = o => ({ id: key(o.id), kind: str(o.kind, 40) || 'other', title: str(o.title) || 'Untitled', by: str(o.by), year: num(o.year) || '', status: STAT.includes(o.status) ? o.status : 'want', rating: Math.min(10, Math.round(num(o.rating))), cover: pic(o.cover), pics: arr(o.pics).map(key), tags: arr(o.tags).map(t => str(t, 60)).filter(Boolean), started: date(o.started), finished: date(o.finished), at: num(o.at), of: num(o.of), seasons: arr(o.seasons).map(s => ({ name: str(s?.name, 80), eps: num(s?.eps), seen: num(s?.seen) })), again: num(o.again), notes: str(o.notes, 1e6), log: arr(o.log).map(l => ({ id: key(l?.id), date: date(l?.date) || today(), text: str(l?.text, 1e6), mins: num(l?.mins) })), tone: /^#[0-9a-f]{6}$/.test(o.tone) ? o.tone : '', fav: !!o.fav, pin: !!o.pin, sticky: str(o.sticky, 200), about: str(o.about, 5000), genres: arr(o.genres).map(t => str(t, 60)).filter(Boolean), src: str(o.src, 80), due: date(o.due), dueWhat: str(o.dueWhat, 200), x: Object.fromEntries(Object.entries(o.x && typeof o.x === 'object' ? o.x : {}).map(([k, v]) => [k, str(String(v), 2000)])), ex: !!o.ex, created: stamp(o.created), updated: stamp(o.updated) });
+const cleanCol = c => ({ id: key(c.id), name: str(c.name, 120) || 'Untitled', about: str(c.about, 2000), view: ['shelf', 'grid', 'list', 'timeline'].includes(c.view) ? c.view : 'shelf', sort: c.sort === 'manual' || SORT[c.sort] ? c.sort : 'manual', ids: arr(c.ids).filter(x => typeof x === 'string'), ex: !!c.ex, pin: !!c.pin, cover: pic(c.cover), rule: c.rule && typeof c.rule === 'object' ? { kind: str(c.rule.kind, 40), status: STAT.includes(c.rule.status) ? c.rule.status : '', rating: num(c.rule.rating), tag: str(c.rule.tag, 60) } : null });
+const cleanPlan = p => ({ id: key(p.id), title: str(p.title) || 'Plan', date: date(p.date), note: str(p.note, 1e5), cost: num(p.cost), item: str(p.item, 40), done: !!p.done });
+const cleanField = f => ({ id: key(f.id), name: str(f.name, 60) || 'Detail', type: ['text', 'number', 'date'].includes(f.type) ? f.type : 'text' });
+const cleanKind = k => ({ id: key(k.id), name: str(k.name, 40) || 'Things', one: str(k.one, 40) || str(k.name, 40), want: str(k.want, 40) || 'Up next', doing: str(k.doing, 40) || 'In progress', unit: str(k.unit, 30) || 'steps', by: str(k.by, 40) || 'By', on: !!k.on, seasons: !!k.seasons, custom: !!k.custom });
+
+const saveItem = async i => { if (i.cover && !i.tone) i.tone = await toneOf(i.cover); i.updated = new Date().toISOString(); await put('items', i); if (lockRec && !KEY) return; const n = items.findIndex(x => x.id === i.id); n < 0 ? items.push(i) : items[n] = i; touched(); };
+const toneOf = async src => { // the strongest color in the artwork, used for the spine and the room light
+  try { const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data, g = {};
+    for (let n = 0; n < d.length; n += 4) { const [r, h, b] = d.subarray(n, n + 3), hi = Math.max(r, h, b), lo = Math.min(r, h, b), k = [r, h, b].map(v => v >> 5).join(), w = .15 + (hi - lo) / 255 + (hi > 40 && lo < 225 ? .2 : 0), o = g[k] ??= [0, 0, 0, 0]; o[0] += r * w; o[1] += h * w; o[2] += b * w; o[3] += w; }
+    const t = Object.values(g).sort((a, b) => b[3] - a[3])[0]; return '#' + t.slice(0, 3).map(v => pad2(v / t[3])).join(''); } catch { return ''; }
+};
+const pad2 = v => Math.min(255, Math.round(v)).toString(16).padStart(2, '0');
+const saveCols = () => { touched(); return put('meta', { id: 'cols', v: cols }); };
+const savePlans = () => { touched(); return put('meta', { id: 'plans', v: plans }); };
+const saveFields = () => put('meta', { id: 'fields', v: fields });
+const saveKinds = () => put('meta', { id: 'kinds', v: kinds });
+const savePrefs = () => put('meta', prefs);
+const touched = () => { if (!prefs.dirty) { prefs.dirty = today(); savePrefs(); } navigator.storage?.persist?.().catch(() => {}); };
+
+/* ---------- title and artwork lookups ----------
+   Only the title you search for (or a catalog's own item number) is sent. No cookies, no referrer, never your notes, ratings, status or lists. */
+const ask1 = async (url, body) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try { const r = await fetch(url, { signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) } : {}) }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); }
+};
+const E = encodeURIComponent, yr = v => +(/\b(1[5-9]|20)\d\d\b/.exec(v || '')?.[0] || 0) || '';
+const strip = h => { const d = new DOMParser().parseFromString(String(h || '').replace(/<br\s*\/?>/gi, '\n'), 'text/html'); return d.body.textContent.trim(); };
+const HINT = { movie: ['film', /\bfilm\b|movie/i], game: ['video game', /video game|game/i], show: ['TV series', /series|television|show/i], anime: ['anime', /anime|manga|series|film/i], manga: ['manga', /manga/i], book: ['book', /novel|book|memoir|written/i], music: ['album', /album|song|single|band|EP\b/i], podcast: ['podcast', /podcast/i] };
+const wiki = async (kind, q, n = 8) => {
+  const h = HINT[kind], j = await ask1(`https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrlimit=${n}&gsrsearch=${E(q + (h ? ' ' + h[0] : ''))}&prop=pageimages%7Cdescription%7Cextracts&piprop=thumbnail&pithumbsize=500&pilicense=any&exintro=1&explaintext=1&exsentences=3&exlimit=max`);
+  const l = (j.query?.pages || []).sort((a, b) => a.index - b.index).map(p => ({ src: 'wiki:' + p.pageid, kind, title: p.title.replace(/ \([^)]*\)$/, ''), year: yr(p.description) || yr(p.title), by: /\bby ([^,]+)$/.exec(p.description || '')?.[1] || '', about: p.extract || '', line: p.description || '', img: p.thumbnail?.source || '', thumb: p.thumbnail?.source || '' }));
+  return h ? l.filter(x => h[1].test(x.line)) : l;
+};
+const anilist = async (kind, q, id) => {
+  const j = await ask1('https://graphql.anilist.co', { query: `query($s:String,$i:Int,$t:MediaType){Page(perPage:8){media(search:$s,id:$i,type:$t,isAdult:false){id title{romaji english} startDate{year} episodes chapters genres description(asHtml:false) coverImage{large extraLarge} studios(isMain:true){nodes{name}} staff(perPage:1){nodes{name{full}}} nextAiringEpisode{airingAt episode}}}}`, variables: { ...(id ? { i: +id } : { s: q }), t: kind === 'manga' ? 'MANGA' : 'ANIME' } });
+  return j.data.Page.media.map(m => { const n = m.nextAiringEpisode, d = n && new Date(n.airingAt * 1000); return { src: 'anilist:' + m.id, kind, title: m.title.english || m.title.romaji, year: m.startDate?.year || '', by: (kind === 'manga' ? m.staff?.nodes[0]?.name.full : m.studios?.nodes[0]?.name) || '', about: strip(m.description), genres: m.genres || [], of: kind === 'manga' ? m.chapters || 0 : 0, seasons: kind === 'anime' && m.episodes ? [{ name: '', eps: m.episodes, seen: 0 }] : [], thumb: m.coverImage?.large || '', img: m.coverImage?.extraLarge || m.coverImage?.large || '', due: d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : '', dueWhat: n ? `Episode ${n.episode}` : '' }; });
+};
+const maze = s => ({ src: 'tvmaze:' + s.id, kind: 'show', title: s.name, year: yr(s.premiered), by: s.network?.name || s.webChannel?.name || '', about: strip(s.summary), genres: s.genres || [], thumb: s.image?.medium || '', img: s.image?.original || s.image?.medium || '' });
+const olib = async q => (await ask1(`https://openlibrary.org/search.json?limit=8&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median&q=${E(q)}`)).docs.map(d => ({ src: 'openlibrary:' + d.key, kind: 'book', title: d.title, year: d.first_publish_year || '', by: d.author_name?.[0] || '', of: d.number_of_pages_median || 0, thumb: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '', img: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : '' }));
+const lookup = async (kind, q) => {
+  try { const l = kind === 'show' ? (await ask1(`https://api.tvmaze.com/search/shows?q=${E(q)}`)).map(x => maze(x.show)) : kind === 'anime' || kind === 'manga' ? await anilist(kind, q) : kind === 'book' ? await olib(q) : null; if (l?.length) return l; } catch {}
+  return wiki(kind, q);
+};
+const more = async r => { // seasons and the next episode for shows
+  const [c, id] = r.src.split(/:(.*)/s);
+  if (c === 'tvmaze') { const s = await ask1(`https://api.tvmaze.com/shows/${E(id)}?embed[]=seasons&embed[]=nextepisode`), n = s._embedded?.nextepisode; return { ...r, ...maze(s), title: r.title, seasons: (s._embedded?.seasons || []).filter(x => x.number).map(x => ({ name: '', eps: x.episodeOrder || 0, seen: 0 })), due: n?.airdate || '', dueWhat: n ? `Season ${n.season}, episode ${n.number || '?'}` : '' }; }
+  if (c === 'anilist' && !r.title) return (await anilist(r.kind, '', id))[0] || r;
+  return r;
+};
+const HOSTS = /^https:\/\/(upload\.wikimedia\.org|static\.tvmaze\.com|s4\.anilist\.co|covers\.openlibrary\.org)\//;
+const art = async url => { if (!HOSTS.test(url)) return ''; const r = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error('image'); return shrink(await r.blob(), 640, .84); };
+const same = (a, b) => { a = plain(a); b = plain(b); return !!a && !!b && (a === b || a.startsWith(b + ' ') || b.startsWith(a + ' ')); };
+const fill = async (i, r) => { // fills only what is still empty; your own edits always win
+  try { r = await more(r); } catch {}
+  if (!i.src) i.src = r.src || '';
+  for (const f of ['by', 'year', 'about', 'of']) if (!i[f] && r[f]) i[f] = r[f];
+  if (!i.genres.length) i.genres = r.genres || [];
+  (r.seasons || []).forEach((s, n) => { if (!i.seasons[n]) i.seasons[n] = { ...s, seen: i.status === 'done' ? s.eps : 0 }; else if (s.eps) i.seasons[n].eps = s.eps; });
+  if (i.seasons.length) i.of = 0;
+  if (r.due) { i.due = r.due; i.dueWhat = r.dueWhat; }
+  if (!i.cover) for (const get1 of [() => r.img, async () => (await wiki(i.kind, i.title, 4)).find(x => x.img && same(x.title, i.title))?.img]) { try { const u = await get1(); if (u) i.cover = await art(u); } catch {} if (i.cover) break; }
+  return i;
+};
+let filling = false;
+const autoFill = async list => { // one title at a time, gently
+  if (filling || prefs.offline) return; filling = true; let got = 0, miss = 0;
+  try { for (const { id } of list) {
+    if (prefs.offline || (lockRec && !KEY)) break;
+    const i = items.find(x => x.id === id); if (!i || i.cover) continue;
+    try { const l = await lookup(i.kind, i.title), r = l.find(x => plain(x.title) === plain(i.title) && x.img && (!i.year || x.year === i.year)) || l.find(x => same(x.title, i.title) && x.img); if (r) { const n = await fill(clone(i), r), now = items.find(x => x.id === id); if (now && (KEY || !lockRec)) { for (const f of ['src', 'by', 'year', 'about', 'of', 'cover']) if (!now[f]) now[f] = n[f]; if (!now.genres.length) now.genres = n.genres; if (!now.seasons.length) now.seasons = n.seasons; if (n.due) { now.due = n.due; now.dueWhat = n.dueWhat; } await saveItem(now); n.cover ? got++ : miss++; if (!ed && !ask.open && !sheet.open && !busyTyping()) render(); } } else miss++; } catch { miss++; }
+    await new Promise(r => setTimeout(r, 1300));
+  } } finally { filling = false; }
+  if (list.length > 1 && got + miss) toast(`Artwork added to ${got}${miss ? `. ${miss} had no clear match.` : ''}`);
+};
+const busyTyping = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+/* A small, safe Markdown: everything is escaped before any formatting is added. */
+const md = t => { let list = ''; const em = x => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^\w*])[*_](.+?)[*_](?![\w*])/g, '$1<i>$2</i>'); const inl = x => x.split(/(\[[^\]]+\]\(https:\/\/[^\s)]+\))/).map((p, n) => { if (n % 2 === 0) return em(p); const [, a, u] = /^\[([^\]]+)\]\((.+)\)$/.exec(p); return `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${em(a)}</a>`; }).join(''); let o = ''; const end = () => { if (list) o += `</${list}>`; list = ''; };
+  for (const l of String(t).split('\n')) { let m; if (m = /^(#{1,3}) (.+)/.exec(l)) { end(); o += `<h3>${inl(m[2])}</h3>`; } else if (m = /^(?:[-*]|(\d+)\.) (.+)/.exec(l)) { const w = m[1] ? 'ol' : 'ul'; if (list !== w) { end(); o += `<${w}>`; list = w; } o += `<li>${inl(m[2])}</li>`; } else if (m = /^> ?(.*)/.exec(l)) { end(); o += `<blockquote>${inl(m[1])}</blockquote>`; } else { end(); if (l.trim()) o += `<p>${inl(l)}</p>`; } } end(); return `<div class="md">${o}</div>`; };
+const hrs = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
+const spent = i => i.log.reduce((a, l) => a + l.mins, 0);
+
+/* ---------- covers ---------- */
+const PAL = [['#ff5a36', '#2b0a02', '#ffc2b0'], ['#1f3bd1', '#ffffff', '#8fa2ff'], ['#ffc83d', '#2a1c00', '#ff7f50'], ['#12705c', '#ffffff', '#7fdcc0'], ['#ff9fc4', '#3a0720', '#d81f6a'], ['#4a1f8f', '#ffffff', '#c8a2ff'], ['#7fd0f5', '#062536', '#1668a8'], ['#a5162d', '#ffffff', '#ff9d8a']];
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
+const ART = [
+  (c, k) => `<circle cx="68" cy="112" r="44" fill="${c}"/><circle cx="68" cy="112" r="24" fill="${k}" opacity=".25"/>`,
+  c => `<path d="M0 150V108Q25 78 50 104T100 92V150Z" fill="${c}"/><path d="M0 150V130Q30 108 55 126T100 118V150Z" fill="${c}" opacity=".55"/>`,
+  c => [0, 1, 2, 3, 4].map(n => `<path d="M${-10 + n * 25} 150L${40 + n * 25} 75h10L${n * 25} 150Z" fill="${c}"/>`).join(''),
+  (c, k) => `<path d="M12 150V100a38 38 0 0176 0v50Z" fill="${c}"/><path d="M30 150v-46a20 20 0 0140 0v46Z" fill="${k}" opacity=".28"/>`,
+  c => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => `<circle cx="${20 + n % 3 * 30}" cy="${86 + (n / 3 | 0) * 25}" r="${6 + (n * 5) % 7}" fill="${c}"/>`).join('')];
+const cover = (i, small) => {
+  const h = hash(i.title), [c, k, a] = PAL[h % PAL.length], cls = (i.kind === 'music' || i.kind === 'podcast' ? 'sq ' : i.kind === 'game' ? 'gm ' : '');
+  return `<span class="cw"><span class="cv ${cls}" style="--c:${c};--k:${k}">${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy">` : `<svg class="art" viewBox="0 0 100 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ART[(h >>> 4) % ART.length](a, k)}</svg><b>${esc(i.title)}</b>`}${i.status === 'done' ? `<span class="ring" style="--p:100">${ic('check')}</span>` : i.status === 'doing' && prog(i).of ? `<span class="ring" style="--p:${Math.min(100, prog(i).at / prog(i).of * 100)}"></span>` : ''}</span>${i.sticky && !small ? `<span class="sticky">${esc(i.sticky)}</span>` : ''}</span>`;
+};
+const sub = i => i.rating ? stars(i.rating) : esc(label(i.status, i.kind));
+const tile = i => `<button data-a="open" data-id="${i.id}">${cover(i)}<span class="cap">${esc(i.title)}<small>${sub(i)}</small></span></button>`;
+/* ---------- objects: every kind is its own physical thing ---------- */
+const SIZE = { book: [1, .66, .13], manga: [.86, .6, .1], game: [.88, .7, .085], movie: [.95, .67, .07], show: [.97, .7, .19], anime: [1, .72, .16], music: [.76, .76, .06], podcast: [.76, .76, .06], place: [.92, .62, .11], food: [.8, .62, .12], other: [.8, .66, .16] };
+const PLASTIC = ['#1c4fd6', '#d3202f', '#118a3c', '#33343c'];
+const lum = h => { const n = parseInt(h.slice(1), 16); return (.3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255)) / 255; };
+const toneFor = i => i.tone || PAL[hash(i.title) % PAL.length][0];
+const dims = (i, H) => { const [h, w, t] = SIZE[i.kind] || SIZE.other, thick = i.kind === 'book' && i.of ? .08 + Math.min(i.of, 900) / 900 * .12 : i.kind === 'show' ? .12 + Math.min(i.seasons.length, 8) * .018 : t; return { H: H * h, W: H * w, T: Math.max(13, H * thick) }; };
+const object = (i, H, tag = 'button') => {
+  const { H: h, W, T } = dims(i, H), c = toneFor(i), k = i.tone ? (lum(c) > .58 ? '#16121f' : '#fff') : PAL[hash(i.title) % PAL.length][1], kind = SIZE[i.kind] ? i.kind : 'other', n = Math.max(1, i.seasons.length), e = document.createElement(tag);
+  e.className = `bx o-${kind}`; Object.assign(e, { W, T }); e.style.cssText = `--H:${h}px;--W:${W}px;--T:${T}px;--c:${c};--k:${k};--p:${PLASTIC[hash(i.title) % 4]};--n:${n}`;
+  if (i.cover) e.style.setProperty('--img', `url("${i.cover}")`);
+  if (tag === 'button') { e.dataset.id = i.id; e.tabIndex = -1; }
+  e.innerHTML = `<span class="sd"></span>${kind === 'music' ? '<span class="f disc"></span>' : ''}<span class="f fore"></span><span class="f back"></span><span class="f spine"><em>${esc(i.title)}</em>${kind === 'show' && i.seasons.length > 1 ? `<i>${n}</i>` : kind === 'manga' || kind === 'anime' ? '<i></i>' : ''}</span><span class="f front">${cover(i, 1).replace(/^<span class="cw">|<\/span>$/g, '')}<span class="shade"></span></span>`;
+  return e;
+};
+/* ---------- the flow: swipe left to right, the thing in front turns to face you ---------- */
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), spots = new Map(); let flows = [], flowN = 0;
+const shelf = (l, key = '', big = '') => `<div class="flow ${big ? 'lg' : ''}" tabindex="0" role="group" aria-label="Shelf. Use the left and right arrow keys." data-key="${esc(key || 'f' + flowN++)}" data-ids="${l.slice(0, 500).map(i => i.id).join(' ')}" style="height:${big ? 'clamp(380px,51svh,520px)' : '252px'}"></div>`;
+const mountFlow = el => {
+  const big = el.classList.contains('lg'), key = route() + el.dataset.key, by = new Map(items.map(i => [i.id, i])), l = el.dataset.ids.split(' ').map(id => by.get(id)).filter(Boolean), STEP = big ? 74 : 56, OPEN = 80 * Math.PI / 180;
+  const floor = big ? 124 : 56, H = el.clientHeight - floor - (big ? 26 : 14), live = new Map();
+  el.innerHTML = `<div class="track"><div class="stage" style="--floor:${floor}px"><div class="fcap" aria-live="polite"></div></div>${l.map((_, n) => `<i style="left:${n * STEP}px"></i>`).join('')}</div>`;
+  const track = el.firstChild, stage = track.firstChild, cap = stage.firstChild; let SW = 0, at = -1, last = null, vel = 0, raf = 0, fresh = !spots.has(key) && !calm.matches, t0 = 0;
+  const size = () => { SW = el.clientWidth; track.style.width = SW + (l.length - 1) * STEP + 'px'; };
+  const caption = n => {
+    const i = l[n]; if (!i) return; const p = prog(i), note = i.log.at(-1)?.text || i.notes || i.about;
+    cap.innerHTML = big ? `<span>${esc(i.title)}</span>${note ? `<span class="p">${esc(note.slice(0, 160))}</span>` : ''}<div class="row"><small>${esc(label(i.status, i.kind))}${p.of && i.status === 'doing' ? `, ${p.at} of ${p.of}` : ''} ${stars(i.rating)}</small>${i.status === 'doing' ? `<button class="btn ink" data-a="bump" data-id="${i.id}" aria-label="Add one to ${esc(i.title)}">+1</button>` : `<button class="btn ink" data-a="open" data-id="${i.id}">Open</button>`}</div>` : `<span>${esc(i.title)}</span><small>${sub(i)}</small>`;
+    cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+    if (big) el.closest('.amb')?.style.setProperty('--tone', toneFor(i));
+  };
+  const paint = now => {
+    raf = 0; if (!el.isConnected) return;
+    const f = Math.max(0, Math.min(l.length - 1, el.scrollLeft / STEP)); spots.set(key, f);
+    vel = last == null ? 0 : vel * .82 + (f - last) * .9; last = f; if (Math.abs(vel) < .002) vel = 0;
+    t0 ||= now; const intro = fresh ? Math.max(0, 1 - (now - t0) / 850) ** 3 : 0; if (!intro) fresh = false;
+    const lean = calm.matches ? 0 : Math.max(-.5, Math.min(.62, vel * 1.5)) + intro * .9, reach = Math.ceil(SW / 26 / 2) + 3, a = Math.max(0, Math.floor(f - reach)), z = Math.min(l.length - 1, Math.ceil(f + reach)), row = []; let x = 0, focus = 0;
+    for (let n = a; n <= z; n++) {
+      let e = live.get(n); if (!e) { e = object(l[n], H); e.dataset.n = n; stage.insertBefore(e, cap); live.set(n, e); }
+      const d = Math.abs(n - f), u = Math.max(0, 1 - d), o = u * u * (3 - 2 * u), th = OPEN * o + lean * (1 - o), si = Math.sin(Math.abs(th)), w = e.T * Math.cos(th) + e.W * si, gap = 2 + o * 8;
+      x += gap; const px = x + e.T * Math.cos(th) + (th < 0 ? e.W * si : 0), mid = x + w / 2; x += w + gap;
+      if (d < 1) focus += mid * u; row.push([e, px, th, o, n]);
+    }
+    const shift = SW / 2 - focus + intro * SW * .5;
+    for (const [e, px, th, o, n] of row) { e.style.transform = `translate3d(${(px + shift).toFixed(1)}px,${(-o * 5).toFixed(1)}px,0) perspective(1000px) rotateY(${(-th).toFixed(4)}rad)`; e.style.zIndex = 60 - Math.round(Math.abs(n - f) * 2); e.style.setProperty('--o', o.toFixed(3)); }
+    for (const [n, e] of live) if (n < a || n > z) { e.remove(); live.delete(n); }
+    const c = Math.round(f); if (c !== at) { live.get(at)?.setAttribute('aria-label', 'Bring forward ' + l[at].title); at = c; live.get(c)?.setAttribute('aria-label', 'Open ' + l[c].title); caption(c); }
+    if (vel || intro) kick();
+  };
+  const kick = () => { raf ||= requestAnimationFrame(paint); };
+  const to = n => el.scrollTo({ left: Math.max(0, Math.min(l.length - 1, n)) * STEP, behavior: calm.matches ? 'auto' : 'smooth' });
+  el.addEventListener('scroll', kick, { passive: true });
+  el.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); to(at + d); } else if (e.key === 'Enter' && e.target === el) { e.preventDefault(); detail(l[at].id); } });
+  let down = null, moved = false; // mouse drag; touch scrolls natively
+  el.addEventListener('pointerdown', e => { moved = false; if (e.pointerType === 'mouse' && !e.target.closest('.fcap')) down = { x: e.clientX, s: el.scrollLeft }; });
+  el.addEventListener('pointermove', e => { if (!down) return; const d = down.x - e.clientX; if (Math.abs(d) > 5 && !moved) { moved = true; el.setPointerCapture(e.pointerId); el.style.scrollSnapType = 'none'; } if (moved) el.scrollLeft = down.s + d; });
+  const up = () => { if (!down) return; down = null; if (moved) { to(Math.round(el.scrollLeft / STEP)); setTimeout(() => { el.style.scrollSnapType = ''; }, 420); } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('click', e => { const b = e.target.closest('.bx'); if (!b || moved) return; +b.dataset.n === at ? detail(b.dataset.id) : to(+b.dataset.n); });
+  new ResizeObserver(() => { if (el.isConnected && el.clientWidth !== SW) { const f = spots.get(key) || 0; size(); el.scrollLeft = f * STEP; kick(); } }).observe(el);
+  size(); el.scrollLeft = (spots.get(key) || 0) * STEP; paint(performance.now());
+};
+const spinner = (el, i) => { // drag to turn the object around, tap to flip it
+  const H = Math.min(300, innerHeight * .34), b = object(i, H, 'div'); el.style.setProperty('--H', b.style.getPropertyValue('--H')); el.append(b); b.style.setProperty('--o', 1);
+  b.querySelector('.back').innerHTML = `<h4>${esc(i.title)}</h4><p>${esc(i.about || i.notes || [i.by, i.year].filter(Boolean).join(', '))}</p>`;
+  let a = calm.matches ? -80 : -8, goal = -80, held = null, raf = 0;
+  const step = () => { raf = 0; if (!b.isConnected) return; if (!held) a += (goal - a) * .13; b.style.transform = `perspective(1100px) rotateY(${a}deg) translate3d(${b.T / 2}px,0,${b.W / 2}px)`; if (held || Math.abs(goal - a) > .1) raf = requestAnimationFrame(step); };
+  const go = () => { raf ||= requestAnimationFrame(step); };
+  el.addEventListener('pointerdown', e => { held = { x: e.clientX, a, far: 0 }; el.setPointerCapture(e.pointerId); go(); });
+  el.addEventListener('pointermove', e => { if (held) { const d = e.clientX - held.x; held.far = Math.max(held.far, Math.abs(d)); a = held.a + d * .7; } });
+  const end = e => { if (!held) return; const tap = held.far < 6 && e.type === 'pointerup'; held = null; goal = tap ? goal - 180 : -80 + Math.round((a + 80) / 180) * 180; go(); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goal -= 180; go(); } });
+  step();
+};
+const line = i => `<button data-a="open" data-id="${i.id}">${cover(i, 1)}<span><b>${esc(i.title)}</b><br><span class="sub">${esc([K(i.kind).one, i.by, i.year].filter(Boolean).join(', '))}</span></span><span class="sub">${sub(i)}</span></button>`;
+const timeline = l => {
+  const g = new Map();
+  for (const i of [...l].sort((a, b) => when(b).localeCompare(when(a)))) { const m = when(i).slice(0, 7); g.has(m) ? g.get(m).push(i) : g.set(m, [i]); }
+  return `<div class="tl">${[...g].map(([m, x]) => `<strong>${new Date(+m.slice(0, 4), +m.slice(5) - 1, 1).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</strong><div class="list">${x.map(line).join('')}</div>`).join('')}</div>`;
+};
+const draw = (l, view) => view === 'grid' ? `<div class="grid">${l.map(tile).join('')}</div>` : view === 'list' ? `<div class="list">${l.map(line).join('')}</div>` : view === 'timeline' ? timeline(l) : shelf(l, 'all', 'big');
+const pickOne = (id, name, opts, v) => `<select id="${id}" aria-label="${name}">${opts.map(([a, b]) => `<option value="${esc(a)}"${a === v ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+const VIEWS = [['shelf', 'Shelf'], ['grid', 'Grid'], ['list', 'List'], ['timeline', 'Timeline']];
+
+/* ---------- screens ---------- */
+const lib = { kind: '', status: '', q: '', sort: 'added', view: 'shelf' };
+let year = new Date().getFullYear(), arrange = false, limit = 120;
+const route = () => location.hash.slice(1) || 'home';
+const head = (t, s = '', extra = '') => `<header><div class="wrap"><div class="top"><h1>${t}</h1><span class="row" style="flex:none"><button class="ico" data-a="go" data-to="planner" aria-label="Planner">${ic('cal')}</button><button class="ico" data-a="go" data-to="options" aria-label="Settings and backup">${ic('gear')}</button></span></div>${s ? `<p class="sub">${s}</p>` : ''}${extra}</div></header>`;
+const NAV = [['home', 'Home', 'home'], ['library', 'Library', 'lib'], null, ['collections', 'Collections', 'col'], ['logbook', 'Logbook', 'log']];
+
+const nowCard = i => {
+  const p = prog(i), u = K(i.kind).unit;
+  const k = i.seasons.findIndex(x => !x.eps || x.seen < x.eps), up = k < 0 ? '' : `Next: ${i.seasons.length > 1 ? `season ${k + 1}, ` : ''}episode ${i.seasons[k].seen + 1}`;
+  return `<article><button data-a="open" data-id="${i.id}" aria-label="Open ${esc(i.title)}">${cover(i)}</button><div><button class="t" data-a="open" data-id="${i.id}">${esc(i.title)}</button>
+  ${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}<div class="row" style="justify-content:space-between"><span class="sub">${up || `${p.at}${p.of ? ` of ${p.of}` : ''} ${esc(u)}`}</span><button class="btn ink" data-a="bump" data-id="${i.id}" aria-label="Add one to ${esc(i.title)}">+1</button></div></div></article>`;
+};
+let hero = '';
+const home = () => {
+  const by = s => items.filter(i => i.status === s).sort((a, b) => b.updated.localeCompare(a.updated));
+  const doing = by('doing'), want = by('want'), done = by('done').sort((a, b) => (b.finished || '').localeCompare(a.finished || ''));
+  const old = prefs.dirty && items.some(i => !i.ex) && (Date.now() - new Date(prefs.dirty)) / 864e5 > 14;
+  const every = [...doing, ...want, ...done, ...by('paused')].filter(i => !hero || i.kind === hero), btns = `<span class="row" style="flex:none"><button class="ico" data-a="go" data-to="planner" aria-label="Planner">${ic('cal')}</button><button class="ico" data-a="go" data-to="options" aria-label="Settings and backup">${ic('gear')}</button></span>`;
+  let h = items.length ? `<div class="amb"><div class="wrap"><div class="top"><h1>My Shelf</h1>${btns}</div><div class="chips" style="margin-top:12px"><button class="chip" data-a="hero" data-kind="" aria-pressed="${!hero}">Everything</button>${shown().filter(k => items.some(i => i.kind === k.id)).map(k => `<button class="chip" data-a="hero" data-kind="${k.id}" aria-pressed="${hero === k.id}">${esc(k.name)}</button>`).join('')}</div>${every.length ? shelf(every, 'hero' + hero, 'big') : '<p style="padding:40px 0">Nothing here right now.</p>'}</div></div><main class="wrap">` : head('My Shelf', 'Games, shows, movies, anime, books, anything') + '<main class="wrap">';
+  if (!db) h += `<div class="note"><b>This browser is blocking storage, so nothing you add will be kept after you close the page.</b></div>`;
+  if (draft) h += `<div class="note"><span>You left <b>${esc(draft.title || 'an entry')}</b> unfinished.</span><span class="row"><button class="btn ink" data-a="resume">Continue</button><button class="btn" data-a="undraft">Discard</button></span></div>`;
+  if (prefs.timer) { const i = items.find(x => x.id === prefs.timer.id); if (i) h += `<div class="note"><span>Timing <b>${esc(i.title)}</b> since ${new Date(prefs.timer.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span><button class="btn ink" data-a="stop">Stop</button></div>`; }
+  if (old) h += `<div class="note"><span>Your latest changes aren't backed up. A lost phone would lose them.</span><button class="btn ink" data-a="backup">Back up now</button></div>`;
+  if (items.some(i => i.ex)) h += `<div class="note"><span>These are examples to look around with.</span><button class="btn" data-a="unexample">Remove examples</button></div>`;
+  if (!items.length) return h + `<div class="empty"><h2>Your shelf is empty</h2><p>Pick what you want to add first. Titles and artwork fill in by themselves. Everything else you write stays on this device.</p><div class="row">${kinds.filter(k => k.on).map(k => `<button class="chip" style="background:var(--bg)" data-a="new" data-kind="${k.id}">${esc(k.one)}</button>`).join('')}</div><div class="row"><button class="btn main" data-a="bulk">Paste a whole list</button><button class="btn" style="background:var(--bg)" data-a="examples">Look around with examples</button></div></div></main>`;
+  if (doing.length) h += `<section><div class="hd"><h2>In progress</h2></div><div class="now">${doing.slice(0, 8).map(nowCard).join('')}</div></section>`;
+  const soon = upcoming().slice(0, 3); if (soon.length) h += `<section><div class="hd"><h2>Coming up</h2><button class="lnk" data-a="go" data-to="planner">Planner</button></div>${soon.map(planRow).join('')}</section>`;
+  const pins = items.filter(i => i.pin); if (pins.length) h += `<section><div class="hd"><h2>Pinned</h2></div>${shelf(pins, 'pins')}</section>`;
+  for (const k of shown()) { const l = want.filter(i => K(i.kind) === k); if (l.length) h += `<section><div class="hd"><h2>${esc(k.name)} up next</h2><button class="lnk" data-a="see" data-s="want" data-kind="${k.id}">See all ${l.length}</button></div>${shelf(l, 'want' + k.id)}</section>`; }
+  if (done.length) h += `<section><div class="hd"><h2>Finished lately</h2><button class="lnk" data-a="see" data-s="done">See all ${done.length}</button></div>${shelf(done.slice(0, 40), 'done')}</section>`;
+  return h + '</main>';
+};
+const found = () => {
+  const w = plain(lib.q).split(' ').filter(Boolean);
+  return items.filter(i => (!lib.kind || i.kind === lib.kind) && (!lib.status || i.status === lib.status) && (!w.length || (t => w.every(x => t.includes(x)))(plain([i.title, i.by, i.year, i.tags.join(' '), i.genres.join(' '), i.sticky, Object.values(i.x).join(' '), i.notes, K(i.kind).name, ...i.log.map(l => l.text)].join(' '))))).sort((a, b) => b.pin - a.pin || SORT[lib.sort][1](a, b));
+};
+const results = () => {
+  const l = found();
+  if (!l.length) return `<div class="empty"><h2>${items.length ? 'Nothing matches' : 'Nothing here yet'}</h2><button class="btn main" data-a="new" data-kind="${esc(lib.kind)}">Add something</button></div>`;
+  if (lib.view === 'shelf' && !lib.kind) return shown().map(k => [k, l.filter(i => K(i.kind) === k)]).filter(x => x[1].length).map(([k, x]) => `<section><div class="hd"><h2>${esc(k.name)}</h2><button class="lnk" data-a="kind" data-kind="${k.id}">See all ${x.length}</button></div>${shelf(x, 'kind' + k.id)}</section>`).join('');
+  return draw(lib.view === 'shelf' ? l : l.slice(0, limit), lib.view) + (l.length > limit && lib.view !== 'shelf' ? `<button class="btn" data-a="more">Show ${Math.min(120, l.length - limit)} more</button>` : '');
+};
+const drawResults = () => { $('results').innerHTML = results(); $('results').querySelectorAll('.flow').forEach(mountFlow); };
+const library = () => head('Library', '', `<label class="vh" for="q">Search</label><input id="q" type="search" placeholder="Search titles, people, tags, notes" value="${esc(lib.q)}" autocomplete="off"><div class="chips" style="margin-top:10px"><button class="chip" data-a="kind" data-kind="" aria-pressed="${!lib.kind}">All</button>${shown().map(k => `<button class="chip" data-a="kind" data-kind="${k.id}" aria-pressed="${lib.kind === k.id}">${esc(k.name)}</button>`).join('')}</div>`)
+  + `<main class="wrap"><div class="two">${pickOne('lib-status', 'Status', [['', 'Any status'], ...STAT.map(s => [s, label(s, lib.kind)])], lib.status)}${pickOne('lib-sort', 'Sort by', Object.entries(SORT).map(([k, v]) => [k, v[0]]), lib.sort)}${pickOne('lib-view', 'View', VIEWS, lib.view)}</div><div id="results" style="display:grid;gap:28px">${results()}</div></main>`;
+const inCol = c => { if (c.rule) { const r = c.rule, t = plain(r.tag); return items.filter(i => (!r.kind || i.kind === r.kind) && (!r.status || i.status === r.status) && i.rating >= r.rating && (!t || [...i.tags, ...i.genres].some(x => plain(x) === t))).sort(SORT[c.sort === 'manual' ? 'added' : c.sort][1]); } const l = c.ids.map(id => items.find(i => i.id === id)).filter(Boolean); return c.sort === 'manual' ? l : l.sort(SORT[c.sort][1]); };
+const collections = () => head('Collections', 'Group anything with anything, in your own order') + `<main class="wrap"><div class="cols">${[...cols].sort((a, b) => b.pin - a.pin).map(c => { const l = inCol(c); return `<button class="col" data-a="go" data-to="c-${c.id}"><span class="fan">${c.cover ? `<img src="${esc(c.cover)}" alt="" style="flex:1;height:100%;object-fit:cover;border-radius:10px">` : l.slice(0, 5).map(i => cover(i, 1)).join('') || '<span class="none"></span>'}</span><span><h3>${esc(c.name)}</h3><span class="sub">${l.length} ${l.length === 1 ? 'thing' : 'things'}${c.rule ? ', fills itself' : ''}${c.pin ? ', pinned' : ''}</span></span></button>`; }).join('')}</div><div><button class="btn main" data-a="newcol">New collection</button></div></main>`;
+const collection = c => {
+  const l = inCol(c);
+  return head(esc(c.name), esc(c.about), c.cover ? `<img src="${esc(c.cover)}" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:18px;margin-top:14px;display:block">` : '') + `<main class="wrap"><div class="two">${pickOne('col-view', 'View', VIEWS, c.view)}${pickOne('col-sort', 'Sort by', [['manual', c.rule ? 'Automatic' : 'My order'], ...Object.entries(SORT).map(([k, v]) => [k, v[0]])], c.sort)}</div><div class="row">${c.rule ? '' : '<button class="btn main" data-a="fill">Add or remove things</button>'}<button class="btn" data-a="pincol">${c.pin ? 'Unpin' : 'Pin'}</button>${!c.rule && c.sort === 'manual' && l.length > 1 ? `<button class="btn" data-a="arrange">${arrange ? 'Done arranging' : 'Arrange'}</button>` : ''}<button class="btn" data-a="editcol">Edit</button></div>${!l.length ? '<div class="empty"><h2>This collection is empty</h2></div>' : arrange && !c.rule && c.sort === 'manual' ? `<div class="list">${l.map((i, n) => `<div>${cover(i)}<b>${esc(i.title)}</b><span class="row"><button class="ico" data-a="mv" data-id="${i.id}" data-d="-1" aria-label="Move ${esc(i.title)} up"${n ? '' : ' disabled'}>${ic('up')}</button><button class="ico" data-a="mv" data-id="${i.id}" data-d="1" aria-label="Move ${esc(i.title)} down"${n < l.length - 1 ? '' : ' disabled'}>${ic('down')}</button></span></div>`).join('')}</div>` : draw(l, c.view)}</main>`;
+};
+const bars = r => { const top = Math.max(1, ...r.map(x => x[1])); return `<div class="yr">${r.map(([n, v]) => `<div><span>${esc(n)}</span><i style="width:${v / top * 100}%"></i><b>${v}</b></div>`).join('')}</div>`; };
+let tab = 'log';
+const MON = m => new Date(2000, m, 1).toLocaleDateString(undefined, { month: 'long' });
+const doneIn = y => items.filter(i => i.status === 'done' && +i.finished.slice(0, 4) === y);
+const minsIn = y => items.reduce((a, i) => a + i.log.reduce((b, l) => b + (+l.date.slice(0, 4) === y ? l.mins : 0), 0), 0);
+const byKind = l => shown().map(k => [k.name, l.filter(i => K(i.kind) === k).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+const genres = l => { const m = {}; for (const i of l) for (const g of new Set([...i.genres, ...i.tags])) m[g] = (m[g] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8); };
+const logTab = () => {
+  const e = items.flatMap(i => [...i.log.map(l => ({ d: l.date, i, l })), ...(i.finished && i.status === 'done' ? [{ d: i.finished, i }] : [])]).sort((a, b) => b.d.localeCompare(a.d)).slice(0, limit);
+  return e.length ? `<div class="list">${e.map(({ d, i, l }) => `<button data-a="open" data-id="${i.id}">${cover(i, 1)}<span><b>${esc(i.title)}</b><br><span class="sub">${l ? esc(l.text.slice(0, 140)) || 'Session' : `Finished ${stars(i.rating)}`}${l?.mins ? ` (${hrs(l.mins)})` : ''}</span></span><span class="sub">${day(d)}</span></button>`).join('')}</div>` : '<div class="empty"><h2>Your logbook is empty</h2><p>Finished things, sessions and journal entries collect here.</p></div>';
+};
+const statTab = () => {
+  const l = doneIn(year), p = doneIn(year - 1).length, t = minsIn(year), g = genres(l);
+  return (l.length || t ? `<p class="big">${l.length}</p><p><b>finished in ${year}</b>, compared with ${p} in ${year - 1}.${t ? ` You logged ${hrs(t)}, compared with ${hrs(minsIn(year - 1))} the year before.` : ''}</p>${l.length ? `<section><div class="hd"><h2>What you finished</h2></div>${bars(byKind(l))}</section><section><div class="hd"><h2>Month by month</h2></div>${bars(Array.from({ length: 12 }, (_, m) => [MON(m), l.filter(i => +i.finished.slice(5, 7) === m + 1).length]))}</section>` : ''}${g.length ? `<section><div class="hd"><h2>Genres and tags</h2></div>${bars(g)}</section>` : ''}` : `<div class="empty"><h2>Nothing finished in ${year} yet</h2><p>Things count here once they're marked finished with a date.</p></div>`);
+};
+const recapTab = () => {
+  const l = doneIn(year).sort((a, b) => b.rating - a.rating || b.fav - a.fav); if (!l.length) return statTab();
+  const t = minsIn(year), k = byKind(l), g = genres(l), m = Array.from({ length: 12 }, (_, n) => [MON(n), l.filter(i => +i.finished.slice(5, 7) === n + 1).length]).sort((a, b) => b[1] - a[1])[0], w = [...l].sort((a, b) => a.finished.localeCompare(b.finished));
+  const C = [[`Your ${year}`, `<span class="big">${l.length}</span>`, `${l.length === 1 ? 'thing' : 'things'} finished`], ['Your favorites', `<div class="grid">${l.slice(0, 6).map(i => cover(i, 1)).join('')}</div>`, esc(l[0].title) + ' came out on top'], ['What you reached for most', `<span class="big">${k[0][1]}</span>`, esc(k[0][0])], ['Your busiest month', `<h1>${esc(m[0])}</h1>`, `${m[1]} finished`], ...(g.length ? [['Genres and tags', `<ol>${g.slice(0, 5).map(x => `<li>${esc(x[0])}</li>`).join('')}</ol>`, 'your most common']] : []), ...(t ? [['Time you logged', `<h1>${hrs(t)}</h1>`, 'in sessions']] : []), ['First and last', `<div class="grid" style="grid-template-columns:1fr 1fr">${[w[0], w.at(-1)].map(i => cover(i, 1)).join('')}</div>`, `${esc(w[0].title)}, then ${esc(w.at(-1).title)}`]];
+  return `<div class="story" tabindex="0" aria-label="Recap">${C.map((c, n) => `<div style="--d:${n * 47}"><h2>${c[0]}</h2>${c[1]}<b>${c[2]}</b></div>`).join('')}</div>`;
+};
+const logbook = () => head('Logbook', '', `<div class="chips">${[['log', 'Log'], ['stats', 'Stats'], ['recap', 'Recap']].map(t => `<button class="chip" data-a="tab" data-t="${t[0]}" aria-pressed="${tab === t[0]}">${t[1]}</button>`).join('')}</div>`) + `<main class="wrap">${tab === 'log' ? logTab() : `<div class="row"><button class="btn" data-a="yr" data-d="-1">${year - 1}</button><b>${year}</b><button class="btn" data-a="yr" data-d="1">${year + 1}</button></div>${tab === 'stats' ? statTab() : recapTab()}`}</main>`;
+const upcoming = () => [...items.filter(i => i.due && i.due >= today() && i.status !== 'dropped').map(i => ({ date: i.due, i, title: i.title, what: i.dueWhat || 'Reminder' })), ...plans.filter(p => !p.done && p.date >= today()).map(p => ({ date: p.date, p, title: p.title, what: items.find(i => i.id === p.item)?.title || '' }))].sort((a, b) => a.date.localeCompare(b.date));
+const planRow = u => { const d = Math.round((new Date(u.date) - new Date(today())) / 864e5); return `<div class="note" style="margin-bottom:8px"><span><b>${esc(u.title)}</b><br><span class="sub">${esc([u.what, day(u.date), u.p?.cost ? `Budget ${u.p.cost}` : ''].filter(Boolean).join(', '))}</span></span><span class="row"><b>${d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : `${d} days`}</b><button class="btn" style="background:var(--bg)" data-a="${u.p ? 'plan' : 'open'}" data-id="${(u.p || u.i).id}">Open</button></span></div>`; };
+const planner = () => { const u = upcoming(), rest = plans.filter(p => p.done || !p.date || p.date < today()); return head('Planner', 'Releases, next episodes and your own plans') + `<main class="wrap"><div class="row"><button class="btn main" data-a="plan">New plan</button>${prefs.offline ? '' : '<button class="btn" data-a="recheck">Check for new episodes</button>'}</div>${u.length ? `<section>${u.map(planRow).join('')}</section>` : '<div class="empty"><h2>Nothing coming up</h2><p>Next episodes appear here by themselves. You can also set a reminder date on anything.</p></div>'}${rest.length ? `<section><div class="hd"><h2>Ideas and past plans</h2></div><div class="list">${rest.map(p => `<button style="grid-template-columns:1fr auto" data-a="plan" data-id="${p.id}"><b>${esc(p.title)}</b><span class="sub">${p.done ? 'Done' : p.date ? day(p.date) : 'No date'}</span></button>`).join('')}</div></section>` : ''}</main>`; };
+const HUES = [[285, 'Iris'], [330, 'Orchid'], [5, 'Rose'], [35, 'Coral'], [70, 'Apricot'], [100, 'Lemon'], [145, 'Fern'], [185, 'Lagoon'], [225, 'Sky'], [260, 'Cobalt']];
+const settings = () => head('Settings', 'Your shelf lives only on this device') + `<main class="wrap">
+<section><div class="hd"><h2>Backup</h2></div><p style="margin-bottom:12px">${prefs.backup ? `Last backup: ${day(prefs.backup)}.` : 'No backup yet.'} Deleting the app or clearing browser data deletes your shelf, so keep a backup file somewhere you trust. ${lockRec ? 'The file is encrypted with your passcode.' : "Set a passcode to encrypt the file too."}</p><div class="row"><button class="btn main" data-a="backup">Back up</button><button class="btn" data-a="restore">Restore a backup</button><button class="btn" data-a="csv">Export a spreadsheet</button></div></section>
+<section><div class="hd"><h2>Passcode</h2></div><p style="margin-bottom:12px">${lockRec ? 'On. Everything stored here is encrypted, and the app locks after a minute away.' : 'Encrypts everything stored here and asks for the passcode each time you open the app. There is no way to recover a forgotten passcode.'}</p><div class="row"><button class="btn ${lockRec ? '' : 'main'}" data-a="passcode">${lockRec ? 'Change passcode' : 'Set a passcode'}</button>${lockRec ? '<button class="btn" data-a="locknow">Lock now</button><button class="btn" data-a="unpass">Turn off</button>' : ''}</div></section>
+<section><div class="hd"><h2>Title and artwork lookups</h2></div><label class="tick"><input type="checkbox" id="set-lookups"${prefs.offline ? '' : ' checked'}><span>Fill in titles, details and artwork automatically</span></label><p style="margin:6px 0 12px">Searches send only the title to TVmaze (shows), AniList (anime, manga), Open Library (books) or Wikipedia (everything else, and as a fallback). They can see that title and your internet address, like any website you visit. Artwork is then kept on this device. Your ratings, notes, status and lists are never sent.</p>${prefs.offline ? '' : `<button class="btn" data-a="refill">Fill in missing artwork (${items.filter(i => !i.cover).length})</button>`}</section>
+<section><div class="hd"><h2>Color</h2></div><div class="row">${HUES.map(([h, n]) => `<button class="sw" style="--s:${h}" data-a="hue" data-h="${h}" aria-label="${n}" aria-pressed="${(prefs.hue ?? 285) === h}"></button>`).join('')}</div><label style="margin-top:14px">Any color<input type="range" id="set-hue" min="0" max="359" value="${prefs.hue ?? 285}"></label></section>
+<section><div class="hd"><h2>Your own details</h2></div><p style="margin-bottom:8px">Extra fields that show on everything, such as Platform, Format or Recommended by.</p>${fields.map(f => `<div class="row" style="justify-content:space-between"><span>${esc(f.name)} <span class="sub">${f.type}</span></span><button class="lnk" data-a="unfield" data-id="${f.id}">Remove</button></div>`).join('')}<button class="btn" data-a="newfield">Add a detail</button></section>
+<section><div class="hd"><h2>What you track</h2></div>${kinds.map(k => `<label class="tick"><input type="checkbox" id="kind-${k.id}" data-kindon="${k.id}"${k.on ? ' checked' : ''}><span>${esc(k.name)}</span></label>`).join('')}<button class="btn" style="margin-top:10px" data-a="newkind">Add your own kind</button></section>
+<section><div class="hd"><h2>Add many at once</h2></div><button class="btn" data-a="bulk">Paste a list of titles</button></section>
+<section><div class="hd"><h2>Start over</h2></div><button class="btn warn" data-a="wipe">Erase everything on this device</button></section></main>`;
+let seen = ''; const render = () => {
+  if (lockRec && !KEY) return lockScreen();
+  document.documentElement.style.setProperty('--h', prefs.hue ?? 285); $('nav').parentElement.hidden = false;
+  const r = route(), c = r.startsWith('c-') && cols.find(c => c.id === r.slice(2));
+  $('app').innerHTML = r === 'library' ? library() : r === 'collections' || (r.startsWith('c-') && !c) ? collections() : c ? collection(c) : r === 'logbook' ? logbook() : r === 'planner' ? planner() : r === 'options' ? settings() : home();
+  document.querySelectorAll('.flow').forEach(mountFlow);
+  if (r !== seen) $('app').querySelector('main')?.classList.add('enter'); seen = r;
+  const cur = c ? 'collections' : r;
+  $('nav').innerHTML = NAV.map(n => n ? `<button data-a="go" data-to="${n[0]}"${cur === n[0] ? ' aria-current="page"' : ''}>${ic(n[2])}${n[1]}</button>` : `<button class="add" data-a="new" aria-label="Add something">${ic('plus')}</button>`).join('');
+};
+const curCol = () => cols.find(c => 'c-' + c.id === route());
+
+/* ---------- item page ---------- */
+let openId = null, ed = null, edWas = '';
+let jots = {}, jt; // journal text not added yet, per item: survives re-drawing, closing, reloading and locking
+const jotOf = id => jots[id] || { t: '', d: '', m: '', e: '' };
+const saveJots = () => { clearTimeout(jt); if (lockRec && !KEY) return Promise.resolve(); return put('meta', { id: 'jots', v: jots }); };
+const setJot = (id, v) => { if (v && (v.t || v.m || v.e)) jots[id] = v; else delete jots[id]; clearTimeout(jt); jt = setTimeout(saveJots, 400); };
+const sheet = $('sheet'), ask = $('ask');
+const showSheet = html => { const top = sheet.querySelector('.bd')?.scrollTop || 0, same = sheet.open; sheet.innerHTML = html; if (!same) sheet.showModal(); return () => { sheet.querySelector('.bd').scrollTop = top; }; };
+const loadPics = async root => { for (const im of root.querySelectorAll('img[data-pic]')) { const p = await get('pics', im.dataset.pic); if (p) im.src = p.data; } };
+const detail = (id, keep) => {
+  const i = items.find(x => x.id === id); if (!i) return;
+  openId = id; ed = null;
+  const k = K(i.kind), p = prog(i), inC = cols.filter(c => c.rule ? inCol(c).includes(i) : c.ids.includes(id));
+  const facts = [['Coming up', i.due && [i.dueWhat, day(i.due)].filter(Boolean).join(', ')], ['Time spent', spent(i) ? hrs(spent(i)) : ''], ...fields.map(f => [f.name, f.type === 'date' && i.x[f.id] ? day(i.x[f.id]) : i.x[f.id]]), ['Started', i.started && day(i.started)], ['Finished', i.finished && day(i.finished)], ['Times repeated', i.again || ''], ['Tags', i.tags.join(', ')], ['Genres', i.genres.join(', ')], ['Collections', inC.map(c => c.name).join(', ')]].filter(f => f[1]);
+  const back = showSheet(`<div class="sh"><button class="btn" data-a="close">Close</button><span class="row"><button class="btn" data-a="fav" aria-pressed="${i.fav}">${i.fav ? '♥ Favorite' : '♡ Favorite'}</button><button class="btn ink" data-a="edit">Edit</button></span></div><div class="bd">
+  <div class="art-hero${i.cover ? ' pic' : ''}">${i.cover ? `<img class="bg" src="${esc(i.cover)}" alt="">` : ''}<div class="spin" tabindex="0" role="button" aria-label="Turn it over"></div>${i.sticky ? `<span class="sticky" style="position:static;transform:rotate(-2deg)">${esc(i.sticky)}</span>` : ''}<div><h1>${esc(i.title)}</h1><p style="margin-top:6px">${esc([k.one, i.year, i.by].filter(Boolean).join(', '))}</p></div><div class="row" style="justify-content:center"><button class="btn main" data-a="${prefs.timer?.id === id ? 'stop' : 'start'}">${prefs.timer?.id === id ? 'Stop timer' : `${ic('play')} Start timer`}</button><button class="btn" style="color:var(--ink)" data-a="pin">${i.pin ? 'Unpin' : 'Pin'}</button>${prefs.offline || (i.cover && i.src) ? '' : '<button class="btn" style="color:var(--ink)" data-a="find">Find artwork</button>'}</div></div>
+  <div class="chips">${STAT.map(s => `<button class="chip" data-a="status" data-s="${s}" aria-pressed="${i.status === s}">${esc(label(s, i.kind))}</button>`).join('')}</div>
+  <div><h3 id="rl">Rating</h3>${rate(i.rating)}</div>
+  ${i.seasons.length ? `<div><h3>Seasons</h3>${i.seasons.map((s, n) => `<div class="sea"><span><b>${esc(s.name || 'Season ' + (n + 1))}</b><br><span class="sub">${s.seen}${s.eps ? ` of ${s.eps}` : ''} episodes</span></span><button class="ico" data-a="ep" data-n="${n}" data-d="-1" aria-label="One less">${ic('minus')}</button><button class="ico" data-a="ep" data-n="${n}" data-d="1" aria-label="One more">${ic('plus')}</button></div>`).join('')}</div>`
+      : `<div><h3>Progress</h3>${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}<div class="row"><button class="ico" data-a="step" data-d="-1" aria-label="One less">${ic('minus')}</button><input id="at" type="number" inputmode="decimal" min="0" step="any" value="${p.at}" aria-label="Progress in ${esc(k.unit)}" style="width:92px"><button class="ico" data-a="step" data-d="1" aria-label="One more">${ic('plus')}</button><span>${p.of ? `of ${p.of} ` : ''}${esc(k.unit)}</span></div></div>`}
+  ${facts.length ? `<dl>${facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>` : ''}
+  ${i.about ? `<p class="txt sub" style="font-size:16px">${esc(i.about)}</p>` : ''}${i.due ? '<div><button class="btn" data-a="ics">Add reminder to calendar</button></div>' : ''}
+  ${i.notes ? `<div><h3>Your thoughts</h3>${md(i.notes)}</div>` : ''}
+  ${i.pics.length ? `<div class="pics">${i.pics.map(x => `<img data-pic="${x}" alt="Your photo">`).join('')}</div>` : ''}
+  <div><h3>Journal</h3>${[...i.log].sort((a, b) => b.date.localeCompare(a.date)).map(l => `<div style="padding:10px 0;border-bottom:1.5px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${day(l.date)}${l.mins ? `, ${hrs(l.mins)}` : ''}</b><span class="row"><button class="lnk" data-a="editlog" data-l="${l.id}">Edit</button><button class="lnk" data-a="unlog" data-l="${l.id}">Delete</button></span></div>${md(l.text)}</div>`).join('')}<textarea id="log-text" aria-label="New journal entry" placeholder="Write about where you are with it" style="margin-top:10px;min-height:96px">${esc(jotOf(id).t)}</textarea><div class="two" style="margin:8px 0"><label>Date<input id="log-date" type="date" value="${esc(jotOf(id).d)}"></label><label>Minutes spent<input id="log-mins" inputmode="numeric" value="${esc(jotOf(id).m)}"></label></div><div class="row"><button class="btn ink" data-a="log">${jotOf(id).e ? 'Save entry' : 'Add to journal'}</button>${jotOf(id).e ? '<button class="btn" data-a="unedit">Cancel edit</button>' : ''}</div></div>
+  <details><summary>Open elsewhere</summary><p class="sub" style="margin-bottom:10px">These open another website and tell it this title.</p><div class="row">${elsewhere(i).map(([n, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}</div></details></div>`);
+  spinner(sheet.querySelector('.spin'), i); if (keep) back(); loadPics(sheet);
+};
+const elsewhere = i => { const q = E(i.title); return ({ show: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['IMDb', `https://www.imdb.com/find/?q=${q}`]], movie: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['IMDb', `https://www.imdb.com/find/?q=${q}`]], anime: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['AniList', `https://anilist.co/search/anime?search=${q}`]], game: [['How long to beat', `https://howlongtobeat.com/?q=${q}`]], book: [['Audible', `https://www.audible.com/search?keywords=${q}`], ['Open Library', `https://openlibrary.org/search?q=${q}`]], music: [['Apple Music', `https://music.apple.com/us/search?term=${q}`], ['Spotify', `https://open.spotify.com/search/${q}`]] }[i.kind] || []).concat([['Wikipedia', `https://en.wikipedia.org/w/index.php?search=${q}`]]); };
+const rate = r => `<div class="rate" role="group" aria-labelledby="rl">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-a="rate" data-n="${n}" aria-label="${n} stars${r === n * 2 ? ', tap again for a half' : ''}" aria-pressed="${r >= n * 2 - 1}">${r >= n * 2 ? '★' : r === n * 2 - 1 ? '<span class="half">★</span>' : '<span style="color:var(--line)">★</span>'}</button>`).join('')}</div>`;
+const nextRate = (r, n) => r === n * 2 ? n * 2 - 1 : r === n * 2 - 1 ? 0 : n * 2;
+const setStatus = (i, s) => { i.status = s; if (s === 'doing' && !i.started) i.started = today(); if (s === 'done') { if (!i.finished) i.finished = today(); if (i.seasons.length) i.seasons.forEach(x => { x.seen = Math.max(x.seen, x.eps); }); else if (i.of) i.at = Math.max(i.at, i.of); } };
+const move = (i, d, n) => {
+  if (i.seasons.length) { const s = n == null ? i.seasons.find(s => !s.eps || s.seen < s.eps) || i.seasons.at(-1) : i.seasons[n]; s.seen = Math.max(0, s.eps ? Math.min(s.eps, s.seen + d) : s.seen + d); }
+  else i.at = Math.max(0, i.of ? Math.min(i.of, i.at + d) : i.at + d);
+  if (d > 0 && i.status === 'want') setStatus(i, 'doing');
+  const p = prog(i); return d > 0 && p.of && p.at >= p.of && i.status !== 'done';
+};
+const offerDone = i => toast(`That's all of ${i.title}.`, 'Mark finished', async () => { setStatus(i, 'done'); await saveItem(i); refresh(); });
+const refresh = () => { render(); if (sheet.open && openId && !ed) detail(openId, true); };
+
+/* ---------- editor ---------- */
+const blank = kind => cleanItem({ kind: kind || prefs.last || 'game', title: ' ' });
+const edit = (i, isNew) => { ed = clone(i); ed.isNew = isNew; ed.cols ??= cols.filter(c => c.ids.includes(i.id)).map(c => c.id); edWas = JSON.stringify(ed); form(); };
+const F = (f, l, v, more = '') => `<label>${l}<input id="f-${f}" data-f="${f}" value="${esc(v)}" ${more}></label>`;
+const form = keep => {
+  const k = K(ed.kind);
+  const back = showSheet(`<div class="sh"><button class="btn" data-a="cancel">Cancel</button><b>${ed.isNew ? 'Add' : 'Edit'}</b><button class="btn main" data-a="save">Save</button></div><div class="bd">
+  <div class="chips">${kinds.filter(x => x.on || x.id === ed.kind).map(x => `<button class="chip" data-a="ekind" data-kind="${x.id}" aria-pressed="${x.id === ed.kind}">${esc(x.one)}</button>`).join('')}</div>
+  ${F('title', 'Title', ed.title.trim(), 'autocomplete="off"')}
+  <div class="chips">${STAT.map(s => `<button class="chip" data-a="estatus" data-s="${s}" aria-pressed="${ed.status === s}">${esc(label(s, ed.kind))}</button>`).join('')}</div>
+  <div><h3 id="rl">Rating</h3>${rate(ed.rating)}<p class="sub">Tap the same star again for a half.</p></div>
+  <div class="two">${F('by', esc(k.by), ed.by)}${F('year', 'Release year', ed.year, 'inputmode="numeric"')}</div>
+  ${k.seasons || ed.seasons.length ? `<div><h3 style="margin-bottom:8px">Seasons</h3>${ed.seasons.map((s, n) => `<div class="sed"><label>Name<input id="s-name-${n}" data-s="name" data-n="${n}" value="${esc(s.name)}" placeholder="Season ${n + 1}"></label><label>Seen<input id="s-seen-${n}" data-s="seen" data-n="${n}" inputmode="numeric" value="${s.seen}"></label><label>Episodes<input id="s-eps-${n}" data-s="eps" data-n="${n}" inputmode="numeric" value="${s.eps || ''}"></label><button class="ico" data-a="unsea" data-n="${n}" aria-label="Remove season ${n + 1}">${ic('x')}</button></div>`).join('')}<button class="btn" data-a="sea">Add a season</button></div>` : ''}
+  ${ed.seasons.length ? '' : `<div class="two">${F('at', `Progress (${esc(k.unit)})`, ed.at || '', 'inputmode="decimal"')}${F('of', `Total ${esc(k.unit)}`, ed.of || '', 'inputmode="decimal"')}</div>`}
+  <div class="two">${F('started', 'Started', ed.started, 'type="date"')}${F('finished', 'Finished', ed.finished, 'type="date"')}${F('again', 'Times repeated', ed.again || '', 'inputmode="numeric"')}</div>
+  ${F('sticky', 'Sticky note on the cover', ed.sticky, 'maxlength="200" placeholder="Recommended by Sam"')}
+  <div class="two">${F('due', 'Release or reminder date', ed.due, 'type="date"')}${F('dueWhat', "What's happening then", ed.dueWhat)}</div>
+  ${fields.length ? `<div class="two">${fields.map(f => `<label>${esc(f.name)}<input id="x-${f.id}" data-x="${f.id}" value="${esc(ed.x[f.id])}" ${f.type === 'date' ? 'type="date"' : f.type === 'number' ? 'inputmode="decimal"' : ''}></label>`).join('')}</div>` : ''}
+  <label>Your thoughts<textarea id="f-notes" data-f="notes" placeholder="As long as you like. **bold**, *italic*, # heading, - list, > quote">${esc(ed.notes)}</textarea></label>
+  ${F('tags', 'Tags, separated by commas', Array.isArray(ed.tags) ? ed.tags.join(', ') : ed.tags, 'autocapitalize="none"')}
+  <div><h3 style="margin-bottom:8px">Cover</h3><div class="row"><span style="width:92px">${cover({ ...ed, title: ed.title.trim() || 'Title' })}</span><button class="btn" data-a="cover">${ed.cover ? 'Change' : 'Choose a picture'}</button>${ed.cover ? '<button class="btn" data-a="uncover">Remove</button>' : ''}</div></div>
+  <div><h3 style="margin-bottom:8px">Photos</h3><div class="pics">${ed.pics.map(x => `<div><img data-pic="${x}" alt="Your photo"><button class="ico" data-a="unpic" data-p="${x}" aria-label="Remove photo">${ic('x')}</button></div>`).join('')}</div><button class="btn" style="margin-top:8px" data-a="photos">Add photos</button></div>
+  ${cols.some(c => !c.rule) ? `<div><h3>Collections</h3>${cols.filter(c => !c.rule).map(c => `<label class="tick"><input type="checkbox" id="ec-${c.id}" data-ec="${c.id}"${ed.cols.includes(c.id) ? ' checked' : ''}><span>${esc(c.name)}</span></label>`).join('')}</div>` : ''}
+  ${ed.isNew ? '' : '<div><button class="btn warn" data-a="delete">Delete</button></div>'}</div>`);
+  if (keep) back(); else if (ed.isNew) $('f-title').focus();
+  loadPics(sheet);
+};
+let dt; const keepDraft = () => { clearTimeout(dt); dt = setTimeout(() => { if (ed) { draft = clone(ed); put('meta', { id: 'draft', v: draft }); } }, 400); };
+const dropDraft = () => { clearTimeout(dt); draft = null; return del('meta', 'draft'); };
+const closeSheet = () => { ed = null; openId = null; sheet.close(); sheet.innerHTML = ''; render(); };
+const cancelEdit = async () => { if (JSON.stringify(ed) !== edWas && !await confirmBox('Discard your changes?', 'Discard', 'Keep editing')) return; const back = !ed.isNew && ed.id; await dropDraft(); ed = null; back ? detail(back) : closeSheet(); };
+const saveEdit = async () => {
+  if (!ed.title.trim()) { $('f-title').focus(); return toast('Give it a title first.'); }
+  const inC = ed.cols, i = cleanItem({ ...ed, title: ed.title.trim(), ex: false, tags: Array.isArray(ed.tags) ? ed.tags : ed.tags.split(',').map(t => t.trim()).filter(Boolean) });
+  const now = items.find(x => x.id === i.id); if (now?.cover && !i.cover && !ed.uncovered) { i.cover = now.cover; i.tone = now.tone; } // artwork that arrived while editing
+  if (i.status === 'done' && !i.finished && ed.isNew) i.finished = today();
+  await saveItem(i);
+  for (const c of cols.filter(c => !c.rule)) { const has = c.ids.includes(i.id), want = inC.includes(c.id); if (want && !has) c.ids.push(i.id); if (!want && has) c.ids = c.ids.filter(x => x !== i.id); }
+  await saveCols(); prefs.last = i.kind; await savePrefs(); await dropDraft();
+  const n = ed.isNew; ed = null; n ? closeSheet() : (render(), detail(i.id)); toast('Saved'); if (n && !i.cover) autoFill([i]);
+};
+const remove = async i => {
+  const was = cols.map(c => [c, [...c.ids]]);
+  await del('items', i.id); items = items.filter(x => x.id !== i.id); for (const c of cols) c.ids = c.ids.filter(x => x !== i.id);
+  await saveCols(); await dropDraft(); closeSheet();
+  toast(`Deleted ${i.title}`, 'Undo', async () => { await saveItem(i); for (const [c, ids] of was) c.ids = ids; await saveCols(); render(); });
+};
+const shrink = async (file, max, q) => {
+  const u = URL.createObjectURL(file);
+  try { const im = new Image(); im.src = u; await im.decode(); const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, im.naturalWidth * s | 0); c.height = Math.max(1, im.naturalHeight * s | 0); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); } finally { URL.revokeObjectURL(u); }
+};
+let picking = '';
+$('pick-image').addEventListener('change', async e => {
+  const fs = [...e.target.files]; e.target.value = ''; if (!fs.length) return;
+  if (picking === 'col') { const c = curCol(); if (c) try { c.cover = await shrink(fs[0], 1200, .82); await saveCols(); render(); } catch { toast("That picture couldn't be opened."); } return; }
+  if (!ed) return;
+  try { if (picking === 'cover') { ed.tone = ''; ed.cover = await shrink(fs[0], 640, .84); } else for (const f of fs) { const id = uid(); await put('pics', { id, data: await shrink(f, 1500, .82) }); ed.pics.push(id); } } catch { toast("That picture couldn't be opened."); }
+  if (!ed) return;
+  keepDraft(); form(true);
+});
+
+/* ---------- small dialogs ---------- */
+let answer = null;
+const box = html => new Promise(r => { answer = r; ask.innerHTML = `<div class="bd">${html}</div>`; ask.showModal(); });
+const reply = v => { const r = answer; answer = null; if (ask.open) ask.close(); r?.(v); };
+ask.addEventListener('cancel', e => { e.preventDefault(); reply(null); });
+sheet.addEventListener('cancel', e => { e.preventDefault(); ed ? cancelEdit() : closeSheet(); });
+const confirmBox = (q, yes, no = 'Cancel') => box(`<h2>${esc(q)}</h2><div class="row"><button class="btn main" data-a="yes">${esc(yes)}</button><button class="btn" data-a="no">${esc(no)}</button></div>`);
+const val = id => $(id)?.value.trim() ?? '';
+let tt; const T = $('toast');
+const hideToast = () => { try { T.hidePopover(); } catch {} };
+const toast = (m, act, fn) => { clearTimeout(tt); hideToast(); (ask.open ? ask : sheet.open ? sheet : document.body).append(T); T.textContent = m; if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { hideToast(); fn(); }; T.append(b); } try { T.showPopover(); } catch {} tt = setTimeout(hideToast, act ? 7000 : 2600); };
+const colBox = c => box(`<h2>${c ? 'Edit collection' : 'New collection'}</h2><label>Name<input id="col-name" value="${esc(c?.name)}" placeholder="Games I'd replay forever"></label><label>About<textarea id="col-about" style="min-height:80px">${esc(c?.about)}</textarea></label>
+  <label class="tick"><input type="checkbox" id="col-smart"${c?.rule ? ' checked' : ''}><span>Smart list: fill itself with whatever matches</span></label><div class="two" id="col-rule"${c?.rule ? '' : ' hidden'}><label>Kind${pickOne('rule-kind', 'Kind', [['', 'Any kind'], ...shown().map(k => [k.id, k.name])], c?.rule?.kind)}</label><label>Status${pickOne('rule-status', 'Status', [['', 'Any status'], ...STAT.map(s => [s, label(s)])], c?.rule?.status)}</label><label>Rated at least${pickOne('rule-rating', 'Rating', [['0', 'Any rating'], ['6', '3 stars'], ['8', '4 stars'], ['10', '5 stars']], String(c?.rule?.rating || 0))}</label><label>Genre or tag<input id="rule-tag" value="${esc(c?.rule?.tag)}"></label></div>
+  <div class="row"><button class="btn main" data-a="yes">Save</button><button class="btn" data-a="no">Cancel</button>${c ? `<button class="btn" data-a="colpic">${c.cover ? 'Remove cover' : 'Choose cover'}</button><button class="btn warn" data-a="delcol">Delete</button>` : ''}</div>`);
+const ruleOf = r => r.smart ? { kind: r.rk, status: r.rs, rating: num(r.rr), tag: r.rt } : null;
+
+/* ---------- add: search first, by hand second ---------- */
+const S = { q: '', kind: 'game', list: [], state: '', added: {} }; let st, turn = 0;
+const adder = kind => { ed = null; openId = null; Object.assign(S, { q: '', kind: kind || prefs.last || 'game', list: [], state: '', added: {}, col: curCol() && !curCol().rule ? curCol().id : '' }); showSheet(`<div class="sh"><button class="btn" data-a="close">Done</button><b>Add</b><button class="btn" data-a="hand">By hand</button></div><div class="bd"><div class="chips" id="find-kinds"></div><label class="vh" for="find-q">Title</label><input id="find-q" type="search" autocomplete="off" placeholder="Search by title"><div id="find-list" aria-live="polite"></div></div>`); found2(); $('find-q').focus(); };
+const found2 = () => {
+  if (!$('find-list')) return;
+  for (const r of S.list) { const i = items.find(x => x.src === r.src && x.kind === S.kind); if (i) S.added[r.src] = i.id; }
+  $('find-kinds').innerHTML = kinds.filter(k => k.on).map(k => `<button class="chip" data-a="fkind" data-kind="${k.id}" aria-pressed="${S.kind === k.id}">${esc(k.one)}</button>`).join('');
+  $('find-list').innerHTML = S.list.map((r, n) => `<div class="res"><button class="t" data-a="pickres" data-n="${n}" aria-label="Edit and add ${esc(r.title)}">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}<span><b>${esc(r.title)}</b><br><span class="sub">${esc([r.year, r.by || r.line].filter(Boolean).join(', '))}</span></span></button><button class="ico" style="${S.added[r.src] ? '' : 'background:var(--hot);color:var(--hotink)'}" data-a="${S.added[r.src] ? 'open' : 'quick'}" data-n="${n}" data-id="${S.added[r.src] || ''}" aria-label="${S.added[r.src] ? 'Open' : 'Add'} ${esc(r.title)}">${ic(S.added[r.src] ? 'check' : 'plus')}</button></div>`).join('') + (S.state ? `<p style="padding:14px 0">${S.state}</p>` : '') + (S.q.trim() ? `<button class="btn" style="margin-top:10px" data-a="hand">Add “${esc(S.q.trim())}” by hand</button>` : '');
+};
+const search = async () => {
+  const me = ++turn, q = S.q.trim(); S.list = []; S.state = '';
+  if (q.length < 2) return found2();
+  if (prefs.offline) { S.state = 'Lookups are off in Settings.'; return found2(); }
+  S.state = 'Searching…'; found2();
+  let l = [], e = false; try { l = await lookup(S.kind, q); } catch { e = true; }
+  if (me !== turn) return; S.list = l; S.state = e ? "The catalog didn't answer. You can still add it by hand." : l.length ? '' : 'No match found.'; found2();
+};
+const fromRes = r => cleanItem({ kind: S.kind, title: r.title, by: r.by, year: r.year, about: r.about, genres: r.genres, src: r.src, of: r.of });
+
+/* ---------- backup ---------- */
+const pack = async b => { if (!KEY) return JSON.stringify(b); const r = await enc(KEY, b); return JSON.stringify({ app: 'my-shelf', locked: lockRec, iv: b64(r.iv), ct: b64(r.ct) }); };
+const makeBackup = async () => pack({ app: 'my-shelf', version: 1, saved: new Date().toISOString(), items, cols, kinds, plans, fields, hue: prefs.hue, pics: (await all('pics')).filter(p => items.some(i => i.pics.includes(p.id))) });
+const makeCsv = () => { const q = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }; return '\ufeff' + [['Title', 'Kind', 'Status', 'Rating out of 5', 'By', 'Year', 'Started', 'Finished', 'Progress', 'Total', 'Tags', 'Genres', 'Minutes', 'Collections', 'Sticky note', 'Thoughts', 'Journal', ...fields.map(f => f.name)], ...items.map(i => { const p = prog(i); return [i.title, K(i.kind).one, label(i.status, i.kind), i.rating ? i.rating / 2 : '', i.by, i.year, i.started, i.finished, p.at, p.of || '', i.tags.join(', '), i.genres.join(', '), spent(i), cols.filter(c => c.rule ? inCol(c).includes(i) : c.ids.includes(i.id)).map(c => c.name).join(', '), i.sticky, i.notes, [...i.log].sort((a, b) => a.date.localeCompare(b.date)).map(l => `${l.date}${l.mins ? ` (${hrs(l.mins)})` : ''}: ${l.text}`).join('\n'), ...fields.map(f => i.x[f.id])]; })].map(r => r.map(q).join(',')).join('\r\n'); };
+let out = null;
+const saveFile = async (text, name, type, isBackup, title) => {
+  out = { text, name, type, file: new File([text], name, { type }) };
+  const share = navigator.canShare?.({ files: [out.file] });
+  const r = await box(`<h2>${title || (isBackup ? 'Your backup is ready' : 'Your spreadsheet is ready. It is not encrypted.')}</h2><p>${esc(name)}, ${(out.file.size / 1048576).toFixed(1)} MB. It goes only where you put it.</p><div class="row">${share ? '<button class="btn main" data-a="share">Save or send</button>' : ''}<button class="btn${share ? '' : ' main'}" data-a="download">Download</button><button class="btn" data-a="copy">Copy as text</button><button class="btn" data-a="no">Cancel</button></div>`);
+  if (r && isBackup && await confirmBox('Did the backup save where you wanted?', 'Yes, it saved', 'No')) { prefs.backup = today(); prefs.dirty = ''; await savePrefs(); render(); }
+};
+const restore = async text => {
+  let b; try { b = JSON.parse(text); } catch { return toast("That file isn't a My Shelf backup."); }
+  if (b?.app === 'my-shelf' && b.locked) { const r = await box('<h2>This backup is locked</h2><label>Its passcode<input id="pass-1" type="password" autocomplete="off"></label><div class="row"><button class="btn main" data-a="yes">Unlock</button><button class="btn" data-a="no">Cancel</button></div>'); if (!r) return; try { b = await dec(await openLock(r.p1, b.locked), { iv: unb(b.iv), ct: unb(b.ct) }); } catch { return toast("That passcode doesn't open this backup."); } }
+  if (b?.app !== 'my-shelf' || !Array.isArray(b.items)) return toast("That file isn't a My Shelf backup.");
+  const isObj = x => x && typeof x === 'object', ni = b.items.filter(isObj).map(cleanItem), np = arr(b.pics).filter(p => isObj(p) && pic(p.data)).map(p => ({ id: key(p.id), data: p.data }));
+  if (!await confirmBox(`Add ${ni.length} things from this backup? Where something is already here, the newer version is kept.`, 'Restore')) return;
+  const take = ni.filter(n => { const o = items.find(i => i.id === n.id); return !o || n.updated > o.updated; });
+  await put('pics', np); await put('items', take);
+  for (const n of take) { const x = items.findIndex(i => i.id === n.id); x < 0 ? items.push(n) : items[x] = n; }
+  for (const c of arr(b.cols).filter(isObj).map(cleanCol)) { const o = cols.find(x => x.id === c.id); if (o) o.ids = [...new Set([...o.ids, ...c.ids])]; else cols.push(c); }
+  for (const k of arr(b.kinds).filter(isObj).map(cleanKind)) { const o = kinds.find(x => x.id === k.id); if (o) o.on ||= k.on; else kinds.push(k); }
+  for (const [mine, theirs, f] of [[plans, b.plans, cleanPlan], [fields, b.fields, cleanField]]) for (const x of arr(theirs).filter(isObj).map(f)) if (!mine.some(y => y.id === x.id)) mine.push(x);
+  await savePlans(); await saveFields();
+  await saveKinds(); await saveCols(); render(); toast(`Restored ${take.length} things`);
+};
+$('pick-backup').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(await f.text()); });
+
+/* ---------- examples ---------- */
+const examples = async () => {
+  const y = new Date().getFullYear(), d = n => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
+  const E = [['game', 'Hades', 'Supergiant Games', 2020, 'doing', 0, { at: 31, of: 60 }], ['show', 'Severance', 'Dan Erickson', 2022, 'doing', 0, { seasons: [{ name: '', eps: 9, seen: 9 }, { name: '', eps: 10, seen: 4 }] }], ['book', 'Project Hail Mary', 'Andy Weir', 2021, 'doing', 0, { at: 212, of: 476 }], ['anime', "Frieren: Beyond Journey's End", 'Madhouse', 2023, 'done', 10, { finished: d(12), seasons: [{ name: '', eps: 28, seen: 28 }], fav: true }], ['movie', 'Spirited Away', 'Hayao Miyazaki', 2001, 'done', 9, { finished: d(30) }], ['game', 'Outer Wilds', 'Mobius Digital', 2019, 'done', 10, { finished: d(55) }], ['book', 'Piranesi', 'Susanna Clarke', 2020, 'done', 8, { finished: d(80) }], ['movie', 'Arrival', 'Denis Villeneuve', 2016, 'done', 8, { finished: d(101) }], ['manga', 'Fullmetal Alchemist', 'Hiromu Arakawa', 2001, 'doing', 0, { at: 40, of: 116 }], ['anime', 'Cowboy Bebop', 'Sunrise', 1998, 'want', 0, {}], ['game', 'Disco Elysium', 'ZA/UM', 2019, 'want', 0, {}], ['book', 'Dune', 'Frank Herbert', 1965, 'want', 0, {}], ['movie', 'Seven Samurai', 'Akira Kurosawa', 1954, 'want', 0, {}], ['show', 'Dark', 'Baran bo Odar and Jantje Friese', 2017, 'want', 0, {}]];
+  const l = E.map(([kind, title, by, year, status, rating, x], n) => cleanItem({ kind, title, by, year, status, rating, ...x, ex: true, created: new Date(Date.now() - n * 1000).toISOString() }));
+  await put('items', l); items.push(...l); cols.push(cleanCol({ name: 'Lost in space', view: 'shelf', ids: [l[2], l[5], l[7], l[8], l[10]].map(i => i.id), ex: true })); await put('meta', { id: 'cols', v: cols }); render(); autoFill(l);
+};
+
+/* ---------- actions ---------- */
+const cur = () => items.find(i => i.id === openId);
+const A = {
+  go: d => { arrange = false; if (route() === d.to) scrollTo(0, 0); location.hash = d.to; },
+  open: d => detail(d.id), close: closeSheet,
+  new: d => adder(d.kind || (route() === 'library' ? lib.kind : '')),
+  hand: () => { const i = blank(S.kind); if (S.q.trim()) i.title = S.q.trim(); edit(i, true); if (S.col) { ed.cols = [S.col]; edWas = JSON.stringify(ed); form(); } },
+  fkind: d => { S.kind = d.kind; search(); },
+  quick: async d => { const r = S.list[d.n], i = fromRes(r); S.added[r.src] = i.id; prefs.last = i.kind; await saveItem(i); await savePrefs(); const c = cols.find(c => c.id === S.col); if (c) { c.ids.push(i.id); await saveCols(); } found2(); toast(`Added ${i.title}`); const n = await fill(clone(i), r), now = items.find(x => x.id === i.id); if (!now || (lockRec && !KEY)) return; for (const f of ['cover', 'due', 'dueWhat', 'about', 'by', 'year']) if (!now[f]) now[f] = n[f]; if (!now.genres.length) now.genres = n.genres; if (!now.seasons.length) { now.seasons = n.seasons; if (n.seasons.length) now.of = 0; } await saveItem(now); if (!sheet.open) render(); },
+  pickres: async d => { const r = S.list[d.n]; toast('Getting details…'); const i = await fill(fromRes(r), r); hideToast(); if (!sheet.open || ed) return; edit(i, true); if (S.col) ed.cols = [S.col]; edWas = ''; form(); keepDraft(); },
+  find: async () => { const i = cur(); toast('Looking…'); try { const l = await lookup(i.kind, i.title); if (!l.length) return toast('No match found.'); const r = await box(`<h2>Which one is it?</h2><p>This fills in what's missing and never changes your own edits.</p><div>${l.map((x, n) => `<div class="res" style="grid-template-columns:54px minmax(0,1fr) auto">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}<span><b>${esc(x.title)}</b><br><span class="sub">${esc([x.year, x.by || x.line].filter(Boolean).join(', '))}</span></span><button class="btn" data-a="choose" data-n="${n}">Use</button></div>`).join('')}</div><button class="btn" data-a="no">Cancel</button>`); if (r == null) return; toast('Getting details…'); await fill(i, l[r]); await saveItem(i); refresh(); toast(i.cover ? 'Filled in' : 'Details added, but no artwork was available'); } catch { toast("The catalog didn't answer. Try again later."); } },
+  choose: d => reply(+d.n), refill: () => { toast('Filling in artwork. You can keep using the app.'); autoFill(items.filter(i => !i.cover)); },
+  recheck: async () => { toast('Checking…'); let n = 0; for (let i of items.filter(i => /^(tvmaze|anilist):/.test(i.src) && i.kind !== 'manga' && !['done', 'dropped'].includes(i.status))) { if (lockRec && !KEY) return; try { const r = await more({ src: i.src, kind: i.kind }); i = items.find(x => x.id === i.id); if (!i) continue; r.seasons?.forEach((s, k) => { if (!i.seasons[k]) i.seasons[k] = s; else if (s.eps) i.seasons[k].eps = s.eps; }); if (r.due) { i.due = r.due; i.dueWhat = r.dueWhat; } await saveItem(i); n++; } catch {} await new Promise(r => setTimeout(r, 900)); } if (lockRec && !KEY) return; render(); toast(`Checked ${n} ${n === 1 ? 'series' : 'series'}`); },
+  pin: async () => { const i = cur(); i.pin = !i.pin; await saveItem(i); refresh(); }, pincol: async () => { const c = curCol(); c.pin = !c.pin; await saveCols(); render(); },
+  start: async () => { const t = prefs.timer, was = t && t.id !== openId && items.find(x => x.id === t.id); if (was) { if (!await confirmBox(`${was.title} is still being timed. Save that session and start this one?`, 'Save and start', 'Keep timing it')) return; was.log.push({ id: uid(), date: today(), text: '', mins: Math.max(1, Math.round((Date.now() - t.at) / 60000)) }); await saveItem(was); } prefs.timer = { id: openId, at: Date.now() }; const i = cur(); if (i.status === 'want') { setStatus(i, 'doing'); await saveItem(i); } await savePrefs(); refresh(); },
+  stop: async () => { const t = prefs.timer, i = items.find(x => x.id === t?.id); if (!i) return; const m = Math.max(1, Math.round((Date.now() - t.at) / 60000)), r = await box(`<h2>${esc(i.title)}</h2><label>Minutes<input id="ses-mins" inputmode="numeric" value="${m}"></label><label>Anything to remember?<textarea id="ses-text" style="min-height:90px"></textarea></label><div class="row"><button class="btn main" data-a="yes">Save session</button><button class="btn" data-a="no">Keep timing</button><button class="btn warn" data-a="toss">Discard</button></div>`); if (!r) return; delete prefs.timer; await savePrefs(); if (r !== 'toss') { i.log.push({ id: uid(), date: today(), text: r.st, mins: num(r.sm) }); await saveItem(i); } refresh(); }, toss: () => reply('toss'),
+  hero: d => { hero = d.kind; render(); },
+  tab: d => { tab = d.t; limit = 120; render(); },
+  hue: async d => { prefs.hue = +d.h; await savePrefs(); render(); },
+  newfield: async () => { const r = await box(`<h2>Add a detail</h2><label>Name<input id="fld-name" placeholder="Platform"></label><label>Type${pickOne('fld-type', 'Type', [['text', 'Text'], ['number', 'Number'], ['date', 'Date']], 'text')}</label><div class="row"><button class="btn main" data-a="yes">Add</button><button class="btn" data-a="no">Cancel</button></div>`); if (r?.fn) { fields.push(cleanField({ id: uid(), name: r.fn, type: r.ft })); await saveFields(); render(); } },
+  unfield: async d => { const f = fields.find(x => x.id === d.id); if (await confirmBox(`Remove ${f.name}? What you wrote in it is hidden, not erased.`, 'Remove')) { fields = fields.filter(x => x !== f); await saveFields(); render(); } },
+  plan: async d => { const p = plans.find(x => x.id === d.id), r = await box(`<h2>${p ? 'Edit plan' : 'New plan'}</h2><label>What<input id="pl-title" value="${esc(p?.title)}" placeholder="Movie night"></label><div class="two"><label>When<input id="pl-date" type="date" value="${esc(p?.date)}"></label><label>Budget<input id="pl-cost" inputmode="decimal" value="${p?.cost || ''}"></label></div><label>About${pickOne('pl-item', 'Thing', [['', 'Nothing in particular'], ...[...items].sort(SORT.title[1]).map(i => [i.id, i.title])], p?.item)}</label><label>Notes<textarea id="pl-note" style="min-height:80px">${esc(p?.note)}</textarea></label><label class="tick"><input type="checkbox" id="pl-done"${p?.done ? ' checked' : ''}><span>Done</span></label><div class="row"><button class="btn main" data-a="yes">Save</button><button class="btn" data-a="no">Cancel</button>${p ? '<button class="btn warn" data-a="toss">Delete</button>' : ''}</div>`); if (!r) return; if (r === 'toss') plans = plans.filter(x => x !== p); else { if (!r.pt) return toast('Say what the plan is.'); const n = cleanPlan({ id: p?.id, title: r.pt, date: r.pd, cost: r.pc, item: r.pi, note: r.pn, done: r.pk }); p ? plans[plans.indexOf(p)] = n : plans.push(n); } await savePlans(); render(); },
+  ics: () => { const i = cur(), e = t => t.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), d = i.due.replaceAll('-', ''); saveFile(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Shelf//EN', 'BEGIN:VEVENT', `UID:${i.id}@my-shelf`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${d}`, `SUMMARY:${e(i.title + (i.dueWhat ? ': ' + i.dueWhat : ''))}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'), 'reminder.ics', 'text/calendar', false, 'Your reminder is ready'); },
+  colpic: () => reply('pic'),
+  passcode: async () => { if (!db || !crypto.subtle) return toast("This browser can't encrypt storage here."); const r = await box(`<h2>${lockRec ? 'New passcode' : 'Set a passcode'}</h2><p>Use at least 6 characters. Longer is safer. If you forget it, your shelf can't be opened by anyone, including you.</p><label>Passcode<input id="pass-1" type="password" autocomplete="new-password"></label><label>Again<input id="pass-2" type="password" autocomplete="new-password"></label><div class="row"><button class="btn main" data-a="yes">Set passcode</button><button class="btn" data-a="no">Cancel</button></div>`); if (!r) return; if (r.p1.length < 6) return toast('Use at least 6 characters.'); if (r.p1 !== r.p2) return toast("Those didn't match."); const k = KEY || await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); await rekey(k, await makeLock(r.p1, k)); render(); toast('Passcode set. Make a fresh backup too.'); },
+  unpass: async () => { if (await confirmBox('Turn off the passcode and store everything unencrypted?', 'Turn off')) { await rekey(null, null); render(); } },
+  locknow: () => lock(),
+  edit: () => edit(cur()), cancel: cancelEdit, save: saveEdit,
+  resume: () => { const n = clone(draft); ed = n; edWas = ''; form(); }, undraft: async () => { await dropDraft(); render(); },
+  see: d => { Object.assign(lib, { status: d.s, kind: d.kind || '', q: '', view: 'grid' }); limit = 120; location.hash = 'library'; },
+  kind: d => { lib.kind = d.kind; limit = 120; render(); }, more: () => { limit += 120; drawResults(); },
+  bump: async d => { const i = items.find(x => x.id === d.id), end = move(i, 1); await saveItem(i); refresh(); if (end) offerDone(i); },
+  ep: async d => { const i = cur(), end = move(i, +d.d, +d.n); await saveItem(i); refresh(); if (end) offerDone(i); },
+  step: async d => { const i = cur(), end = move(i, +d.d); await saveItem(i); refresh(); if (end) offerDone(i); },
+  status: async d => { const i = cur(); setStatus(i, d.s); await saveItem(i); refresh(); },
+  fav: async () => { const i = cur(); i.fav = !i.fav; await saveItem(i); refresh(); },
+  rate: async d => { if (ed) { ed.rating = nextRate(ed.rating, +d.n); keepDraft(); form(true); } else { const i = cur(); i.rating = nextRate(i.rating, +d.n); await saveItem(i); refresh(); } },
+  log: async () => { const t = val('log-text'), m = num(val('log-mins')); if (!t && !m) return; const i = cur(), l = i.log.find(x => x.id === jotOf(i.id).e), v = { date: val('log-date') || l?.date || today(), text: t, mins: m }; l ? Object.assign(l, v) : i.log.push({ id: uid(), ...v }); await saveItem(i); delete jots[i.id]; await saveJots(); refresh(); },
+  editlog: async d => { const i = cur(), l = i.log.find(x => x.id === d.l), j = jotOf(i.id); if ((j.t || j.m) && j.e !== l.id && !await confirmBox('Replace the entry you were writing?', 'Replace', 'Keep writing')) return; jots[i.id] = { t: l.text, d: l.date, m: l.mins ? String(l.mins) : '', e: l.id }; await saveJots(); refresh(); $('log-text').focus(); },
+  unedit: async () => { delete jots[openId]; await saveJots(); refresh(); },
+  unlog: async d => { const i = cur(), was = i.log; i.log = was.filter(l => l.id !== d.l); if (jotOf(i.id).e === d.l) { delete jots[i.id]; await saveJots(); } await saveItem(i); refresh(); toast('Entry deleted', 'Undo', async () => { i.log = was; await saveItem(i); refresh(); }); },
+  ekind: d => { ed.kind = d.kind; keepDraft(); form(true); },
+  estatus: d => { setStatus(ed, d.s); keepDraft(); form(true); },
+  sea: () => { if (!ed.seasons.length && (ed.at || ed.of)) ed.seasons.push({ name: '', eps: num(ed.of), seen: num(ed.at) }); else ed.seasons.push({ name: '', eps: 0, seen: 0 }); keepDraft(); form(true); },
+  unsea: d => { ed.seasons.splice(+d.n, 1); keepDraft(); form(true); },
+  cover: () => { picking = 'cover'; $('pick-image').multiple = false; $('pick-image').click(); }, uncover: () => { ed.uncovered = true; ed.cover = ''; ed.tone = ''; keepDraft(); form(true); },
+  photos: () => { picking = 'pics'; $('pick-image').multiple = true; $('pick-image').click(); }, unpic: d => { ed.pics = ed.pics.filter(p => p !== d.p); keepDraft(); form(true); },
+  delete: () => remove(items.find(i => i.id === ed.id)),
+  yes: () => reply({ name: val('col-name'), about: val('col-about'), text: val('bulk-text'), kind: val('bulk-kind'), status: val('bulk-status'), kn: val('kind-name'), ku: val('kind-unit'), smart: $('col-smart')?.checked, rk: val('rule-kind'), rs: val('rule-status'), rr: val('rule-rating'), rt: val('rule-tag'), sm: val('ses-mins'), st: val('ses-text'), fn: val('fld-name'), ft: val('fld-type'), pt: val('pl-title'), pd: val('pl-date'), pc: val('pl-cost'), pi: val('pl-item'), pn: val('pl-note'), pk: $('pl-done')?.checked, p1: $('pass-1')?.value ?? '', p2: $('pass-2')?.value ?? '', ids: [...ask.querySelectorAll('[data-fill]:checked')].map(x => x.dataset.fill) }),
+  no: () => reply(null),
+  newcol: async () => { const r = await colBox(); if (!r) return; if (!r.name) return toast('Give the collection a name.'); const c = cleanCol({ name: r.name, about: r.about, rule: ruleOf(r) }); cols.push(c); await saveCols(); location.hash = 'c-' + c.id; },
+  editcol: async () => { const c = curCol(), r = await colBox(c); if (r === 'del') { const n = cols.indexOf(c); cols.splice(n, 1); await saveCols(); location.hash = 'collections'; return toast('Collection deleted. The things in it are still in your library.', 'Undo', async () => { cols.splice(n, 0, c); await saveCols(); render(); }); } if (r === 'pic') { if (c.cover) { c.cover = ''; await saveCols(); return render(); } picking = 'col'; $('pick-image').multiple = false; return $('pick-image').click(); } if (r) { c.name = r.name || c.name; c.about = r.about; c.rule = ruleOf(r); await saveCols(); render(); } },
+  delcol: () => reply('del'),
+  fill: async () => { const c = curCol(), r = await box(`<h2>What goes in ${esc(c.name)}?</h2><div style="max-height:52dvh;overflow:auto">${[...items].sort(SORT.title[1]).map(i => `<label class="tick"><input type="checkbox" data-fill="${i.id}"${c.ids.includes(i.id) ? ' checked' : ''}><span>${esc(i.title)} <span class="sub">${esc(K(i.kind).one)}</span></span></label>`).join('') || 'Add something to your library first.'}</div><div class="row"><button class="btn main" data-a="yes">Save</button><button class="btn" data-a="no">Cancel</button></div>`); if (r) { c.ids = [...c.ids.filter(x => r.ids.includes(x)), ...r.ids.filter(x => !c.ids.includes(x))]; await saveCols(); render(); } },
+  arrange: () => { arrange = !arrange; render(); },
+  mv: async d => { const c = curCol(); c.ids = inCol(c).map(i => i.id); const n = c.ids.indexOf(d.id), m = n + +d.d; if (m < 0 || m >= c.ids.length) return; [c.ids[n], c.ids[m]] = [c.ids[m], c.ids[n]]; await saveCols(); render(); document.querySelector(`[data-a=mv][data-id="${d.id}"][data-d="${d.d}"]`)?.focus(); },
+  yr: d => { year += +d.d; render(); },
+  examples, unexample: async () => { const ids = items.filter(i => i.ex).map(i => i.id); await del('items', ids); items = items.filter(i => !i.ex); cols = cols.filter(c => !c.ex); for (const c of cols) c.ids = c.ids.filter(x => !ids.includes(x)); await put('meta', { id: 'cols', v: cols }); render(); },
+  bulk: async () => { const r = await box(`<h2>Paste a list</h2><p>One title per line.</p><textarea id="bulk-text" aria-label="Titles"></textarea><div class="two"><label>These are${pickOne('bulk-kind', 'Kind', kinds.filter(k => k.on).map(k => [k.id, k.name]), prefs.last || 'game')}</label><label>Status${pickOne('bulk-status', 'Status', STAT.map(s => [s, label(s)]), 'want')}</label></div><div class="row"><button class="btn main" data-a="yes">Add them</button><button class="btn" data-a="no">Cancel</button></div>`); if (!r) return; const have = new Set(items.filter(i => i.kind === r.kind).map(i => plain(i.title))), l = []; for (const t of r.text.split('\n').map(x => x.trim()).filter(Boolean)) { const p = plain(t) || t; if (have.has(p)) continue; have.add(p); l.push(cleanItem({ kind: r.kind, title: t, status: r.status, created: new Date(Date.now() - l.length).toISOString() })); } if (l.length) { await put('items', l); items.push(...l); touched(); render(); autoFill(l); } toast(`Added ${l.length} ${l.length === 1 ? 'thing' : 'things'}`); },
+  newkind: async () => { const r = await box(`<h2>Add your own kind</h2><label>What is it called?<input id="kind-name" placeholder="Board games"></label><label>What do you count?<input id="kind-unit" placeholder="plays"></label><div class="row"><button class="btn main" data-a="yes">Add</button><button class="btn" data-a="no">Cancel</button></div>`); if (r?.kn) { kinds.push(cleanKind({ id: uid(), name: r.kn, one: r.kn, unit: r.ku, on: true, custom: true })); await saveKinds(); render(); } },
+  backup: async () => saveFile(await makeBackup(), `my-shelf-${today()}.json`, 'application/json', true), csv: () => saveFile(makeCsv(), `my-shelf-${today()}.csv`, 'text/csv'),
+  share: async () => { try { await navigator.share({ files: [out.file] }); reply(true); } catch (e) { if (e.name !== 'AbortError') toast("Sharing didn't work here. Try Download."); } },
+  download: () => { const u = URL.createObjectURL(out.file), a = document.createElement('a'); a.href = u; a.download = out.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); reply(true); },
+  copy: async () => { try { await navigator.clipboard.writeText(out.text); reply(true); } catch { toast("Copying didn't work here."); } },
+  restore: () => $('pick-backup').click(),
+  wipe: async () => { if (!await confirmBox(`Erase all ${items.length} things on this device? Only a backup file can bring them back.`, 'Erase everything')) return; await erase(); location.hash = 'home'; render(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset); });
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'q') { lib.q = t.value; limit = 120; drawResults(); }
+  if (t.id === 'find-q') { S.q = t.value; clearTimeout(st); st = setTimeout(search, 700); }
+  if (t.id === 'set-hue') { prefs.hue = +t.value; document.documentElement.style.setProperty('--h', prefs.hue); }
+  if (t.id === 'col-smart') $('col-rule').hidden = !t.checked;
+  if (!ed && openId && t.id.startsWith('log-')) setJot(openId, { t: $('log-text').value, d: $('log-date').value, m: $('log-mins').value, e: jotOf(openId).e });
+  if (!ed) return;
+  if (d.f) ed[d.f] = ['at', 'of', 'again', 'year'].includes(d.f) ? num(t.value) : t.value;
+  else if (d.s && d.n) ed.seasons[+d.n][d.s] = d.s === 'name' ? t.value : num(t.value);
+  else if (d.x) ed.x[d.x] = t.value;
+  else if (d.ec) ed.cols = t.checked ? [...ed.cols, d.ec] : ed.cols.filter(x => x !== d.ec);
+  else return;
+  keepDraft();
+});
+document.addEventListener('change', async e => {
+  const t = e.target, c = curCol();
+  if (t.id.startsWith('lib-')) { lib[t.id.slice(4)] = t.value; limit = 120; drawResults(); }
+  if (c && t.id === 'col-view') { c.view = t.value; await saveCols(); render(); }
+  if (c && t.id === 'col-sort') { c.sort = t.value; arrange = false; await saveCols(); render(); }
+  if (t.id === 'set-hue') { await savePrefs(); render(); }
+  if (t.id === 'set-lookups') { prefs.offline = !t.checked; await savePrefs(); render(); }
+  if (t.dataset.kindon) { K(t.dataset.kindon).on = t.checked; await saveKinds(); }
+  if (t.id === 'at' && !ed) { const i = cur(); i.at = num(t.value); await saveItem(i); refresh(); }
+});
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+
+/* ---------- start ---------- */
+const erase = async () => { for (const s of ['items', 'meta', 'pics']) await del(s, (await raw(s)).map(x => x.id)); KEY = lockRec = null; items = []; cols = []; plans = []; fields = []; kinds = clone(KINDS); prefs = { id: 'prefs' }; draft = null; jots = {}; clearTimeout(jt); };
+const lockScreen = (msg = '') => { $('nav').parentElement.hidden = true; $('app').innerHTML = `<div class="lock"><h1>My Shelf</h1><form id="unlock"><label class="vh" for="pass-0">Passcode</label><input id="pass-0" type="password" autocomplete="current-password" placeholder="Passcode"><button class="btn main">Unlock</button></form><p role="alert">${msg}</p><button class="lnk" style="color:inherit" data-a="forgot">Forgot it?</button></div>`; $('pass-0').focus(); };
+const lock = async () => { if (!lockRec || !KEY) return; clearTimeout(dt); await saveJots(); if (ed) { draft = clone(ed); await put('meta', { id: 'draft', v: draft }); } KEY = null; jots = {}; items = []; cols = []; plans = []; fields = []; draft = null; prefs = { id: 'prefs' }; ed = openId = null; S.list = []; S.q = lib.q = ''; reply(null); ask.innerHTML = ''; out = null; hideToast(); T.textContent = ''; if (sheet.open) sheet.close(); sheet.innerHTML = ''; lockScreen(); };
+A.forgot = async () => { if (await confirmBox('A forgotten passcode can\'t be recovered. Erase this device\'s shelf and start over? You can then restore a backup whose passcode you know.', 'Erase and start over')) { await erase(); render(); } };
+document.addEventListener('submit', async e => { e.preventDefault(); if (e.target.id !== 'unlock') return; const p = $('pass-0').value; e.target.querySelector('button').textContent = 'Unlocking…'; try { KEY = await openLock(p, lockRec); } catch { return lockScreen('That passcode isn\'t right.'); } await load(); });
+let away = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { away = Date.now(); if (Object.keys(jots).length) saveJots(); if (ed && (!lockRec || KEY)) { clearTimeout(dt); draft = clone(ed); put('meta', { id: 'draft', v: draft }); } } else if (away && Date.now() - away > 60000) lock(); });
+const load = async () => {
+  const m = new Map((await all('meta')).map(x => [x.id, x]));
+  items = (await all('items')).map(cleanItem); cols = arr(m.get('cols')?.v).map(cleanCol); plans = arr(m.get('plans')?.v).map(cleanPlan); fields = arr(m.get('fields')?.v).map(cleanField);
+  if (m.has('kinds')) { kinds = m.get('kinds').v.map(cleanKind); for (const k of KINDS) if (!kinds.some(x => x.id === k.id)) kinds.push(clone(k)); }
+  prefs = m.get('prefs') || prefs; draft = m.get('draft')?.v || null; jots = m.get('jots')?.v || {};
+  render();
+  const used = new Set([...items, draft || { pics: [] }].flatMap(i => i.pics)), stale = db ? (await tx('pics', 'readonly', o => o.getAllKeys())).filter(k => !used.has(k)) : [];
+  if (stale.length) del('pics', stale);
+};
+const boot = async () => {
+  try { db = await openDB(); db.onversionchange = () => db.close(); } catch { db = null; }
+  lockRec = (await raw('meta')).find(x => x.id === 'lock') || null;
+  if (lockRec) lockScreen(); else await load();
+};
+boot();
+if (location.protocol === 'https:' && 'serviceWorker' in navigator && self === top) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
