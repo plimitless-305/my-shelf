@@ -287,7 +287,7 @@ const stamp = v => typeof v === 'string' && !isNaN(Date.parse(v)) ? v : new Date
 const iso = v => typeof v === 'string' && !isNaN(Date.parse(v)) ? v : '', four = v => [0, 1, 2, 3].map(n => num(arr(v)[n]));
 const cleanPs = p => p && typeof p === 'object' && typeof p.id === 'string' ? { id: str(p.id, 60), on: arr(p.on).map(x => str(x, 12)).filter(Boolean), secs: num(p.secs), plays: num(p.plays), first: iso(p.first), last: iso(p.last), n: num(p.n), ns: num(p.ns), h: num(p.h), d: Object.fromEntries(Object.entries(p.d && typeof p.d === 'object' ? p.d : {}).filter(([d]) => date(d)).map(([d, m]) => [d, num(m)])), t: p.t && typeof p.t === 'object' ? { all: four(p.t.all), won: four(p.t.won), done: num(p.t.done), list: arr(p.t.list).slice(0, 3000).map(x => ({ n: str(x?.n, 200), k: Math.min(3, num(x?.k)), d: iso(x?.d), r: num(x?.r) })) } : null } : null;
 const cleanBk = v => { const l = Object.entries(v && typeof v === 'object' ? v : {}).filter(([h, b]) => /^[0-9a-z]{2,16}$/.test(h) && b && typeof b === 'object').slice(0, 20); return l.length ? Object.fromEntries(l.map(([h, b]) => [h, { f: str(b.f), d: Object.fromEntries(Object.entries(b.d && typeof b.d === 'object' ? b.d : {}).filter(([k, x]) => /^(e|\d{1,5})$/.test(k) && Array.isArray(x)).map(([k, x]) => [k, [num(x[0]), str(x[1], 400)]])), r: Math.min(10, num(b.r)), s: STAT.includes(b.s) ? b.s : '' }])) : null; }; // what the Brick last wrote, per game file
-const cleanItem = o => ({ id: key(o.id), kind: str(o.kind, 40) || 'other', title: str(o.title) || 'Untitled', by: str(o.by), year: num(o.year) || '', status: STAT.includes(o.status) ? o.status : 'want', rating: Math.min(10, Math.round(num(o.rating))), cover: pic(o.cover), pics: arr(o.pics).map(key), tags: arr(o.tags).map(t => str(t, 60)).filter(Boolean), started: date(o.started), finished: date(o.finished), at: num(o.at), of: num(o.of), seasons: arr(o.seasons).map(s => ({ name: str(s?.name, 80), eps: num(s?.eps), seen: num(s?.seen) })), again: num(o.again), notes: str(o.notes, 1e6), log: arr(o.log).map(l => ({ id: key(l?.id), date: date(l?.date) || today(), text: str(l?.text, 1e6), mins: num(l?.mins) })), tone: /^#[0-9a-f]{6}$/.test(o.tone) ? o.tone : '', fav: !!o.fav, pin: !!o.pin, sticky: str(o.sticky, 200), about: str(o.about, 5000), genres: arr(o.genres).map(t => str(t, 60)).filter(Boolean), src: str(o.src, 80), due: date(o.due), dueWhat: str(o.dueWhat, 200), x: Object.fromEntries(Object.entries(o.x && typeof o.x === 'object' ? o.x : {}).map(([k, v]) => [k, str(String(v), 2000)])), ex: !!o.ex, tried: date(o.tried), tries: num(o.tries), was: o.was && typeof o.was === 'object' && date(o.was.on) ? { on: o.was.on, at: num(o.was.at), seen: arr(o.was.seen).map(num), started: date(o.was.started), finished: date(o.was.finished) } : null, ps: cleanPs(o.ps), bk: cleanBk(o.bk), created: stamp(o.created), updated: stamp(o.updated) });
+const cleanItem = o => ({ id: key(o.id), kind: str(o.kind, 40) || 'other', title: str(o.title) || 'Untitled', by: str(o.by), year: num(o.year) || '', status: STAT.includes(o.status) ? o.status : 'want', rating: Math.min(10, Math.round(num(o.rating))), cover: pic(o.cover), pics: arr(o.pics).map(key), tags: arr(o.tags).map(t => str(t, 60)).filter(Boolean), started: date(o.started), startBy: ['you', 'auto'].includes(o.startBy) ? o.startBy : '', finished: date(o.finished), at: num(o.at), of: num(o.of), seasons: arr(o.seasons).map(s => ({ name: str(s?.name, 80), eps: num(s?.eps), seen: num(s?.seen) })), again: num(o.again), notes: str(o.notes, 1e6), log: arr(o.log).map(l => ({ id: key(l?.id), date: date(l?.date) || today(), text: str(l?.text, 1e6), mins: num(l?.mins) })), tone: /^#[0-9a-f]{6}$/.test(o.tone) ? o.tone : '', fav: !!o.fav, pin: !!o.pin, sticky: str(o.sticky, 200), about: str(o.about, 5000), genres: arr(o.genres).map(t => str(t, 60)).filter(Boolean), src: str(o.src, 80), due: date(o.due), dueWhat: str(o.dueWhat, 200), x: Object.fromEntries(Object.entries(o.x && typeof o.x === 'object' ? o.x : {}).map(([k, v]) => [k, str(String(v), 2000)])), ex: !!o.ex, tried: date(o.tried), tries: num(o.tries), was: o.was && typeof o.was === 'object' && date(o.was.on) ? { on: o.was.on, at: num(o.was.at), seen: arr(o.was.seen).map(num), started: date(o.was.started), finished: date(o.was.finished) } : null, ps: cleanPs(o.ps), bk: cleanBk(o.bk), created: stamp(o.created), updated: stamp(o.updated) });
 const cleanCol = c => ({ id: key(c.id), name: str(c.name, 120) || 'Untitled', about: str(c.about, 2000), view: ['shelf', 'grid', 'list', 'timeline'].includes(c.view) ? c.view : 'shelf', sort: c.sort === 'manual' || SORT[c.sort] ? c.sort : 'manual', ids: arr(c.ids).filter(x => typeof x === 'string'), ex: !!c.ex, pin: !!c.pin, cover: pic(c.cover), rule: c.rule && typeof c.rule === 'object' ? { kind: str(c.rule.kind, 40), status: STAT.includes(c.rule.status) ? c.rule.status : '', rating: num(c.rule.rating), tag: str(c.rule.tag, 60) } : null });
 const cleanPlan = p => ({ id: key(p.id), title: str(p.title) || 'Plan', date: date(p.date), note: str(p.note, 1e5), cost: num(p.cost), item: str(p.item, 40), done: !!p.done });
 const cleanField = f => ({ id: key(f.id), name: str(f.name, 60) || 'Detail', type: ['text', 'number', 'date'].includes(f.type) ? f.type : 'text' });
@@ -463,7 +463,7 @@ const psFold = async (h, p) => {
   h.status = h.status === 'want' || over.includes(p.status) && !over.includes(h.status) ? p.status : h.status;
   for (const f of ['by', 'year', 'about', 'src', 'finished', 'due', 'dueWhat', 'of', 'rating', 'was', 'sticky']) if (!h[f]) h[f] = p[f]; else if (f === 'sticky' && p.sticky && p.sticky !== h.sticky) h.notes = text(h.notes, p.sticky);
   if (!h.cover) { h.cover = p.cover; h.tone = p.tone; }
-  h.notes = text(h.notes, p.notes); h.started = [h.started, p.started].filter(Boolean).sort()[0] || ''; h.created = h.created < p.created ? h.created : p.created; h.at = Math.max(h.at, p.at); h.again = Math.max(h.again, p.again); h.fav ||= p.fav; h.pin ||= p.pin;
+  h.notes = text(h.notes, p.notes); if (p.startBy === 'you' && h.startBy !== 'you' || appStart(h) && p.started) { h.started = p.started; h.startBy = p.startBy; } h.created = h.created < p.created ? h.created : p.created; h.at = Math.max(h.at, p.at); h.again = Math.max(h.again, p.again); h.fav ||= p.fav; h.pin ||= p.pin;
   for (const f of ['pics', 'tags', 'genres']) h[f] = both(h[f], p[f]); h.x = { ...p.x, ...Object.fromEntries(Object.entries(h.x).filter(x => x[1])) }; if (p.bk) h.bk = { ...p.bk, ...h.bk };
   for (const l of p.log) { const o = h.log.find(x => x.id === l.id); if (!o) h.log.push(l); else { o.text = text(o.text, l.text); o.mins = Math.max(o.mins, l.mins); } } h.log.sort((a, b) => a.date.localeCompare(b.date));
   if (jots[h.id] && jots[old]) { jots[h.id].t = text(jots[h.id].t || '', jots[old].t || ''); delete jots[old]; saveJots(); }
@@ -491,11 +491,21 @@ const psSplit = async i => {
   if (!i?.ps || !await confirmBox(`Separate ${i.title} from its ${i.ps.on.includes('Switch') ? 'Switch' : 'PlayStation'} play time? The play time, sessions and trophies become their own game. What you wrote stays here.`, 'Separate')) return;
   const p = i.ps, sw = p.on.includes('Switch'), mine = prefs; let name = ''; try { if (prefs.ps) name = str(arr((await psGet(sw ? 'switch.json' : 'games.json', prefs.gh)).games).find(g => g?.id === p.id)?.name); } catch {} if (prefs !== mine || (lockRec && !KEY) || i.ps !== p || !items.includes(i)) return;
   const auto = l => /^(ps|sw)-/.test(l.id), id = 'ps-' + p.id, plat = !!p.t?.won[3], n = cleanItem({ id: items.some(x => x.id === id) ? '' : id, kind: 'game', title: name || i.title, ps: { ...p, h: 0 }, log: i.log.filter(auto), at: psHrs(p.secs), started: psDay(p.first), finished: plat ? psDay(p.t.list.find(t => t.k === 3)?.d) || psDay(p.last) : '', status: plat ? 'done' : Date.now() - Date.parse(p.last) < 30 * 864e5 ? 'doing' : 'paused', genres: i.genres, x: sw ? { console: 'switch' } : {} });
-  i.log = i.log.filter(l => !auto(l)); i.at = p.h; if (i.started === psDay(p.first)) i.started = ''; i.ps = null; i.updated = new Date().toISOString(); items.push(n); skips.push({ id: barOf(i.id, p.id) });
+  i.log = i.log.filter(l => !auto(l)); i.at = p.h; if (i.startBy !== 'you' && i.started === psDay(p.first)) { i.started = ''; i.startBy = ''; } i.ps = null; i.updated = new Date().toISOString(); items.push(n); skips.push({ id: barOf(i.id, p.id) });
   await put('items', [i, n]); await saveSkips(); touched(); if (lockRec && !KEY) return; refresh(); toast('Separated'); psLast = 0; psSync();
 };
 let psBusy = false, psLast = 0;
 const psGet = async (f, token) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 30000); try { const r = await fetch(PSREPO + f, { signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status }); return f.startsWith('covers/') ? await r.blob() : await r.json(); } finally { clearTimeout(t); } };
+/* The day a console first saw this game: '' when none did, null when it was played before the console kept days. */
+const firstDay = i => { const b = Object.values(i.bk || {}).flatMap(x => Object.keys(x.d)), l = [psDay(i.ps?.first), ...(b.includes('e') ? [] : b.map(k => bkDay(+k)))].filter(Boolean).sort(); return l[0] || (b.includes('e') ? null : ''); };
+/* A date the app filled in (the day you marked it as playing) gives way to the console's. One you typed stays. Dates from before the app remembered who set them (startBy) count as yours when they are older than the entry itself: the app never wrote those. */
+const appStart = i => i.startBy !== 'you' && (!i.started || i.startBy === 'auto' || i.started >= ymd(new Date(i.created)));
+const fixStart = i => {
+  if (i.kind !== 'game' || i.ex || !appStart(i)) return false; const d = firstDay(i), was = i.started; if (d === '' || d === was || (d === null && !was)) return false;
+  if (d && was && was < d && Date.parse(d) - Date.parse(was) <= 864e5) return false; // the same moment in another time zone
+  i.started = d || ''; i.startBy = d ? 'auto' : ''; if (i.was && i.was.started === was) i.was.started = i.started; return true;
+};
+const fixStarts = async () => { if (ed || ask.open || (lockRec && !KEY)) return 0; const l = items.filter(i => draft?.id !== i.id && fixStart(i)); if (!l.length) return 0; for (const i of l) i.updated = new Date().toISOString(); await put('items', l); touched(); return l.length; };
 /* Puts one PlayStation game onto its item. Status, dates, notes and ratings you set are left alone. Returns false when nothing is new. */
 const psApply = (i, g, isNew) => {
   const o = i.ps, p = cleanPs({ id: g.id, on: g.platforms, secs: g.secs, plays: g.plays, first: g.first, last: g.last, n: o?.n, ns: o?.ns, h: o ? o.h : isNew ? 0 : i.at, d: o?.d, t: g.trophies });
@@ -513,13 +523,13 @@ const psApply = (i, g, isNew) => {
   if (o && JSON.stringify(o) === JSON.stringify(p)) return false;
   const more = psHrs(p.secs) - (o ? psHrs(o.secs) : 0), plat = !!p.t?.won[3], platNew = plat && !(o?.t?.won[3]), platDay = psDay(p.t?.list.find(t => t.k === 3)?.d);
   if (K(i.kind).unit === 'hours') i.at = Math.round((o ? i.at + Math.max(0, more) : Math.max(i.at, psHrs(p.secs))) * 10) / 10;
-  if (!i.started && p.first) i.started = psDay(p.first);
+  if (o && i.startBy !== 'you' && i.started && i.started === psDay(o.first)) i.startBy = 'auto'; // follows when Sony learns of an earlier day
   if (!i.genres.length) i.genres = arr(g.genres).map(x => str(x, 60).toLowerCase().replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())).filter(Boolean);
   if (platNew && i.status !== 'done' && (isNew || i.status !== 'dropped')) { i.status = 'done'; i.finished ||= platDay || psDay(p.last); }
   else if (isNew || (!o && i.status === 'want' && p.secs)) i.status = Date.now() - Date.parse(p.last) < 30 * 864e5 ? 'doing' : 'paused';
   else if (o && p.last > o.last && ['want', 'paused'].includes(i.status)) i.status = 'doing';
   if (p.on.includes('Switch') && !i.x.console) i.x.console = 'switch';
-  i.ps = p; return true;
+  i.ps = p; fixStart(i); return true;
 };
 const psSync = async loud => {
   const mine = prefs, p = mine.ps; if (!p || psBusy || (lockRec && !KEY)) return; if (!loud && Date.now() - psLast < 6e5) return;
@@ -545,7 +555,7 @@ const psSync = async loud => {
       if (save1.length) await put('items', save1); if (gone()) return;
       p.v = num(st.v); if (p.sw) p.sw.got = p.sw.v; p.pics = all1.filter(g => g.cover).map(g => g.id); if (save1.length) touched();
     }
-    const twice = dups.length, joined = await psJoin(); if (gone()) return; if (joined.length || dups.length !== twice) redraw();
+    const twice = dups.length, joined = await psJoin(), dated = gone() ? 0 : await fixStarts(); if (gone()) return; if (joined.length || dated || dups.length !== twice) redraw();
     if (JSON.stringify(p) !== was) { await savePrefs(); redraw(); }
     const bare = items.filter(i => i.ps && !i.cover && arr(p.pics).includes(i.ps.id)).map(i => [i.id, i.ps.id]); let got = 0;
     if (loud) toast(made ? `Added ${made} ${made === 1 ? 'game' : 'games'}${bare.length ? '. Covers are on their way' : ''}` : news ? `Updated ${news} ${news === 1 ? 'game' : 'games'}` : p.state === 'waiting' ? 'Connected. The first check has not run yet.' : p.state === 'ok' ? 'Everything is up to date' : 'PlayStation needs your attention. See the note.');
@@ -611,14 +621,13 @@ const bkApply = (i, g, isNew) => {
     const now = [...had]; if (e.mins === had[0]) e.mins = now[0] = d.mins; if (e.text === had[1]) e.text = now[1] = d.text; b.d[d.k] = now;
   }
   if (g.rating && (b.r ? i.rating === b.r : !i.rating)) i.rating = b.r = g.rating;
-  i.started ||= all1[0];
   if (!conOf(i)) i.x.console = 'brick';
   const want = g.status || (b.s ? '' : Date.now() - Date.parse(all1.at(-1)) < 30 * 864e5 ? 'doing' : 'paused');
-  if (isNew) { if (want === 'done') i.finished ||= all1.at(-1); if (want !== i.status) setStatus(i, want); }
-  else if (g.status && b.s && i.status === b.s && g.status !== b.s) { if (g.status === 'done') i.finished ||= all1.at(-1); setStatus(i, g.status); }
-  else if (i.status === 'want') setStatus(i, 'doing');
+  if (isNew) { if (want === 'done') i.finished ||= all1.at(-1); if (want !== i.status) setStatus(i, want, true); }
+  else if (g.status && b.s && i.status === b.s && g.status !== b.s) { if (g.status === 'done') i.finished ||= all1.at(-1); setStatus(i, g.status, true); }
+  else if (i.status === 'want') setStatus(i, 'doing', true);
   if (g.status || !b.s) b.s = g.status || i.status;
-  i.bk = { ...i.bk, [g.h]: b };
+  i.bk = { ...i.bk, [g.h]: b }; fixStart(i);
   return JSON.stringify([i.bk, i.log, i.status, i.rating, i.started, i.x.console]) !== was;
 };
 let bkNow = null, bkBusy = false, bkLast = 0; // bkNow: the diary as last read
@@ -967,7 +976,7 @@ let openId = null, ed = null, edWas = '', edBase = null;
 const snap = () => ({ ...clone(ed), base: ed.isNew ? null : clone(edBase) });
 const colsOf = id => cols.filter(c => c.ids.includes(id)).map(c => c.id);
 /* Combine an edit with whatever was saved since it began: untouched fields take the saved value, and so does progress. */
-const LIVE = ['at', 'seasons', 'status', 'started', 'finished', 'rating', 'again', 'due', 'dueWhat', 'was'], SKIP = ['id', 'cols', 'isNew', 'base', 'uncovered', 'ex', 'updated', 'created'];
+const LIVE = ['at', 'seasons', 'status', 'started', 'startBy', 'finished', 'rating', 'again', 'due', 'dueWhat', 'was'], SKIP = ['id', 'cols', 'isNew', 'base', 'uncovered', 'ex', 'updated', 'created'];
 const combine = (e, base, stale) => {
   const now = !e.isNew && items.find(x => x.id === e.id); if (!now) return null;
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -1009,14 +1018,14 @@ const detail = (id, keep) => {
 const elsewhere = i => { const q = E(i.title); return ({ show: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['IMDb', `https://www.imdb.com/find/?q=${q}`]], movie: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['IMDb', `https://www.imdb.com/find/?q=${q}`]], anime: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['AniList', `https://anilist.co/search/anime?search=${q}`]], game: [['How long to beat', `https://howlongtobeat.com/?q=${q}`]], book: [['Audible', `https://www.audible.com/search?keywords=${q}`], ['Open Library', `https://openlibrary.org/search?q=${q}`]], music: [['Apple Music', `https://music.apple.com/us/search?term=${q}`], ['Spotify', `https://open.spotify.com/search/${q}`]] }[i.kind] || []).concat([['Wikipedia', `https://en.wikipedia.org/w/index.php?search=${q}`]]); };
 const rate = r => `<div class="rate" role="group" aria-labelledby="rl">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-a="rate" data-n="${n}" aria-label="${n} stars${r === n * 2 ? ', tap again for a half' : ''}" aria-pressed="${r >= n * 2 - 1}">${r >= n * 2 ? '★' : r === n * 2 - 1 ? '<span class="half">★</span>' : '<span style="color:var(--line)">★</span>'}</button>`).join('')}</div>`;
 const nextRate = (r, n) => r === n * 2 ? n * 2 - 1 : r === n * 2 - 1 ? 0 : n * 2;
-const setStatus = (i, s) => {
+const setStatus = (i, s, quiet) => {
   const w = i.was;
   if (s === 'done' && i.status !== 'done') i.was = { on: today(), at: i.at, seen: i.seasons.map(x => x.seen), started: i.started, finished: i.finished };
   else if (s !== 'done' && i.status === 'done' && w) { // a finish taken back within a week returns the count it replaced
     if ((Date.now() - new Date(w.on)) / 864e5 < 8) { i.at = w.at; i.seasons.forEach((x, n) => { x.seen = w.seen[n] ?? 0; }); i.started = w.started; i.finished = w.finished; }
     i.was = null;
   }
-  i.status = s; if (s === 'doing' && !i.started) i.started = today();
+  i.status = s; if (s === 'doing' && !i.started && !quiet && firstDay(i) !== null) { i.started = firstDay(i) || today(); i.startBy = 'auto'; }
   if (s === 'done') { if (!i.finished) i.finished = today(); if (i.seasons.length) i.seasons.forEach(x => { x.seen = Math.max(x.seen, x.eps); }); else if (i.of) i.at = Math.max(i.at, i.of); }
 };
 const move = (i, d, n) => {
@@ -1306,7 +1315,7 @@ const syncNow = async loud => {
   syBusy = true; const me = sy, was = sy.bad; let again = 0, wait = false;
   try {
     for (;;) { try { wait = await syncRound() === 'wait'; break; } catch (e) { if (!e.again || ++again > 5) throw e; me.head = ''; await new Promise(r => setTimeout(r, 300 * again + Math.random() * 500)); } }
-    if (sy === me) { me.bad = ''; syLine = ''; await psPrune(); await psJoin(); await bkPrune(); if (prefs.bk && !bkNow) setTimeout(bkSync); }
+    if (sy === me) { me.bad = ''; syLine = ''; await psPrune(); await psJoin(); if (await fixStarts()) show1(); await bkPrune(); if (prefs.bk && !bkNow) setTimeout(bkSync); }
     if (loud && sy === me) toast(wait ? 'Trying again in a moment' : 'Everything is in sync');
   } catch (e) {
     if (!e.stop && sy === me) { me.bad = e.status === 401 ? 'key' : e.status === 403 ? 'access' : e.status === 404 ? 'lost' : e.status === 'new' ? 'new' : 'net'; syWait = Date.now() + (e.status === 429 ? 60000 : 20000); if (me.bad === 'lost') try { await gh(''); } catch (x) { me.bad = x.status === 401 ? 'key' : x.status ? 'access' : 'net'; } syLine = ''; if (loud) toast("That didn't work. See the note under Sync."); if (sy === me) { keepSync(me).catch(() => {}); if (me.bad === 'net') syncSoon(e.status === 429 ? 60000 : 30000); } }
@@ -1460,6 +1469,7 @@ document.addEventListener('input', e => {
   if (t.id === 'col-smart') $('col-rule').hidden = !t.checked;
   if (!ed && openId && t.id.startsWith('log-')) setJot(openId, { t: $('log-text').value, d: $('log-date').value, m: $('log-mins').value, e: jotOf(openId).e });
   if (!ed) return;
+  if (d.f === 'started') ed.startBy = t.value ? 'you' : '';
   if (d.f) ed[d.f] = ['at', 'of', 'again', 'year'].includes(d.f) ? num(t.value) : t.value;
   else if (d.s && d.n) ed.seasons[+d.n][d.s] = d.s === 'name' ? t.value : num(t.value);
   else if (d.x) ed.x[d.x] = t.value;
