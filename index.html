@@ -73,9 +73,6 @@ nav .add{width:56px;height:56px;min-height:0;border-radius:20px;background:var(-
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:20px 14px;align-items:end}
 .grid>button,.shelf>button{text-align:left}
 .cap{display:block;font-size:14px;line-height:1.25;font-weight:650;margin-top:7px;overflow-wrap:anywhere}.cap small{display:block;font-size:13px;color:var(--soft);font-weight:500}
-.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
-.now article{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;background:var(--tint);border-radius:18px;padding:12px;align-items:center}
-.now .t{text-align:left;font-weight:750;overflow-wrap:anywhere;min-height:32px}
 .bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:var(--hot);border-radius:9px}
 .list{display:grid;overflow-wrap:anywhere}.list>button,.list>div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:13px;align-items:center;text-align:left;padding:9px 0;border-bottom:1.5px solid var(--line);width:100%}
 .stars{color:var(--hot);letter-spacing:1px;white-space:nowrap}
@@ -99,7 +96,7 @@ dialog[open]{display:flex;flex-direction:column}dialog:not([open]){display:none}
 .bd{overflow-y:auto;overscroll-behavior:contain;padding:18px 16px calc(28px + env(safe-area-inset-bottom));display:grid;gap:20px;align-content:start;grid-auto-rows:max-content;flex:1}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;max-width:66ch}
 .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.pics img{width:100%;border-radius:12px;display:block}.pics div{position:relative}.pics .ico{position:absolute;top:6px;right:6px;background:var(--bg)}
-.sea{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1.5px solid var(--line)}
+.sea input{width:76px}.sea{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(52px,auto);gap:8px;align-items:center;padding:6px 0;border-bottom:1.5px solid var(--line)}
 .sed{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}
 .rate{display:flex;gap:2px}.rate button{width:44px;height:44px;font-size:32px;line-height:1;color:var(--hot)}.half{position:relative;display:inline-block;color:var(--line)}.half::before{content:"★";position:absolute;left:0;width:50%;overflow:hidden;color:var(--hot)}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere;font-weight:600}
@@ -120,7 +117,7 @@ input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;disp
 @property --tone{syntax:"<color>";inherits:true;initial-value:#8a7fd8}
 .flow{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(50% - 50vw);width:100vw;cursor:grab;outline-offset:-4px;-webkit-user-select:none;user-select:none}.flow::-webkit-scrollbar{display:none}
 .flow .track{position:relative;height:100%}.flow .track>i{position:absolute;top:0;height:1px;width:1px;scroll-snap-align:start}
-.stage{position:sticky;left:0;width:100vw;height:100%;overflow:hidden}
+.stage{position:sticky;left:0;width:var(--sw,100vw);height:100%;overflow:hidden}
 .stage::before{content:"";position:absolute;inset:auto 0 0;height:var(--floor);background:linear-gradient(color-mix(in oklab,var(--ink) 13%,transparent),transparent 60%)}
 .bx{position:absolute;left:0;bottom:var(--floor);width:0;height:var(--H);transform-style:preserve-3d;will-change:transform;padding:0;display:block}
 .bx .f{position:absolute;top:0;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:block;background:var(--c);color:var(--k)}
@@ -178,6 +175,9 @@ input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;disp
 .bx .sd{position:absolute;bottom:-7px;left:calc(var(--T)*-1);width:calc(var(--T) + 8px);height:12px;background:radial-gradient(closest-side,#0007,#0000)}
 .fcap{position:absolute;z-index:99;inset:auto 16px 6px;text-align:center;font-weight:750;line-height:1.2;pointer-events:none}.fcap span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.fcap small{display:block;font-size:13px;font-weight:550;color:var(--soft)}
 .lg .fcap{left:50%;right:auto;bottom:18px;width:min(330px,calc(100vw - 32px));transform:translateX(-50%);pointer-events:auto;text-align:left;border-radius:22px;padding:14px 16px;background:light-dark(#fffc,#1b1826c4);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 10px 34px #0003,inset 0 0 0 1px light-dark(#fff9,#fff2);font-size:18px}
+.fcap .t{display:block;width:100%;text-align:left;font:inherit;pointer-events:auto}.lg .fcap .bar{margin:10px 0 0}.lg .fcap .btn{white-space:nowrap}.flow:not(.lg) .fcap{left:0;right:auto;bottom:4px;width:min(210px,calc(100vw - 32px))}
+.shelves{display:grid;grid-template-columns:minmax(0,1fr);gap:26px 40px}@media(min-width:900px){.shelves{grid-template-columns:repeat(2,minmax(0,1fr))}.shelves>.long{grid-column:1/-1}.shelves>:not(.long) .flow{width:100%;margin-inline:0}}.shelves .hd{margin-bottom:0}.shelves .hd .sub{font-size:15px;font-weight:550;margin-left:6px;letter-spacing:0}
+.todo .note+.note{margin-top:8px}
 .lg .fcap .p{font-size:14px;font-weight:500;color:var(--soft);margin-top:4px;-webkit-line-clamp:1}.lg .fcap .row{justify-content:space-between;margin-top:8px;flex-wrap:nowrap}.fcap.in>*{animation:rise .38s cubic-bezier(.2,.9,.25,1.15)}
 @keyframes rise{from{opacity:0;transform:translateY(9px)}}
 .amb{background:linear-gradient(light-dark(color-mix(in oklab,var(--tone) 62%,#fff),color-mix(in oklab,var(--tone) 52%,#0b0910)),light-dark(color-mix(in oklab,var(--tone) 24%,#fff),color-mix(in oklab,var(--tone) 22%,#0b0910)) 74%,var(--bg));transition:--tone .7s;padding-top:calc(14px + env(safe-area-inset-top));overflow:hidden}
@@ -190,7 +190,7 @@ button{transition:scale .25s cubic-bezier(.2,1.6,.4,1)}button:active{scale:.95}.
 #sheet,#ask{transition:translate .42s cubic-bezier(.2,.95,.25,1),opacity .25s,overlay .42s allow-discrete,display .42s allow-discrete}#sheet:not([open]){translate:0 100%}#ask:not([open]){opacity:0;translate:0 24px}@starting-style{#sheet[open]{translate:0 100%}#sheet.still[open]{translate:0;opacity:0}#ask[open]{opacity:0;translate:0 24px}}
 .cup{width:20px;height:20px;flex:none;fill:currentColor}.cups{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 6px;font-weight:650}.cups span{display:flex;align-items:center;gap:6px}.won{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-bottom:1.5px solid var(--line);overflow-wrap:anywhere}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}.three span{font-size:14px;color:var(--soft)}.three b{display:block;font-size:30px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}.psn h3 .sub{font-weight:500}
 .bkcups{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:22px 10px}.bkcups>div{display:grid;justify-items:center;text-align:center;align-content:start;line-height:1.25;gap:3px}.bkcup{width:78px;height:104px;margin-bottom:7px;display:block}.bkcups.few{grid-template-columns:repeat(4,minmax(0,1fr))}.bkcups.few .bkcup{width:52px;height:70px}.bkcups.few b{font-size:12.5px;max-width:100%;overflow-wrap:anywhere}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.week button{display:grid;gap:7px;align-content:start;text-align:center;font-size:13px;font-weight:650;color:var(--soft);min-height:80px}.week i{display:block;aspect-ratio:2/3;border-radius:6px;background:var(--tint)}.week>[aria-pressed=true]{color:var(--hot)}.week>[aria-pressed=true]>:last-child{outline:2.5px solid var(--hot);outline-offset:2px;border-radius:6px}.pile{position:relative;display:block}.pile em{position:absolute;z-index:2;right:-4px;bottom:-4px;min-width:22px;padding:0 4px;border-radius:11px;background:var(--ink);color:var(--bg);font:750 12px/22px system-ui,sans-serif}.onday{margin-top:16px;background:var(--tint);border-radius:18px;padding:12px 16px}.onday .list>button{grid-template-columns:44px minmax(0,1fr)}.onday .list>:last-child{border:0;padding-bottom:0}.week .ring,.onday .ring{display:none}.fan .cv,.week .cv{aspect-ratio:2/3}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,64px));gap:8px;justify-content:space-between}@media(min-width:720px){.week{justify-content:start;gap:18px}.onday{max-width:556px}}.week button{display:grid;gap:7px;align-content:start;text-align:center;font-size:13px;font-weight:650;color:var(--soft);min-height:80px}.week i{display:block;aspect-ratio:2/3;border-radius:6px;background:var(--tint)}.week>[aria-pressed=true]{color:var(--hot)}.week>[aria-pressed=true]>:last-child{outline:2.5px solid var(--hot);outline-offset:2px;border-radius:6px}.pile{position:relative;display:block}.pile em{position:absolute;z-index:2;right:-4px;bottom:-4px;min-width:22px;padding:0 4px;border-radius:11px;background:var(--ink);color:var(--bg);font:750 12px/22px system-ui,sans-serif}.onday{margin-top:16px;background:var(--tint);border-radius:18px;padding:12px 16px}.onday .list>button{grid-template-columns:44px minmax(0,1fr)}.onday .list>:last-child{border:0;padding-bottom:0}.week .ring,.onday .ring{display:none}.fan .cv,.week .cv{aspect-ratio:2/3}
 .enter>*{animation:rise .45s cubic-bezier(.2,.9,.25,1) backwards}.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(4){animation-delay:.15s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -319,7 +319,6 @@ let days = {}; // which things you touched on which day, for the week strip
 /* Days are filled by dated things: play time and trophies, sessions, journal entries, finish dates. Raising a count says nothing about the day, so that needs your word: "+id" here means you tapped "I did this today". */
 const didToday = i => (days[today()] || []).includes('+' + i.id);
 const touch = i => { if (didToday(i)) return; days[today()] = [...(days[today()] || []), '+' + i.id]; for (const d of Object.keys(days).sort().slice(0, -400)) delete days[d]; put('meta', { id: 'days', v: days }); };
-const askToday = i => { if (!onDay(today()).includes(i)) { const p = prog(i); toast(`${i.title}: ${p.at}${p.of ? ` of ${p.of}` : ''}`, 'I did this today', () => { const n = items.find(x => x.id === i.id); if (n) { touch(n); refresh(); } }); } };
 const savePrefs = () => put('meta', prefs);
 const touched = () => { if (!prefs.dirty) { prefs.dirty = today(); savePrefs(); } navigator.storage?.persist?.().catch(() => {}); };
 
@@ -827,17 +826,20 @@ const object = (i, H, tag = 'button') => {
   return e;
 };
 /* ---------- the flow: swipe left to right, the thing in front turns to face you ---------- */
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), spots = new Map(); let flows = [], flowN = 0;
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), spots = new Map(), facing = new Map(); let flows = [], flowN = 0;
 const shelf = (l, key = '', big = '') => `<div class="flow ${big ? 'lg' : ''}" tabindex="0" role="group" aria-label="Shelf. Use the left and right arrow keys." data-key="${esc(key || 'f' + flowN++)}" data-ids="${l.slice(0, 500).map(i => i.id).join(' ')}" style="height:${big ? 'clamp(406px,54svh,546px)' : '252px'}"></div>`;
+const tall = i => (conOf(i)?.size || SIZE[i.kind] || SIZE.other)[0];
 const mountFlow = el => {
   const big = el.classList.contains('lg'), key = route() + el.dataset.key, by = new Map(items.map(i => [i.id, i])), l = el.dataset.ids.split(' ').map(id => by.get(id)).filter(Boolean), STEP = big ? 74 : 56, OPEN = 80 * Math.PI / 180;
-  const floor = big ? 150 : 56, H = el.clientHeight - floor - (big ? 26 : 14), live = new Map();
+  const floor = big ? 150 : 56, H = el.clientHeight - floor - (big ? 26 : 14), live = new Map(), same = l.findIndex(i => i.id === facing.get(key)), tidy = i => H * .97 / tall(i); // everything stands equally tall
+  const box = l.map(i => dims(i, tidy(i))), sin = Math.sin(OPEN), cos = Math.cos(OPEN), wide = b => b.W * sin + b.T * cos + 20, P = [0]; for (const b of box) P.push(P.at(-1) + b.T + 4); // where each one stands when closed
   el.innerHTML = `<div class="track"><div class="stage" style="--floor:${floor}px"><div class="fcap" aria-live="polite"></div></div>${l.map((_, n) => `<i style="left:${n * STEP}px"></i>`).join('')}</div>`;
-  const track = el.firstChild, stage = track.firstChild, cap = stage.firstChild; let SW = 0, at = -1, last = null, vel = 0, raf = 0, fresh = !spots.has(key) && !calm.matches, t0 = 0;
-  const size = () => { SW = el.clientWidth; track.style.width = SW + (l.length - 1) * STEP + 'px'; };
+  const track = el.firstChild, stage = track.firstChild, cap = stage.firstChild; let SW = 0, EDGE = 16, at = -1, last = null, vel = 0, raf = 0, fresh = !spots.has(key) && !calm.matches, t0 = 0;
+  const size = () => { SW = el.clientWidth; const w = el.closest('.wrap'), r = w?.getBoundingClientRect(); EDGE = Math.max(8, Math.min(SW / 3, r && w ? r.left + parseFloat(getComputedStyle(w).paddingLeft) - el.getBoundingClientRect().left : 16)); if (el.clientWidth < innerWidth - 40) EDGE = 4; el.style.setProperty('--sw', SW + 'px'); track.style.width = SW + (l.length - 1) * STEP + 'px'; };
   const caption = n => {
-    const i = l[n]; if (!i) return; const p = prog(i), note = i.log.at(-1)?.text || i.notes || i.about;
-    cap.innerHTML = big ? `<span>${esc(i.title)}</span>${note ? `<span class="p">${esc(note.slice(0, 160))}</span>` : ''}<div class="row"><small>${esc(label(i.status, i.kind))}${p.of && i.status === 'doing' ? `, ${p.at} of ${p.of}` : ''} ${stars(i.rating)}</small>${i.status === 'doing' ? `<button class="btn ink" data-a="bump" data-id="${i.id}" aria-label="Add one to ${esc(i.title)}">+1</button>` : `<button class="btn ink" data-a="open" data-id="${i.id}">Open</button>`}</div>` : `<span>${esc(i.title)}</span><small>${sub(i)}</small>`;
+    const i = l[n]; if (!i) return; facing.set(key, i.id); const p = prog(i), note = i.log.at(-1)?.text || i.notes || i.about;
+    const go = i.status === 'doing' && act(i);
+    cap.innerHTML = big ? `<button class="t" data-a="open" data-id="${i.id}"><span>${esc(i.title)}</span></button>${p.of && i.status === 'doing' ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : note ? `<span class="p">${esc(note.slice(0, 160))}</span>` : ''}<div class="row"><small>${i.status === 'doing' ? esc(where(i)) || esc(label(i.status, i.kind)) : `${esc(label(i.status, i.kind))} ${stars(i.rating)}`}</small>${go || (i.status === 'doing' ? '' : `<button class="btn ink" data-a="open" data-id="${i.id}">Open</button>`)}</div>` : `<span>${esc(i.title)}</span><small>${sub(i)}</small>`;
     cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
     if (big) el.closest('.amb')?.style.setProperty('--tone', toneFor(i));
   };
@@ -846,14 +848,17 @@ const mountFlow = el => {
     const f = Math.max(0, Math.min(l.length - 1, el.scrollLeft / STEP)); spots.set(key, f);
     vel = last == null ? 0 : vel * .82 + (f - last) * .9; last = f; if (Math.abs(vel) < .002) vel = 0;
     t0 ||= now; const intro = fresh ? Math.max(0, 1 - (now - t0) / 850) ** 3 : 0; if (!intro) fresh = false;
-    const lean = calm.matches ? 0 : Math.max(-.5, Math.min(.62, vel * 1.5)) + intro * .9, reach = Math.ceil(SW / 26 / 2) + 3, a = Math.max(0, Math.floor(f - reach)), z = Math.min(l.length - 1, Math.ceil(f + reach)), row = []; let x = 0, focus = 0;
+    const lean = calm.matches ? 0 : Math.max(-.5, Math.min(.62, vel * 1.5)) + intro * .9, reach = Math.ceil(SW / 24) + 3, a = Math.max(0, Math.floor(f - reach)), z = Math.min(l.length - 1, Math.ceil(f + reach)), row = []; let x = 0, focus = 0;
     for (let n = a; n <= z; n++) {
-      let e = live.get(n); if (!e) { e = object(l[n], H); e.dataset.n = n; stage.insertBefore(e, cap); live.set(n, e); }
+      let e = live.get(n); if (!e) { e = object(l[n], tidy(l[n])); e.dataset.n = n; stage.insertBefore(e, cap); live.set(n, e); }
       const d = Math.abs(n - f), u = Math.max(0, 1 - d), o = u * u * (3 - 2 * u), th = OPEN * o + lean * (1 - o), si = Math.sin(Math.abs(th)), w = e.T * Math.cos(th) + e.W * si, gap = 2 + o * 8;
       x += gap; const px = x + e.T * Math.cos(th) + (th < 0 ? e.W * si : 0), mid = x + w / 2; x += w + gap;
       if (d < 1) focus += mid * u; row.push([e, px, th, o, n]);
     }
-    const shift = SW / 2 - focus + intro * SW * .5;
+    // The row stays still when it fits. When it doesn't, it slides just enough to reach the other end.
+    const n0 = Math.floor(f), n1 = Math.min(l.length - 1, n0 + 1), k = f - n0, open = wide(box[n0]) * (1 - k) + wide(box[n1]) * k, all = P.at(-1) + open, room = SW - 2 * EDGE - all, spot = EDGE + (room > 0 ? (big ? room / 2 : 0) : l.length > 1 ? room * f / (l.length - 1) : 0) + P[n0] * (1 - k) + P[n1] * k + open / 2;
+    const shift = spot - focus + intro * SW * .5;
+    if (!big) { const w = cap.offsetWidth; cap.style.transform = `translateX(${between(Math.min(EDGE, 4) , spot - w / 2, SW - w - 4).toFixed(1)}px)`; }
     for (const [e, px, th, o, n] of row) { e.style.transform = `translate3d(${(px + shift).toFixed(1)}px,${(-o * 5).toFixed(1)}px,0) perspective(1000px) rotateY(${(-th).toFixed(4)}rad)`; e.style.zIndex = 60 - Math.round(Math.abs(n - f) * 2); e.style.setProperty('--o', o.toFixed(3)); }
     for (const [n, e] of live) if (n < a || n > z) { e.remove(); live.delete(n); }
     const c = Math.round(f); if (c !== at) { live.get(at)?.setAttribute('aria-label', 'Bring forward ' + l[at].title); at = c; live.get(c)?.setAttribute('aria-label', 'Open ' + l[c].title); caption(c); }
@@ -872,6 +877,7 @@ const mountFlow = el => {
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('click', e => { const b = e.target.closest('.bx'); if (!b || moved) return; +b.dataset.n === at ? detail(b.dataset.id) : to(+b.dataset.n); });
   new ResizeObserver(() => { if (el.isConnected && el.clientWidth !== SW) { const f = spots.get(key) || 0; size(); el.scrollLeft = f * STEP; kick(); } }).observe(el);
+  if (same >= 0 && Math.round(spots.get(key) || 0) !== same) spots.set(key, same); // the shelf may have been reordered: stay with the same thing
   size(); el.scrollLeft = (spots.get(key) || 0) * STEP; paint(performance.now());
 };
 const spinner = (el, i) => { // drag to turn the object around, tap to flip it
@@ -907,13 +913,23 @@ const route = () => location.hash.slice(1) || 'home';
 const head = (t, s = '', extra = '') => `<header><div class="wrap"><div class="top"><h1>${t}</h1><span class="row" style="flex:none"><button class="ico" data-a="go" data-to="planner" aria-label="Planner">${ic('cal')}</button><button class="ico" data-a="go" data-to="options" aria-label="Settings and backup">${ic('gear')}</button></span></div>${s ? `<p class="sub">${s}</p>` : ''}${extra}</div></header>`;
 const NAV = [['home', 'Home', 'home'], ['library', 'Library', 'lib'], null, ['collections', 'Collections', 'col'], ['logbook', 'Logbook', 'log']];
 
-const nowCard = i => {
-  const p = prog(i), u = K(i.kind).unit;
-  const k = i.seasons.findIndex(x => !x.eps || x.seen < x.eps), up = k < 0 ? '' : `Next: ${i.seasons.length > 1 ? `season ${k + 1}, ` : ''}episode ${i.seasons[k].seen + 1}`;
-  return `<article><button data-a="open" data-id="${i.id}" aria-label="Open ${esc(i.title)}">${cover(i)}</button><div><button class="t" data-a="open" data-id="${i.id}">${esc(i.title)}</button>
-  ${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}<div class="row" style="justify-content:space-between"><span class="sub">${up || (!p.at && !p.of && spent(i) ? `${hrs(spent(i))} logged` : `${p.at}${p.of ? ` of ${p.of}` : ''} ${esc(u)}`)}</span><button class="btn ink" data-a="bump" data-id="${i.id}" aria-label="Add one to ${esc(i.title)}">+1</button></div></div></article>`;
+/* Where you are with something, in words, and the one button that fits its kind. */
+const nextEp = i => i.seasons.findIndex(x => !x.eps || x.seen < x.eps);
+const short = d => new Date(d + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(d.slice(0, 4) === today().slice(0, 4) ? {} : { year: 'numeric' }) });
+const where = i => {
+  const p = prog(i), u = K(i.kind).unit, k = nextEp(i), l = i.kind === 'game' && lastPlayed(i);
+  if (i.kind === 'game') return [p.at ? `${p.at} ${p.at === 1 ? u.replace(/s$/, '') : u}` : spent(i) ? hrs(spent(i)) : '', l && `last played ${short(l)}`].filter(Boolean).join(', ');
+  if (i.seasons.length > 1 && k >= 0) return `Season ${k + 1}, ${i.seasons[k].seen}${i.seasons[k].eps ? ` of ${i.seasons[k].eps}` : ''}`;
+  return p.at || p.of ? `${/^(page|chapter)s$/.test(u) ? `${u[0].toUpperCase()}${u.slice(1, -1)} ${p.at}` : p.at}${p.of ? ` of ${p.of}` : ''}${/^(page|chapter)s$/.test(u) ? '' : ` ${u}`}` : spent(i) ? hrs(spent(i)) : '';
 };
-let hero = '';
+const act = i => {
+  const b = (a, t) => `<button class="btn ink" data-a="${a}" data-id="${i.id}">${t}</button>`, p = prog(i), u = K(i.kind).unit, k = nextEp(i);
+  if (i.kind === 'game' || i.status === 'done') return '';
+  if (i.kind === 'movie') return b('saw', 'Watched it');
+  if (p.of && p.at >= p.of) return b('saw', 'Mark finished');
+  if (u === 'episodes') return b('nextep', `${i.kind === 'podcast' ? 'Heard' : 'Watched'} episode ${(k >= 0 ? i.seasons[k].seen : p.at) + 1}`);
+  return b('where', u === 'pages' ? "I'm on page…" : u === 'chapters' ? "I'm on chapter…" : 'Update progress');
+};
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const onDay = d => { const ids = new Set((days[d] || []).filter(x => x[0] === '+').map(x => x.slice(1))); for (const i of items) if ((i.status === 'done' && i.finished === d) || i.log.some(l => l.date === d) || i.ps && (psDay(i.ps.last) === d || wonDays(i).some(w => w[0] === d))) ids.add(i.id); return [...ids].map(id => items.find(i => i.id === id)).filter(Boolean); };
 const minsOn = (i, d) => i.log.reduce((n, l) => n + (l.date === d ? l.mins : 0), 0);
@@ -926,16 +942,17 @@ const whyOn = (i, d) => { // what put this on the day, in words
 let weekDay = '';
 const weekStrip = () => {
   const t = new Date(), w = Array.from({ length: 7 }, (_, n) => { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 6 + n), k = ymd(d); return [d, k, onDay(k).sort((a, b) => minsOn(b, k) - minsOn(a, k))]; });
-  const now = today(), on = w.find(x => x[1] === weekDay) || w.findLast(x => x[2].length) || w[6], [od, ok, ol] = on, name = ok === now ? 'Today' : od.toLocaleDateString(undefined, { weekday: 'long' }), some = w.some(x => x[2].length);
-  return `<section id="week"><div class="hd"><h2>Your last 7 days</h2><button class="lnk" data-a="go" data-to="logbook">Logbook</button></div><p class="sub" style="margin:-4px 0 12px">${some ? 'What you played, watched or read each day. Tap a day to see it.' : 'Each day shows what you played, watched or read.'}</p><div class="week">${w.map(([d, k, l]) => `<button data-a="day" data-d="${k}" aria-pressed="${k === ok}" aria-label="${k === now ? 'Today' : day(k)}, ${l.length} ${l.length === 1 ? 'thing' : 'things'}"><span>${k === now ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' })}</span>${l.length ? `<span class="pile">${cover(l[0], 1, 2 / 3)}${l.length > 1 ? `<em>+${l.length - 1}</em>` : ''}</span>` : '<i></i>'}</button>`).join('')}</div>
+  const now = today(), on = w.find(x => x[1] === weekDay) || w.findLast(x => x[2].length) || w[6], [od, ok, ol] = on, name = ok === now ? 'Today' : od.toLocaleDateString(undefined, { weekday: 'long' });
+  return `<section id="week"><div class="hd"><h2>Your last 7 days</h2><button class="lnk" data-a="go" data-to="logbook">Logbook</button></div><div class="week">${w.map(([d, k, l]) => `<button data-a="day" data-d="${k}" aria-pressed="${k === ok}" aria-label="${k === now ? 'Today' : day(k)}, ${l.length} ${l.length === 1 ? 'thing' : 'things'}"><span>${k === now ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' })}</span>${l.length ? `<span class="pile">${cover(l[0], 1, 2 / 3)}${l.length > 1 ? `<em>+${l.length - 1}</em>` : ''}</span>` : '<i></i>'}</button>`).join('')}</div>
   <div class="onday" aria-live="polite"><h3>${name}</h3>${ol.length ? `<div class="list">${ol.slice(0, 8).map(i => `<button data-a="open" data-id="${i.id}">${cover(i, 1)}<span><b>${esc(i.title)}</b><br><span class="sub">${esc(whyOn(i, ok))}</span></span></button>`).join('')}</div>${ol.length > 8 ? `<p class="sub" style="margin-top:8px">And ${ol.length - 8} more</p>` : ''}` : `<p class="sub">${ok === now ? 'Nothing yet. Play time from your connected consoles, timed sessions, journal entries and things you finish show up here.' : 'Nothing this day.'}</p>`}</div></section>`;
 };
 const home = () => {
   const by = s => items.filter(i => i.status === s).sort((a, b) => b.updated.localeCompare(a.updated));
   const doing = by('doing'), want = by('want'), done = by('done').sort((a, b) => (b.finished || '').localeCompare(a.finished || ''));
   const old = prefs.dirty && items.some(i => !i.ex) && (Date.now() - new Date(prefs.dirty)) / 864e5 > 14 && !(sy?.at && Date.now() - Date.parse(sy.at) < 14 * 864e5);
-  const every = [...doing, ...want, ...done, ...by('paused')].filter(i => !hero || i.kind === hero), btns = `<span class="row" style="flex:none"><button class="ico" data-a="go" data-to="planner" aria-label="Planner">${ic('cal')}</button><button class="ico" data-a="go" data-to="options" aria-label="Settings and backup">${ic('gear')}</button></span>`;
-  let h = items.length ? `<div class="amb"><div class="wrap"><div class="top"><h1>My Shelf</h1>${btns}</div><div class="chips" style="margin-top:12px"><button class="chip" data-a="hero" data-kind="" aria-pressed="${!hero}">Everything</button>${shown().filter(k => items.some(i => i.kind === k.id)).map(k => `<button class="chip" data-a="hero" data-kind="${k.id}" aria-pressed="${hero === k.id}">${esc(k.name)}</button>`).join('')}</div>${every.length ? shelf(every, 'hero' + hero, 'big') + (every.length > 3 ? '<div style="text-align:center;padding-bottom:16px"><button class="btn main" data-a="surprise">Pick something for me</button></div>' : '') : '<p style="padding:40px 0">Nothing here right now.</p>'}</div></div><main class="wrap">` : head('My Shelf', 'Games, shows, movies, anime, books, anything') + '<main class="wrap">';
+  const btns = `<span class="row" style="flex:none"><button class="ico" data-a="go" data-to="planner" aria-label="Planner">${ic('cal')}</button><button class="ico" data-a="go" data-to="options" aria-label="Settings and backup">${ic('gear')}</button></span>`;
+  const recent = i => [lastPlayed(i), i.started, i.created.slice(0, 10)].filter(Boolean).sort().at(-1), now = [...doing].sort((a, b) => recent(b).localeCompare(recent(a))), front = now.length ? now : want.length ? want : items, line = now.length ? "What you're in the middle of" : want.length ? 'Up next' : 'Everything';
+  let h = items.length ? `<div class="amb"><div class="wrap"><div class="top"><div><h1>My Shelf</h1><p style="margin-top:2px;font-weight:600">${line}</p></div>${btns}</div>${shelf(front, 'now', 'big')}</div></div><main class="wrap">` : head('My Shelf', 'Games, shows, movies, anime, books, anything') + '<main class="wrap">';
   if (!db) h += `<div class="note"><b>This browser is blocking storage, so nothing you add will be kept after you close the page.</b></div>`;
   if (draft) h += `<div class="note"><span>You left <b>${esc(draft.title || 'an entry')}</b> unfinished.</span><span class="row"><button class="btn ink" data-a="resume">Continue</button><button class="btn" data-a="undraft">Discard</button></span></div>`;
   if (prefs.timer) { const i = items.find(x => x.id === prefs.timer.id); if (i) h += `<div class="note"><span>Timing <b>${esc(i.title)}</b> since ${new Date(prefs.timer.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span><button class="btn ink" data-a="stop">Stop</button></div>`; }
@@ -944,14 +961,13 @@ const home = () => {
   if (old) h += `<div class="note"><span>Your latest changes aren't backed up. A lost phone would lose them.</span><button class="btn ink" data-a="backup">Back up now</button></div>`;
   if (items.some(i => i.ex)) h += `<div class="note"><span>These are examples to look around with.</span><button class="btn" data-a="unexample">Remove examples</button></div>`;
   if (!items.length) return h + `<div class="empty"><h2>Your shelf is empty</h2><p>Pick what you want to add first. Titles and artwork fill in by themselves. Everything else you write stays on this device.</p><div class="row">${kinds.filter(k => k.on).map(k => `<button class="chip" style="background:var(--bg)" data-a="new" data-kind="${k.id}">${esc(k.one)}</button>`).join('')}</div><div class="row"><button class="btn main" data-a="bulk">Paste a whole list</button><button class="btn" style="background:var(--bg)" data-a="examples">Look around with examples</button></div></div></main>`;
-  const todo = unsorted().length; if (todo > 2) h += `<div class="note"><span><b>${todo} games to go through.</b> Set them to playing, paused, finished or dropped from one list.</span><button class="btn ink" data-a="go" data-to="sort">Set statuses</button></div>`;
-  h += weekStrip() + cupStrip();
-  if (doing.length) h += `<section><div class="hd"><h2>In progress</h2></div><div class="now">${doing.slice(0, 8).map(nowCard).join('')}</div></section>`;
-  const bare = noCon().length; if (bare) h += `<div class="note"><span>${bare} ${bare === 1 ? 'game needs' : 'games need'} a console, so the case can match it.</span><button class="btn ink" data-a="consoles">Choose</button></div>`;
-  const soon = upcoming().slice(0, 3); if (soon.length) h += `<section><div class="hd"><h2>Coming up</h2><button class="lnk" data-a="go" data-to="planner">Planner</button></div>${soon.map(planRow).join('')}</section>`;
   const pins = items.filter(i => i.pin); if (pins.length) h += `<section><div class="hd"><h2>Pinned</h2></div>${shelf(pins, 'pins')}</section>`;
-  for (const k of shown()) { const l = want.filter(i => K(i.kind) === k); if (l.length) h += `<section><div class="hd"><h2>${esc(k.name)} up next</h2><button class="lnk" data-a="see" data-s="want" data-kind="${k.id}">See all ${l.length}</button></div>${shelf(l, 'want' + k.id)}</section>`; }
-  if (done.length) h += `<section><div class="hd"><h2>Finished lately</h2><button class="lnk" data-a="see" data-s="done">See all ${done.length}</button></div>${shelf(done.slice(0, 40), 'done')}</section>`;
+  // One shelf for each kind: what you want next, then paused, then finished. What you're in the middle of is already up top.
+  const rows = shown().map(k => { const own = i => K(i.kind) === k, n = items.filter(own).length, l = front === items || !n ? [] : [...(front === want ? [] : want), ...by('paused'), ...done].filter(own); return [k, n, l]; }).filter(x => x[2].length);
+  if (rows.length) h += `<div class="shelves">${rows.map(([k, n, l]) => `<section${l.length > 7 ? ' class="long"' : ''}><div class="hd"><h2>${esc(k.name)}</h2><span class="row" style="gap:4px 14px">${want.filter(i => l.includes(i)).length > 3 ? `<button class="lnk" data-a="surprise" aria-label="Pick one of the ${esc(k.name)} for me">Pick for me</button>` : ''}<button class="lnk" data-a="see" data-s="" data-kind="${k.id}">See all ${n}</button></span></div>${shelf(l, 'row' + k.id)}</section>`).join('')}</div>`;
+  h += weekStrip() + cupStrip();
+  const soon = upcoming().slice(0, 3); if (soon.length) h += `<section><div class="hd"><h2>Coming up</h2><button class="lnk" data-a="go" data-to="planner">Planner</button></div>${soon.map(planRow).join('')}</section>`;
+  const todo = unsorted().length, bare = noCon().length; if (todo > 2 || bare) h += `<section class="todo"><div class="hd"><h2>To sort out</h2></div>${todo > 2 ? `<div class="note"><span><b>${todo} games</b> have no status from you yet.</span><button class="btn ink" data-a="go" data-to="sort">Set statuses</button></div>` : ''}${bare ? `<div class="note"><span><b>${bare} ${bare === 1 ? 'game' : 'games'}</b> ${bare === 1 ? 'needs' : 'need'} a console, so the case can match it.</span><button class="btn ink" data-a="consoles">Choose</button></div>` : ''}</section>`;
   return h + '</main>';
 };
 const found = () => {
@@ -1079,8 +1095,8 @@ const detail = (id, keep) => {
   ${seg(i, 'status')}
   ${i.kind === 'game' ? `<div><h3>Played on</h3><div class="chips">${conChips(conOf(i)?.id, 'setcon', i.id)}<button class="chip" data-a="consoles">${myCons().length ? 'More' : 'Choose your consoles'}</button></div></div>` : ''}
   <div><h3 id="rl">Rating</h3>${rate(i.rating)}</div>
-  ${i.seasons.length ? `<div><h3>Seasons</h3>${i.seasons.map((s, n) => `<div class="sea"><span><b>${esc(s.name || 'Season ' + (n + 1))}</b><br><span class="sub">${s.seen}${s.eps ? ` of ${s.eps}` : ''} episodes</span></span><button class="ico" data-a="ep" data-n="${n}" data-d="-1" aria-label="One less">${ic('minus')}</button><button class="ico" data-a="ep" data-n="${n}" data-d="1" aria-label="One more">${ic('plus')}</button></div>`).join('')}</div>`
-      : `<div><h3>Progress</h3>${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}<div class="row"><button class="ico" data-a="step" data-d="-1" aria-label="One less">${ic('minus')}</button><input id="at" type="number" inputmode="decimal" min="0" step="any" value="${p.at}" aria-label="Progress in ${esc(k.unit)}" style="width:92px"><button class="ico" data-a="step" data-d="1" aria-label="One more">${ic('plus')}</button><span>${p.of ? `of ${p.of} ` : ''}${esc(k.unit)}</span></div></div>`}
+  ${i.seasons.length ? `<div><h3>${i.seasons.length > 1 ? 'Seasons' : 'Progress'}</h3>${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}${act(i)}${i.seasons.map((s, n) => `<label class="sea"><b>${esc(s.name || (i.seasons.length > 1 ? 'Season ' + (n + 1) : 'Episodes watched'))}</b><input data-ep="${n}" inputmode="numeric" value="${s.seen}" aria-label="Episodes watched${i.seasons.length > 1 ? ' of season ' + (n + 1) : ''}"><span class="sub">${s.eps ? `of ${s.eps}` : 'episodes'}</span></label>`).join('')}</div>`
+      : i.kind === 'game' && (i.ps || i.bk) || i.kind === 'movie' ? (i.kind === 'movie' && act(i) ? `<div>${act(i)}</div>` : '') : `<div><h3>Progress</h3>${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}<div class="row">${act(i).includes('"where"') ? '' : act(i)}<input id="at" inputmode="decimal" value="${p.at}" aria-label="Progress in ${esc(k.unit)}" style="width:92px"><span>${p.of ? `of ${p.of} ` : ''}${esc(k.unit)}</span></div></div>`}
   ${i.ps ? psCard(i) : ''}${i.bk ? bkCard(i) : ''}
   ${facts.length ? `<dl>${facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>` : ''}
   ${i.about ? `<p class="txt sub" style="font-size:16px">${esc(i.about)}</p>` : ''}${i.due ? '<div><button class="btn" data-a="ics">Add reminder to calendar</button></div>' : ''}
@@ -1120,7 +1136,19 @@ const move = (i, d, n) => {
   if (d > 0 && i.status === 'want') setStatus(i, 'doing');
   const p = prog(i); return d > 0 && p.of && p.at >= p.of && i.status !== 'done';
 };
-const offerDone = i => toast(`That's all of ${i.title}.`, 'Mark finished', async () => { const f = await whenDone(i); if (f === null) return; setStatus(i, 'done'); i.finished = f; chose(i); await saveItem(i); refresh(); });
+const finish = async i => {
+  const old = i.status, f = await whenDone(i); if (f === null) return; setStatus(i, 'done'); i.finished = f; chose(i); await saveItem(i); refresh();
+  toast('Marked finished', 'Undo', async () => { const n = items.find(x => x.id === i.id); if (n?.status !== 'done') return; setStatus(n, old); await saveItem(n); refresh(); }, 'Add a thought', () => think(i.id));
+};
+const offerDone = i => toast(`That's all of ${i.title}.`, 'Mark finished', () => finish(items.find(x => x.id === i.id) || i), 'Add a thought', () => think(i.id));
+const reach = async (i, n, k) => { const at = k == null ? prog(i).at : i.seasons[k].seen, end = move(i, n - at, k); await saveItem(i); refresh(); if (n > at) end ? offerDone(i) : went(i); };
+/* After you move something along: catching up doesn't count as today unless you say so. */
+const went = i => { const say = where(i), mark = () => { const n = items.find(x => x.id === i.id); if (n) { touch(n); refresh(); } }, t = `${i.title}: ${say[0].toLowerCase()}${say.slice(1)}`; onDay(today()).includes(i) ? toast(t, 'Add a thought', () => think(i.id)) : toast(t, 'I did this today', mark, 'Add a thought', () => think(i.id)); };
+const think = async id => {
+  const i = items.find(x => x.id === id); if (!i) return;
+  const r = await box(`<h2>Add a thought</h2><p>${esc(i.title)}</p><textarea id="tho-text" aria-label="Your thought" placeholder="What did you think?" style="min-height:110px"></textarea><label>Which day was it?<input id="tho-day" type="date" value="${today()}"></label><div class="row"><button class="btn main" data-a="yes">Add to journal</button><button class="btn" data-a="no">Cancel</button></div>`);
+  const n = items.find(x => x.id === id); if (!r?.th || !n) return; n.log.push({ id: uid(), date: r.td || today(), text: r.th, mins: 0 }); await saveItem(n); refresh(); toast('Added to your journal');
+};
 const refresh = () => { render(); if (sheet.open && openId && !ed) detail(openId, true); };
 
 /* ---------- editor ---------- */
@@ -1198,7 +1226,7 @@ const confirmBox = (q, yes, no = 'Cancel') => box(`<h2>${esc(q)}</h2><div class=
 const val = id => $(id)?.value.trim() ?? '';
 let tt; const T = $('toast');
 const hideToast = () => { try { T.hidePopover(); } catch {} };
-const toast = (m, act, fn) => { clearTimeout(tt); hideToast(); (ask.open ? ask : sheet.open ? sheet : document.body).append(T); T.textContent = m; if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { hideToast(); fn(); }; T.append(b); } try { T.showPopover(); } catch {} tt = setTimeout(hideToast, act ? 7000 : 2600); };
+const toast = (m, act, fn, act2, fn2) => { clearTimeout(tt); hideToast(); (ask.open ? ask : sheet.open ? sheet : document.body).append(T); T.textContent = m; for (const [t, f] of [[act, fn], [act2, fn2]]) if (t) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { hideToast(); f(); }; T.append(b); } try { T.showPopover(); } catch {} tt = setTimeout(hideToast, act2 ? 10000 : act ? 7000 : 2600); };
 const colBox = c => box(`<h2>${c ? 'Edit collection' : 'New collection'}</h2><label>Name<input id="col-name" value="${esc(c?.name)}" placeholder="Games I'd replay forever"></label><label>About<textarea id="col-about" style="min-height:80px">${esc(c?.about)}</textarea></label>
   <label class="tick"><input type="checkbox" id="col-smart"${c?.rule ? ' checked' : ''}><span>Smart list: fill itself with whatever matches</span></label><div class="two" id="col-rule"${c?.rule ? '' : ' hidden'}><label>Kind${pickOne('rule-kind', 'Kind', [['', 'Any kind'], ...shown().map(k => [k.id, k.name])], c?.rule?.kind)}</label><label>Status${pickOne('rule-status', 'Status', [['', 'Any status'], ...STAT.map(s => [s, label(s)])], c?.rule?.status)}</label><label>Rated at least${pickOne('rule-rating', 'Rating', [['0', 'Any rating'], ['6', '3 stars'], ['8', '4 stars'], ['10', '5 stars']], String(c?.rule?.rating || 0))}</label><label>Genre or tag<input id="rule-tag" value="${esc(c?.rule?.tag)}"></label></div>
   <div class="row"><button class="btn main" data-a="yes">Save</button><button class="btn" data-a="no">Cancel</button>${c ? `<button class="btn" data-a="colpic">${c.cover ? 'Remove cover' : 'Choose cover'}</button><button class="btn warn" data-a="delcol">Delete</button>` : ''}</div>`);
@@ -1489,9 +1517,8 @@ const A = {
   pin: async () => { const i = cur(); i.pin = !i.pin; await saveItem(i); refresh(); }, pincol: async () => { const c = curCol(); c.pin = !c.pin; await saveCols(); render(); },
   start: async () => { const t = prefs.timer, was = t && t.id !== openId && items.find(x => x.id === t.id); if (was) { if (!await confirmBox(`${was.title} is still being timed. Save that session and start this one?`, 'Save and start', 'Keep timing it')) return; was.log.push({ id: uid(), date: today(), text: '', mins: Math.max(1, Math.round((Date.now() - t.at) / 60000)) }); await saveItem(was); } prefs.timer = { id: openId, at: Date.now() }; const i = cur(); if (i.status === 'want') { setStatus(i, 'doing'); await saveItem(i); } await savePrefs(); refresh(); },
   stop: async () => { const t = prefs.timer, i = items.find(x => x.id === t?.id); if (!i) return; const m = Math.max(1, Math.round((Date.now() - t.at) / 60000)), r = await box(`<h2>${esc(i.title)}</h2><label>How many minutes?<span class="tip">The timer filled this in. Change it if it's wrong.</span><input id="ses-mins" inputmode="numeric" value="${m}"></label><label>Anything to remember?<textarea id="ses-text" style="min-height:90px"></textarea></label><div class="row"><button class="btn main" data-a="yes">Save session</button><button class="btn" data-a="no">Keep timing</button><button class="btn warn" data-a="toss">Discard</button></div>`); if (!r) return; delete prefs.timer; await savePrefs(); if (r !== 'toss') { i.log.push({ id: uid(), date: today(), text: r.st, mins: num(r.sm) }); await saveItem(i); } refresh(); }, toss: () => reply('toss'),
-  surprise: () => { const f = document.querySelector('.flow.lg'), ids = f.dataset.ids.split(' '), w = ids.map((id, n) => [items.find(i => i.id === id), n]).filter(x => x[0]?.status === 'want' && x[1] !== f.at()), l = w.length ? w : ids.map((_, n) => [0, n]).filter(x => x[1] !== f.at()); f.spin(l[Math.floor(Math.random() * l.length)][1]); },
+  surprise: (d, b) => { const f = b.closest('section').querySelector('.flow'), ids = f.dataset.ids.split(' '), l = ids.map((id, n) => [items.find(i => i.id === id), n]).filter(x => x[0]?.status === 'want' && x[1] !== f.at()); if (l.length) f.spin(l[Math.floor(Math.random() * l.length)][1]); },
   day: d => { weekDay = d.d; const o = $('week'); if (!o) return; o.outerHTML = weekStrip(); $('week').querySelector(`[data-d="${d.d}"]`).focus({ preventScroll: true }); },
-  hero: d => { hero = d.kind; render(); },
   tab: d => { tab = d.t; limit = 120; render(); },
   hue: async d => { prefs.hue = +d.h; await savePrefs(); render(); },
   newfield: async () => { const r = await box(`<h2>Add a detail</h2><label>Name<input id="fld-name" placeholder="Platform"></label><label>Type${pickOne('fld-type', 'Type', [['text', 'Text'], ['number', 'Number'], ['date', 'Date']], 'text')}</label><div class="row"><button class="btn main" data-a="yes">Add</button><button class="btn" data-a="no">Cancel</button></div>`); if (r?.fn) { fields.push(cleanField({ id: uid(), name: r.fn, type: r.ft })); await saveFields(); render(); } },
@@ -1509,10 +1536,13 @@ const A = {
   resume: () => { const { base, ...e } = clone(draft), now = combine(e, base, true); ed = e; edBase = now ? { ...clone(now), cols: colsOf(e.id), isNew: false } : clone(e); edWas = now ? JSON.stringify(edBase) : ''; form(); }, undraft: async () => { await dropDraft(); render(); },
   see: d => { Object.assign(lib, { status: d.s, kind: d.kind || '', q: '', view: 'grid' }); limit = 120; location.hash = 'library'; },
   kind: d => { lib.kind = d.kind; limit = 120; render(); }, more: () => { limit += 120; drawResults(); },
-  bump: async d => { const i = items.find(x => x.id === d.id), end = move(i, 1); await saveItem(i); refresh(); end ? offerDone(i) : askToday(i); },
-  ep: async d => { const i = cur(), end = move(i, +d.d, +d.n); await saveItem(i); refresh(); if (end) offerDone(i); else if (+d.d > 0) askToday(i); },
-  step: async d => { const i = cur(), end = move(i, +d.d); await saveItem(i); refresh(); if (end) offerDone(i); else if (+d.d > 0) askToday(i); },
-  status: async d => { const i = cur(), old = i.status; if (old === d.s) { chose(i); return saveItem(i); } const f = d.s === 'done' ? await whenDone(i) : ''; if (f === null) return; setStatus(i, d.s); if (d.s === 'done') i.finished = f; chose(i); await saveItem(i); refresh(); if (d.s === 'done') toast('Marked finished', 'Undo', async () => { const n = items.find(x => x.id === i.id); if (n?.status !== 'done') return; setStatus(n, old); await saveItem(n); refresh(); }); },
+  nextep: async d => { const i = items.find(x => x.id === d.id), end = move(i, 1); await saveItem(i); refresh(); end ? offerDone(i) : went(i); },
+  where: async d => {
+    const i = items.find(x => x.id === d.id), u = K(i.kind).unit, p = prog(i), r = await box(`<h2>${u === 'pages' ? 'What page are you on?' : u === 'chapters' ? 'What chapter are you on?' : 'How far are you?'}</h2><p>${esc(i.title)}</p><label>${esc(u[0].toUpperCase() + u.slice(1))}${p.of ? ` out of ${p.of}` : ''}<input id="prog-at" inputmode="decimal" autocomplete="off" placeholder="${p.at}"></label><div class="row"><button class="btn main" data-a="yes">Save</button><button class="btn" data-a="no">Cancel</button></div>`);
+    if (!r?.pg) return; await reach(i, num(r.pg));
+  },
+  saw: async d => { const i = items.find(x => x.id === d.id); await finish(i); },
+  status: async d => { const i = cur(); if (i.status === d.s) { chose(i); return saveItem(i); } if (d.s === 'done') return finish(i); setStatus(i, d.s); chose(i); await saveItem(i); refresh(); },
   fav: async () => { const i = cur(); i.fav = !i.fav; await saveItem(i); refresh(); },
   rate: async d => { if (ed) { ed.rating = nextRate(ed.rating, +d.n); keepDraft(); form(true); } else { const i = cur(); i.rating = nextRate(i.rating, +d.n); await saveItem(i); refresh(); } },
   log: async () => { const t = val('log-text'), m = num(val('log-mins')); if (!t && !m) return toast('Write something or add some time first.'); const i = cur(), l = i.log.find(x => x.id === jotOf(i.id).e), v = { date: val('log-date') || l?.date || today(), text: t, mins: m }; l ? Object.assign(l, v) : i.log.push({ id: uid(), ...v }); await saveItem(i); delete jots[i.id]; await saveJots(); refresh(); },
@@ -1528,7 +1558,7 @@ const A = {
   cover: () => { picking = 'cover'; $('pick-image').multiple = false; $('pick-image').click(); }, uncover: () => { ed.uncovered = true; ed.cover = ''; ed.tone = ''; keepDraft(); form(true); },
   photos: () => { picking = 'pics'; $('pick-image').multiple = true; $('pick-image').click(); }, unpic: d => { ed.pics = ed.pics.filter(p => p !== d.p); keepDraft(); form(true); },
   delete: () => remove(items.find(i => i.id === ed.id)),
-  yes: () => reply({ name: val('col-name'), about: val('col-about'), text: val('bulk-text'), kind: val('bulk-kind'), status: val('bulk-status'), kn: val('kind-name'), ku: val('kind-unit'), smart: $('col-smart')?.checked, rk: val('rule-kind'), rs: val('rule-status'), rr: val('rule-rating'), rt: val('rule-tag'), sm: val('ses-mins'), st: val('ses-text'), fn: val('fld-name'), ft: val('fld-type'), pt: val('pl-title'), pd: val('pl-date'), pc: val('pl-cost'), pi: val('pl-item'), pn: val('pl-note'), pk: $('pl-done')?.checked, gt: val('gh-token'), p1: $('pass-1')?.value ?? '', p2: $('pass-2')?.value ?? '', ids: [...ask.querySelectorAll('[data-fill]:checked')].map(x => x.dataset.fill) }),
+  yes: () => reply({ pg: val('prog-at'), th: val('tho-text'), td: val('tho-day'), name: val('col-name'), about: val('col-about'), text: val('bulk-text'), kind: val('bulk-kind'), status: val('bulk-status'), kn: val('kind-name'), ku: val('kind-unit'), smart: $('col-smart')?.checked, rk: val('rule-kind'), rs: val('rule-status'), rr: val('rule-rating'), rt: val('rule-tag'), sm: val('ses-mins'), st: val('ses-text'), fn: val('fld-name'), ft: val('fld-type'), pt: val('pl-title'), pd: val('pl-date'), pc: val('pl-cost'), pi: val('pl-item'), pn: val('pl-note'), pk: $('pl-done')?.checked, gt: val('gh-token'), p1: $('pass-1')?.value ?? '', p2: $('pass-2')?.value ?? '', ids: [...ask.querySelectorAll('[data-fill]:checked')].map(x => x.dataset.fill) }),
   no: () => reply(null),
   newcol: async () => { const r = await colBox(); if (!r) return; if (!r.name) return toast('Give the collection a name.'); const c = cleanCol({ name: r.name, about: r.about, rule: ruleOf(r) }); cols.push(c); await saveCols(); location.hash = 'c-' + c.id; },
   editcol: async () => { const c = curCol(), r = await colBox(c); if (r === 'del') { const n = cols.indexOf(c); cols.splice(n, 1); await saveCols(); location.hash = 'collections'; return toast('Collection deleted. The things in it are still in your library.', 'Undo', async () => { cols.splice(n, 0, c); await saveCols(); render(); }); } if (r === 'pic') { if (c.cover) { c.cover = ''; await saveCols(); return render(); } picking = 'col'; $('pick-image').multiple = false; return $('pick-image').click(); } if (r) { c.name = r.name || c.name; c.about = r.about; c.rule = ruleOf(r); await saveCols(); render(); } },
@@ -1548,7 +1578,7 @@ const A = {
   restore: () => $('pick-backup').click(),
   wipe: async () => { if (!await confirmBox(`Erase all ${items.length} things on this device? ${sy ? 'Sync turns off here, and your other devices keep their shelves.' : 'Only a backup file can bring them back.'}`, 'Erase everything')) return; await erase(); location.hash = 'home'; render(); }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a]?.(b.dataset, b); });
 document.addEventListener('input', e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'q') { lib.q = t.value; limit = 120; drawResults(); }
@@ -1576,7 +1606,8 @@ document.addEventListener('change', async e => {
   if (t.id === 'set-hue') { await savePrefs(); render(); }
   if (t.id === 'set-lookups') { prefs.offline = !t.checked; await savePrefs(); render(); }
   if (t.dataset.kindon) { K(t.dataset.kindon).on = t.checked; await saveKinds(); }
-  if (t.id === 'at' && !ed) { const i = cur(); i.at = num(t.value); await saveItem(i); refresh(); }
+  if (t.id === 'at' && !ed) await reach(cur(), num(t.value));
+  if (t.dataset.ep && !ed) await reach(cur(), num(t.value), +t.dataset.ep);
 });
 addEventListener('hashchange', () => { srt.ids = null; srt.n = 60; if (route() === 'sort') srt.show = unsorted().length ? 'new' : 'all'; render(); scrollTo(0, 0); });
 
