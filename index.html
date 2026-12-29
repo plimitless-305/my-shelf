@@ -493,7 +493,7 @@ const cover = (i, small) => {
   const h = hash(i.title), [c, k, a] = PAL[h % PAL.length], cls = (i.kind === 'music' || i.kind === 'podcast' ? 'sq ' : i.kind === 'game' ? 'gm ' : ''), con = conOf(i);
   return `<span class="cw"><span class="cv ${cls}${con ? 'c-' + con.id : ''}" style="--c:${c};--k:${k}">${con ? `<span class="con" style="--cb:${con.b};--ck:${con.k}">${con.tag}</span>` : ''}${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy">` : `<svg class="art" viewBox="0 0 100 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ART[(h >>> 4) % ART.length](a, k)}</svg><b>${esc(i.title)}</b>`}${i.status === 'done' ? `<span class="ring" style="--p:100">${ic('check')}</span>` : i.status === 'doing' && prog(i).of ? `<span class="ring" style="--p:${Math.min(100, prog(i).at / prog(i).of * 100)}"></span>` : ''}</span>${i.sticky && !small ? `<span class="sticky">${esc(i.sticky)}</span>` : ''}</span>`;
 };
-/* Consoles you can play on. Which ones are yours is kept only on this device; a game remembers its own in x.console. */
+/* Consoles you can play on. The ones you own are in prefs.cons; a game remembers its own in x.console. */
 const CONS = [
   { id: 'ps5', name: 'PlayStation 5', tag: 'PS5', p: '#1d5fd8', b: '#ffffff', k: '#111318', size: [.88, .7, .085], in: 'disc' },
   { id: 'ps4', name: 'PlayStation 4', tag: 'PS4', p: '#1746b5', b: '#0f3aa0', k: '#ffffff', size: [.88, .7, .085], in: 'disc' },
@@ -942,8 +942,8 @@ const merge3 = (b, m, t, mine, k) => {
   if (m && t && typeof m === 'object' && typeof t === 'object' && !Array.isArray(m) && !Array.isArray(t)) return Object.fromEntries([...new Set([...Object.keys(m), ...Object.keys(t)])].map(f => [f, merge3(b?.[f], m[f], t[f], mine, f)]).filter(x => x[1] !== undefined));
   return n;
 };
-/* The five kinds of record. Examples, drafts, the timer, the color and every key stay on this device. */
-const REC = { i: [() => items, cleanItem], c: [() => cols, cleanCol], p: [() => plans, cleanPlan], f: [() => fields, cleanField], k: [() => kinds, cleanKind], s: [() => skips, cleanSkip] };
+/* The kinds of record that sync. Examples, drafts, the timer, the color and every key stay on this device. */
+const REC = { i: [() => items, cleanItem], c: [() => cols, cleanCol], p: [() => plans, cleanPlan], f: [() => fields, cleanField], k: [() => kinds, cleanKind], s: [() => skips, cleanSkip], o: [() => arr(prefs.cons).map(id => ({ id })), cleanSkip] }; // o: the consoles you own
 const cleanDays = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([d]) => date(d)).map(([d, l]) => [d, arr(l).filter(x => typeof x === 'string')]));
 const cleanV = (t, v) => t === 'd' ? cleanDays(v) : { ...REC[t][1]({ ...v, cover: '' }), ...(t === 'i' || t === 'c' ? { cover: /^[0-9a-f]{40}$/.test(v.cover) ? v.cover : '' } : {}) };
 const picRefs = v => [v.cover, ...arr(v.pics).map(p => names.get('g/' + p))].filter(Boolean);
@@ -1005,15 +1005,15 @@ const syncRound = async () => {
       if (r.t === 'd') { const v = cleanDays(merge3(bv, cleanDays(days), tv, true)); if (!eqv(v, days)) { for (const d in days) delete days[d]; Object.assign(days, v); dirty.add('d'); } }
       else {
         const list = REC[r.t][0](), o = list.find(x => x.id === r.id), m = o && one(r.t, o), v = !o ? tv : merge3(bv, m, tv, r.t === 'i' ? m.updated > tv.updated : !!b);
-        if (!o || !eqv(v, m) || o.ex) { const c = REC[r.t][1]({ ...v, cover: v.cover ? data.get(v.cover) || (o && names.get(o.cover) === v.cover ? o.cover : '') : '', ex: false }); if (o) Object.assign(o, c); else list.push(c); dirty.add(r.t === 'i' ? r.id : r.t); }
+        if (!o || !eqv(v, m) || o.ex) { const c = REC[r.t][1]({ ...v, cover: v.cover ? data.get(v.cover) || (o && names.get(o.cover) === v.cover ? o.cover : '') : '', ex: false }); if (o) Object.assign(o, c); else if (r.t === 'o') prefs.cons = [...arr(prefs.cons), c.id]; else list.push(c); dirty.add(r.t === 'i' ? r.id : r.t); }
       }
       me.base[p] = { s: tree[p], ...r };
     }
-    for (const p in me.base) if (!tree[p]) { const r = me.base[p], l = r.t !== 'd' && REC[r.t][0](), n1 = l ? l.findIndex(x => x.id === r.id) : -1; delete me.base[p]; if (n1 >= 0 && r.t !== 'k' && eqv(one(r.t, l[n1]), cleanV(r.t, r.v))) { l.splice(n1, 1); if (r.t === 'i') { goneIds.push(r.id); if (openId === r.id && !ed) setTimeout(closeSheet); } dirty.add(r.t); } }
+    for (const p in me.base) if (!tree[p]) { const r = me.base[p], l = r.t !== 'd' && REC[r.t][0](), n1 = l ? l.findIndex(x => x.id === r.id) : -1; delete me.base[p]; if (n1 >= 0 && r.t !== 'k' && eqv(one(r.t, l[n1]), cleanV(r.t, r.v))) { if (r.t === 'o') prefs.cons = prefs.cons.filter(x => x !== r.id); else l.splice(n1, 1); if (r.t === 'i') { goneIds.push(r.id); if (openId === r.id && !ed) setTimeout(closeSheet); } dirty.add(r.t); } }
     me.head = head; me.tree = tree; changed = dirty.size > 0 || goneIds.length > 0;
     if (changed) {
       const its = items.filter(i => dirty.has(i.id) || twins.has(i.id)); if (its.length) await put('items', its); if (goneIds.length) await del('items', goneIds);
-      await put('meta', [['cols', cols], ['plans', plans], ['fields', fields], ['kinds', kinds], ['skips', skips], ['days', days]].map(([id, v]) => ({ id, v }))); here();
+      await put('meta', [['cols', cols], ['plans', plans], ['fields', fields], ['kinds', kinds], ['skips', skips], ['days', days]].map(([id, v]) => ({ id, v }))); here(); if (dirty.has('o')) { await savePrefs(); here(); }
       for (const i of its) if (i.cover && !i.tone) { i.tone = await toneOf(i.cover); }
       show1();
     }
@@ -1124,7 +1124,7 @@ const A = {
   consdone: () => reply([...ask.querySelectorAll('[data-con]')].filter(x => x.checked).map(x => x.dataset.con)),
   consoles: async () => {
     const had = myCons(), l = await box(`<h2>Which consoles do you play on?</h2><p>Game cases will match. This stays on your device.</p><div>${CONS.map(c => `<label class="tick"><input type="checkbox" data-con="${c.id}"${had.includes(c) ? ' checked' : ''}><span>${esc(c.name)}</span></label>`).join('')}</div><div class="row"><button class="btn main" data-a="consdone">Save</button><button class="btn" data-a="no">Cancel</button></div>`);
-    if (!l) return; prefs.cons = l; await savePrefs(); const todo = noCon(), mine = myCons();
+    if (!l) return; prefs.cons = l; await savePrefs(); syncSoon(); const todo = noCon(), mine = myCons();
     if (mine.length === 1) for (const i of todo) { i.x.console = mine[0].id; await saveItem(i); }
     else if (mine.length && todo.length) await box(`<h2>What do you play these on?</h2><div>${todo.map(i => `<div class="sort"><b>${esc(i.title)}</b><div class="chips">${conChips('', 'setcon', i.id)}<button class="chip" data-a="setcon" data-c="none" data-id="${i.id}" aria-pressed="false">Something else</button></div></div>`).join('')}</div><button class="btn main" data-a="no">Done</button>`);
     refresh();
