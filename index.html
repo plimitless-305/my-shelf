@@ -44,6 +44,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .chip{flex:none;min-height:44px;padding:8px 15px;border-radius:22px;background:var(--tint);font-weight:650;white-space:nowrap}header .chip{background:var(--bg)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.seg button{min-height:44px;padding:0 1px;border-radius:12px;background:var(--tint);font-weight:650;font-size:clamp(10.4px,3.3vw,14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.srt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px 13px;align-items:center;padding:14px 0;border-bottom:1.5px solid var(--line)}.srt .seg{grid-column:1/-1}.srt .ring{display:none}.srt h3{font-size:16px;overflow-wrap:anywhere}.srt .ok{color:var(--hot);font-weight:700;font-size:14px;display:flex;align-items:center;gap:4px}.srt .ok svg{width:18px;height:18px}
 input:not([type=checkbox],[type=file]),select,textarea{width:100%;min-height:46px;padding:10px 13px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);font-size:16px}
 textarea{min-height:150px;resize:vertical;line-height:1.55}
 label{display:block;font-weight:650;font-size:14px}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
@@ -943,6 +944,7 @@ const home = () => {
   if (old) h += `<div class="note"><span>Your latest changes aren't backed up. A lost phone would lose them.</span><button class="btn ink" data-a="backup">Back up now</button></div>`;
   if (items.some(i => i.ex)) h += `<div class="note"><span>These are examples to look around with.</span><button class="btn" data-a="unexample">Remove examples</button></div>`;
   if (!items.length) return h + `<div class="empty"><h2>Your shelf is empty</h2><p>Pick what you want to add first. Titles and artwork fill in by themselves. Everything else you write stays on this device.</p><div class="row">${kinds.filter(k => k.on).map(k => `<button class="chip" style="background:var(--bg)" data-a="new" data-kind="${k.id}">${esc(k.one)}</button>`).join('')}</div><div class="row"><button class="btn main" data-a="bulk">Paste a whole list</button><button class="btn" style="background:var(--bg)" data-a="examples">Look around with examples</button></div></div></main>`;
+  const todo = unsorted().length; if (todo > 2) h += `<div class="note"><span><b>${todo} games to go through.</b> Set them to playing, paused, finished or dropped from one list.</span><button class="btn ink" data-a="go" data-to="sort">Set statuses</button></div>`;
   h += weekStrip() + cupStrip();
   if (doing.length) h += `<section><div class="hd"><h2>In progress</h2></div><div class="now">${doing.slice(0, 8).map(nowCard).join('')}</div></section>`;
   const bare = noCon().length; if (bare) h += `<div class="note"><span>${bare} ${bare === 1 ? 'game needs' : 'games need'} a console, so the case can match it.</span><button class="btn ink" data-a="consoles">Choose</button></div>`;
@@ -964,7 +966,29 @@ const results = () => {
 };
 const drawResults = () => { $('results').innerHTML = results(); $('results').querySelectorAll('.flow').forEach(mountFlow); };
 const library = () => head('Library', '', `<label class="vh" for="q">Search</label><input id="q" type="search" placeholder="Search titles, people, tags, notes" value="${esc(lib.q)}" autocomplete="off"><div class="chips" style="margin-top:10px"><button class="chip" data-a="kind" data-kind="" aria-pressed="${!lib.kind}">All</button>${shown().map(k => `<button class="chip" data-a="kind" data-kind="${k.id}" aria-pressed="${lib.kind === k.id}">${esc(k.name)}</button>`).join('')}</div>`)
-  + `<main class="wrap"><div class="two">${pickOne('lib-status', 'Status', [['', 'Any status'], ...STAT.map(s => [s, label(s, lib.kind)])], lib.status)}${pickOne('lib-sort', 'Sort by', Object.entries(SORT).map(([k, v]) => [k, v[0]]), lib.sort)}${pickOne('lib-view', 'View', VIEWS, lib.view)}</div><div id="results" style="display:grid;gap:28px">${results()}</div></main>`;
+  + `<main class="wrap"><div class="two">${pickOne('lib-status', 'Status', [['', 'Any status'], ...STAT.map(s => [s, label(s, lib.kind)])], lib.status)}${pickOne('lib-sort', 'Sort by', Object.entries(SORT).map(([k, v]) => [k, v[0]]), lib.sort)}${pickOne('lib-view', 'View', VIEWS, lib.view)}</div>${items.length ? '<div><button class="btn" data-a="go" data-to="sort">Set many statuses</button></div>' : ''}<div id="results" style="display:grid;gap:28px">${results()}</div></main>`;
+/* ---------- set statuses: one long list, every status one tap away ---------- */
+const srt = { show: 'new', sort: 'last', ids: null, n: 60 };
+const unsorted = () => items.filter(i => !i.ex && (i.ps || i.bk) && !i.x.sorted && !['done', 'dropped'].includes(i.status));
+const srtList = () => { // the list stays put while you work through it, so nothing jumps under your thumb
+  if (!srt.ids) { const l = srt.show === 'new' ? unsorted() : items.filter(i => srt.show === 'all' || i.status === srt.show), t = new Map(l.map(i => [i, lastPlayed(i) || when(i)])); srt.ids = l.sort(srt.sort === 'title' ? SORT.title[1] : srt.sort === 'old' ? (a, b) => t.get(a).localeCompare(t.get(b)) : (a, b) => t.get(b).localeCompare(t.get(a))).map(i => i.id); }
+  const m = new Map(items.map(i => [i.id, i])); return srt.ids.map(id => m.get(id)).filter(Boolean);
+};
+const srtRow = i => { const p = prog(i), l = lastPlayed(i); return `<article class="srt" data-row="${i.id}"><button data-a="open" data-id="${i.id}" aria-label="Open ${esc(i.title)}">${cover(i, 1)}</button><div><h3>${esc(i.title)}</h3><span class="sub">${esc([conOf(i)?.name || K(i.kind).one, p.at ? `${p.at} ${K(i.kind).unit}` : '', l && `last ${i.kind === 'game' ? 'played' : 'entry'} ${day(l)}`].filter(Boolean).join(', '))}</span></div>${i.x.sorted ? `<span class="ok">${ic('check')}Set</span>` : '<span></span>'}${seg(i, 'srtset')}</article>`; };
+const srtLeft = () => { const n = unsorted().length; return n ? `${n} imported ${n === 1 ? 'game' : 'games'} left to set` : 'Every imported game is set'; };
+const sorter = () => {
+  const l = srtList();
+  return `<header><div class="wrap"><div class="top"><h1>Set statuses</h1><button class="btn" style="background:var(--bg)" data-a="go" data-to="library">Done</button></div><p class="sub" id="srt-left" aria-live="polite">${srtLeft()}</p></div></header><main class="wrap"><div><div class="two">${pickOne('srt-show', 'Show', [['new', 'Not set yet'], ['all', 'Everything'], ...STAT.map(s => [s, label(s)])], srt.show)}${pickOne('srt-sort', 'Order', [['last', 'Played lately first'], ['old', 'Played long ago first'], ['title', 'By title']], srt.sort)}</div>
+  ${l.length ? `<p class="sub" style="margin-top:12px">Tap a status. If the dark one is already right, tap it to keep it.</p>${l.slice(0, srt.n).map(srtRow).join('')}${l.length > srt.n ? `<button class="btn" style="margin-top:14px" data-a="srtmore">Show ${Math.min(60, l.length - srt.n)} more</button>` : ''}` : `<div class="empty" style="margin-top:16px"><h2>${srt.show === 'new' ? 'All set' : 'Nothing here'}</h2><p>${srt.show === 'new' ? 'Every imported game has the status you chose.' : 'Nothing has this status.'}</p></div>`}</div></main>`;
+};
+const FATE = ['status', 'at', 'seasons', 'started', 'startBy', 'finished', 'was'];
+const srtSet = async (id, s) => {
+  const i = items.find(x => x.id === id); if (!i) return; const old = clone(Object.fromEntries(FATE.map(f => [f, i[f]]))), on = i.x.sorted;
+  const redraw = () => { if (route() !== 'sort') return render(); const e = document.querySelector(`[data-row="${id}"]`), n = items.find(x => x.id === id); if (e && n) e.outerHTML = srtRow(n); $('srt-left').textContent = srtLeft(); };
+  if (i.status !== s) { setStatus(i, s); if (s === 'done' && !old.finished) i.finished = i.ps || i.bk ? lastPlayed(i) : ''; } chose(i); await saveItem(i); if (route() !== 'sort') return;
+  redraw(); document.querySelector(`[data-row="${id}"] [data-s="${s}"]`)?.focus({ preventScroll: true });
+  toast(`${i.title}: ${label(s, i.kind)}`, 'Undo', async () => { const n = items.find(x => x.id === id); if (!n || n.status !== s) return; Object.assign(n, old); if (on) n.x.sorted = on; else delete n.x.sorted; await saveItem(n); redraw(); });
+};
 const inCol = c => { if (c.rule) { const r = c.rule, t = plain(r.tag); return items.filter(i => (!r.kind || i.kind === r.kind) && (!r.status || i.status === r.status) && i.rating >= r.rating && (!t || [...i.tags, ...i.genres].some(x => plain(x) === t))).sort(SORT[c.sort === 'manual' ? 'added' : c.sort][1]); } const l = c.ids.map(id => items.find(i => i.id === id)).filter(Boolean); return c.sort === 'manual' ? l : l.sort(SORT[c.sort][1]); };
 const collections = () => head('Collections', 'Group anything with anything, in your own order') + `<main class="wrap"><div class="cols">${[...cols].sort((a, b) => b.pin - a.pin).map(c => { const l = inCol(c); return `<button class="col" data-a="go" data-to="c-${c.id}"><span class="fan">${c.cover ? `<img src="${esc(c.cover)}" alt="" style="flex:1;height:100%;object-fit:cover;border-radius:10px">` : l.slice(0, 5).map(i => cover(i, 1, 2 / 3)).join('') || '<span class="none"></span>'}</span><span><h3>${esc(c.name)}</h3><span class="sub">${l.length} ${l.length === 1 ? 'thing' : 'things'}${c.rule ? ', fills itself' : ''}${c.pin ? ', pinned' : ''}</span></span></button>`; }).join('')}</div><div><button class="btn main" data-a="newcol">New collection</button></div></main>`;
 const collection = c => {
@@ -1014,10 +1038,10 @@ let seen = ''; const render = () => {
   if (lockRec && !KEY) return lockScreen();
   document.documentElement.style.setProperty('--h', prefs.hue ?? 285); $('nav').parentElement.hidden = false;
   const r = route(), c = r.startsWith('c-') && cols.find(c => c.id === r.slice(2));
-  $('app').innerHTML = r === 'library' ? library() : r === 'collections' || (r.startsWith('c-') && !c) ? collections() : c ? collection(c) : r === 'logbook' ? logbook() : r === 'planner' ? planner() : r === 'options' ? settings() : home();
+  $('app').innerHTML = r === 'library' ? library() : r === 'sort' ? sorter() : r === 'collections' || (r.startsWith('c-') && !c) ? collections() : c ? collection(c) : r === 'logbook' ? logbook() : r === 'planner' ? planner() : r === 'options' ? settings() : home();
   document.querySelectorAll('.flow').forEach(mountFlow);
   if (r !== seen) $('app').querySelector('main')?.classList.add('enter'); seen = r;
-  const cur = c ? 'collections' : r;
+  const cur = c ? 'collections' : r === 'sort' ? 'library' : r;
   $('nav').innerHTML = NAV.map(n => n ? `<button data-a="go" data-to="${n[0]}"${cur === n[0] ? ' aria-current="page"' : ''}>${ic(n[2])}${n[1]}</button>` : `<button class="add" data-a="new" aria-label="Add something">${ic('plus')}</button>`).join('');
 };
 const curCol = () => cols.find(c => 'c-' + c.id === route());
@@ -1443,6 +1467,7 @@ const A = {
   open: d => detail(d.id), close: closeSheet,
   new: d => adder(d.kind || (route() === 'library' ? lib.kind : '')),
   hand: () => { const i = blank(S.kind); if (S.q.trim()) i.title = S.q.trim(); if (i.kind === 'game' && lastCon()) i.x.console = lastCon(); edit(i, true); if (S.col) { ed.cols = [S.col]; edWas = JSON.stringify(ed); form(); } },
+  srtset: d => srtSet(d.id, d.s), srtmore: () => { srt.n += 60; render(); },
   fcon: async d => { prefs.con = d.c; found2(); await savePrefs(); },
   econ: d => { ed.x.console = ed.x.console === d.c ? '' : d.c; keepDraft(); form(true); },
   setcon: async d => { const i = items.find(x => x.id === d.id); if (!i) return; i.x.console = i.x.console === d.c && !ask.open ? '' : d.c; await saveItem(i); if (!ask.open) return refresh(); for (const b of ask.querySelectorAll(`[data-id="${d.id}"]`)) b.setAttribute('aria-pressed', b.dataset.c === d.c); },
@@ -1544,6 +1569,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const t = e.target, c = curCol();
   if (t.id === 'fin-day' && t.value) reply(t.value);
+  if (t.id.startsWith('srt-')) { srt[t.id.slice(4)] = t.value; srt.ids = null; srt.n = 60; render(); $(t.id)?.focus(); }
   if (t.id.startsWith('lib-')) { lib[t.id.slice(4)] = t.value; limit = 120; drawResults(); }
   if (c && t.id === 'col-view') { c.view = t.value; await saveCols(); render(); }
   if (c && t.id === 'col-sort') { c.sort = t.value; arrange = false; await saveCols(); render(); }
@@ -1552,7 +1578,7 @@ document.addEventListener('change', async e => {
   if (t.dataset.kindon) { K(t.dataset.kindon).on = t.checked; await saveKinds(); }
   if (t.id === 'at' && !ed) { const i = cur(); i.at = num(t.value); await saveItem(i); refresh(); }
 });
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { srt.ids = null; srt.n = 60; if (route() === 'sort') srt.show = unsorted().length ? 'new' : 'all'; render(); scrollTo(0, 0); });
 
 /* ---------- start ---------- */
 const erase = async () => { pics.clear(); sy = null; clearTimeout(syT); for (const s of ['items', 'meta', 'pics']) await del(s, (await raw(s)).map(x => x.id)); KEY = lockRec = null; items = []; cols = []; plans = []; fields = []; skips = []; bkNow = null; bkLast = 0; kinds = clone(KINDS); prefs = { id: 'prefs' }; draft = null; jots = {}; days = {}; clearTimeout(jt); };
