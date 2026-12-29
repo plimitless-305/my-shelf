@@ -40,9 +40,10 @@ section>.hd{display:flex;align-items:baseline;justify-content:space-between;gap:
 .ico{width:44px;height:44px;border-radius:14px;display:inline-grid;place-items:center;background:var(--tint);flex:none}header .ico{background:var(--bg)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}.find .chips{gap:6px;padding:0}.find .chip{min-height:40px;padding:6px 12px;font-size:14px}
 .chip{flex:none;min-height:44px;padding:8px 15px;border-radius:22px;background:var(--tint);font-weight:650;white-space:nowrap}header .chip{background:var(--bg)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.seg button{min-height:44px;padding:0 1px;border-radius:12px;background:var(--tint);font-weight:650;font-size:clamp(10.4px,3.3vw,14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 input:not([type=checkbox],[type=file]),select,textarea{width:100%;min-height:46px;padding:10px 13px;border:1.5px solid var(--line);border-radius:13px;background:var(--bg);font-size:16px}
 textarea{min-height:150px;resize:vertical;line-height:1.55}
 label{display:block;font-weight:650;font-size:14px}label>input,label>select,label>textarea{margin-top:5px;font-weight:400}
@@ -314,7 +315,10 @@ const saveFields = () => put('meta', { id: 'fields', v: fields });
 const saveKinds = () => put('meta', { id: 'kinds', v: kinds });
 let skips = []; const cleanSkip = x => ({ id: key(x.id) }), saveSkips = () => put('meta', { id: 'skips', v: skips }); // PlayStation and Brick (bk-) games you deleted, so no device adds them again, and pairs you said are different games (no-)
 let days = {}; // which things you touched on which day, for the week strip
-const touch = i => { const l = days[today()] ??= []; if (l.at(-1) !== i.id) { days[today()] = [...l.filter(x => x !== i.id), i.id]; for (const d of Object.keys(days).sort().slice(0, -400)) delete days[d]; put('meta', { id: 'days', v: days }); } };
+/* Days are filled by dated things: play time and trophies, sessions, journal entries, finish dates. Raising a count says nothing about the day, so that needs your word: "+id" here means you tapped "I did this today". */
+const didToday = i => (days[today()] || []).includes('+' + i.id);
+const touch = i => { if (didToday(i)) return; days[today()] = [...(days[today()] || []), '+' + i.id]; for (const d of Object.keys(days).sort().slice(0, -400)) delete days[d]; put('meta', { id: 'days', v: days }); };
+const askToday = i => { if (!onDay(today()).includes(i)) { const p = prog(i); toast(`${i.title}: ${p.at}${p.of ? ` of ${p.of}` : ''}`, 'I did this today', () => { const n = items.find(x => x.id === i.id); if (n) { touch(n); refresh(); } }); } };
 const savePrefs = () => put('meta', prefs);
 const touched = () => { if (!prefs.dirty) { prefs.dirty = today(); savePrefs(); } navigator.storage?.persist?.().catch(() => {}); };
 
@@ -468,7 +472,7 @@ const pairUp = (hands, games) => {
 const psFold = async (h, p) => {
   const old = p.id, both = (a, b) => [...new Set([...a, ...b])], text = (a, b) => !b || a.includes(b) ? a : !a || b.includes(a) ? b : `${a}\n\n${b}`, over = ['done', 'dropped'];
   if (h.ps) { if ((p.ps.last || '') > (h.ps.last || '')) h.ps = { ...p.ps, h: h.ps.h }; } else h.ps = { ...p.ps, h: h.at };
-  h.status = h.status === 'want' || over.includes(p.status) && !over.includes(h.status) ? p.status : h.status;
+  const hs = h.x.sorted || '', ps1 = p.x.sorted || ''; if (hs || ps1) { if (ps1 > hs) { h.status = p.status; h.x.sorted = ps1; } } else h.status = h.status === 'want' || over.includes(p.status) && !over.includes(h.status) ? p.status : h.status;
   for (const f of ['by', 'year', 'about', 'src', 'finished', 'due', 'dueWhat', 'of', 'rating', 'was', 'sticky']) if (!h[f]) h[f] = p[f]; else if (f === 'sticky' && p.sticky && p.sticky !== h.sticky) h.notes = text(h.notes, p.sticky);
   if (!h.cover) { h.cover = p.cover; h.tone = p.tone; }
   h.notes = text(h.notes, p.notes); if (p.startBy === 'you' && h.startBy !== 'you' || appStart(h) && p.started) { h.started = p.started; h.startBy = p.startBy; } h.created = h.created < p.created ? h.created : p.created; h.at = Math.max(h.at, p.at); h.again = Math.max(h.again, p.again); h.fav ||= p.fav; h.pin ||= p.pin;
@@ -507,6 +511,7 @@ const psGet = async (f, token) => { const c = new AbortController(), t = setTime
 /* The day a console first saw this game: '' when none did, null when it was played before the console kept days. */
 const firstDay = i => { const b = Object.values(i.bk || {}).flatMap(x => Object.keys(x.d)), l = [psDay(i.ps?.first), ...(b.includes('e') ? [] : b.map(k => bkDay(+k)))].filter(Boolean).sort(); return l[0] || (b.includes('e') ? null : ''); };
 /* A date the app filled in (the day you marked it as playing) gives way to the console's. One you typed stays. Dates from before the app remembered who set them (startBy) count as yours when they are older than the entry itself: the app never wrote those. */
+const keeps = (i, last) => !!i.x.sorted && (!last || (last.length > 10 ? Date.parse(last) <= Date.parse(i.x.sorted) : last <= psDay(i.x.sorted)));
 const appStart = i => i.startBy !== 'you' && (!i.started || i.startBy === 'auto' || i.started >= ymd(new Date(i.created)));
 const fixStart = i => {
   if (i.kind !== 'game' || i.ex || !appStart(i)) return false; const d = firstDay(i), was = i.started; if (d === '' || d === was || (d === null && !was)) return false;
@@ -533,7 +538,8 @@ const psApply = (i, g, isNew) => {
   if (K(i.kind).unit === 'hours') i.at = Math.round((o ? i.at + Math.max(0, more) : Math.max(i.at, psHrs(p.secs))) * 10) / 10;
   if (o && i.startBy !== 'you' && i.started && i.started === psDay(o.first)) i.startBy = 'auto'; // follows when Sony learns of an earlier day
   if (!i.genres.length) i.genres = arr(g.genres).map(x => str(x, 60).toLowerCase().replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())).filter(Boolean);
-  if (platNew && i.status !== 'done' && (isNew || i.status !== 'dropped')) { i.status = 'done'; i.finished ||= platDay || psDay(p.last); }
+  if (keeps(i, p.last)) {} // you chose the status after the last time you played
+  else if (platNew && i.status !== 'done' && (isNew || i.status !== 'dropped')) { i.status = 'done'; i.finished ||= platDay || psDay(p.last); }
   else if (isNew || (!o && i.status === 'want' && p.secs)) i.status = Date.now() - Date.parse(p.last) < 30 * 864e5 ? 'doing' : 'paused';
   else if (o && p.last > o.last && ['want', 'paused'].includes(i.status)) i.status = 'doing';
   if (p.on.includes('Switch') && !i.x.console) i.x.console = 'switch';
@@ -638,7 +644,7 @@ const bkApply = (i, g, isNew) => {
   const want = g.status || (b.s ? '' : Date.now() - Date.parse(all1.at(-1)) < 30 * 864e5 ? 'doing' : 'paused');
   if (isNew) { if (want === 'done') i.finished ||= all1.at(-1); if (want !== i.status) setStatus(i, want, true); }
   else if (g.status && b.s && i.status === b.s && g.status !== b.s) { if (g.status === 'done') i.finished ||= all1.at(-1); setStatus(i, g.status, true); }
-  else if (i.status === 'want') setStatus(i, 'doing', true);
+  else if (i.status === 'want' && !keeps(i, all1.at(-1))) setStatus(i, 'doing', true);
   if (g.status || !b.s) b.s = g.status || i.status;
   i.bk = { ...i.bk, [g.h]: b }; fixStart(i);
   return JSON.stringify([i.bk, i.log, i.status, i.rating, i.started, i.x.console]) !== was;
@@ -799,7 +805,7 @@ const conOf = i => { if (i.kind !== 'game') return null; const l = arr(i.ps?.on)
 const myCons = () => CONS.filter(c => prefs.cons?.includes(c.id) || items.some(i => i.x.console === c.id));
 const lastCon = () => (myCons().find(c => c.id === prefs.con) || myCons()[0])?.id || '';
 const noCon = () => items.filter(i => i.kind === 'game' && !i.ex && !i.x.console && !conOf(i));
-const conChips = (on, a, id = '') => myCons().map(c => `<button class="chip" data-a="${a}" data-c="${c.id}" data-id="${id}" aria-pressed="${on === c.id}">${esc(c.name)}</button>`).join('');
+const conChips = (on, a, id = '', brief) => myCons().map(c => `<button class="chip" data-a="${a}" data-c="${c.id}" data-id="${id}" aria-pressed="${on === c.id}" aria-label="${esc(c.name)}">${esc(brief ? c.name.replace(/^PlayStation /, 'PS').replace(/^(Nintendo|TrimUI) |^PC or /, '') : c.name)}</button>`).join('');
 const sub = i => i.rating ? stars(i.rating) : esc(label(i.status, i.kind));
 const tile = i => `<button data-a="open" data-id="${i.id}">${cover(i)}<span class="cap">${esc(i.title)}<small>${sub(i)}</small></span></button>`;
 /* ---------- objects: every kind is its own physical thing ---------- */
@@ -908,7 +914,7 @@ const nowCard = i => {
 };
 let hero = '';
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const onDay = d => { const ids = new Set(days[d] || []); for (const i of items) if ((i.status === 'done' && i.finished === d) || i.log.some(l => l.date === d) || i.ps && (psDay(i.ps.last) === d || wonDays(i).some(w => w[0] === d))) ids.add(i.id); return [...ids].map(id => items.find(i => i.id === id)).filter(Boolean); };
+const onDay = d => { const ids = new Set((days[d] || []).filter(x => x[0] === '+').map(x => x.slice(1))); for (const i of items) if ((i.status === 'done' && i.finished === d) || i.log.some(l => l.date === d) || i.ps && (psDay(i.ps.last) === d || wonDays(i).some(w => w[0] === d))) ids.add(i.id); return [...ids].map(id => items.find(i => i.id === id)).filter(Boolean); };
 const minsOn = (i, d) => i.log.reduce((n, l) => n + (l.date === d ? l.mins : 0), 0);
 const whyOn = (i, d) => { // what put this on the day, in words
   const m = minsOn(i, d), l = i.log.filter(x => x.date === d), t = wonDays(i).find(w => w[0] === d)?.[1].length || 0, own = l.some(x => x.text && !/^Played on (PlayStation|Switch)$/.test(x.text)), verb = { game: 'Played', book: 'Read', manga: 'Read', show: 'Watched', movie: 'Watched', anime: 'Watched', music: 'Listened', podcast: 'Listened' }[i.kind] || 'Spent time';
@@ -921,7 +927,7 @@ const weekStrip = () => {
   const t = new Date(), w = Array.from({ length: 7 }, (_, n) => { const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 6 + n), k = ymd(d); return [d, k, onDay(k).sort((a, b) => minsOn(b, k) - minsOn(a, k))]; });
   const now = today(), on = w.find(x => x[1] === weekDay) || w.findLast(x => x[2].length) || w[6], [od, ok, ol] = on, name = ok === now ? 'Today' : od.toLocaleDateString(undefined, { weekday: 'long' }), some = w.some(x => x[2].length);
   return `<section id="week"><div class="hd"><h2>Your last 7 days</h2><button class="lnk" data-a="go" data-to="logbook">Logbook</button></div><p class="sub" style="margin:-4px 0 12px">${some ? 'What you played, watched or read each day. Tap a day to see it.' : 'Each day shows what you played, watched or read.'}</p><div class="week">${w.map(([d, k, l]) => `<button data-a="day" data-d="${k}" aria-pressed="${k === ok}" aria-label="${k === now ? 'Today' : day(k)}, ${l.length} ${l.length === 1 ? 'thing' : 'things'}"><span>${k === now ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' })}</span>${l.length ? `<span class="pile">${cover(l[0], 1, 2 / 3)}${l.length > 1 ? `<em>+${l.length - 1}</em>` : ''}</span>` : '<i></i>'}</button>`).join('')}</div>
-  <div class="onday" aria-live="polite"><h3>${name}</h3>${ol.length ? `<div class="list">${ol.slice(0, 8).map(i => `<button data-a="open" data-id="${i.id}">${cover(i, 1)}<span><b>${esc(i.title)}</b><br><span class="sub">${esc(whyOn(i, ok))}</span></span></button>`).join('')}</div>${ol.length > 8 ? `<p class="sub" style="margin-top:8px">And ${ol.length - 8} more</p>` : ''}` : `<p class="sub">${ok === now ? 'Nothing yet. A day fills in when you tap +1, finish something, write in a journal or time a session. Connected consoles fill it in too.' : 'Nothing this day.'}</p>`}</div></section>`;
+  <div class="onday" aria-live="polite"><h3>${name}</h3>${ol.length ? `<div class="list">${ol.slice(0, 8).map(i => `<button data-a="open" data-id="${i.id}">${cover(i, 1)}<span><b>${esc(i.title)}</b><br><span class="sub">${esc(whyOn(i, ok))}</span></span></button>`).join('')}</div>${ol.length > 8 ? `<p class="sub" style="margin-top:8px">And ${ol.length - 8} more</p>` : ''}` : `<p class="sub">${ok === now ? 'Nothing yet. Play time from your connected consoles, timed sessions, journal entries and things you finish show up here.' : 'Nothing this day.'}</p>`}</div></section>`;
 };
 const home = () => {
   const by = s => items.filter(i => i.status === s).sort((a, b) => b.updated.localeCompare(a.updated));
@@ -948,7 +954,7 @@ const home = () => {
 };
 const found = () => {
   const w = plain(lib.q).split(' ').filter(Boolean);
-  return items.filter(i => (!lib.kind || i.kind === lib.kind) && (!lib.status || i.status === lib.status) && (!w.length || (t => w.every(x => t.includes(x)))(plain([i.title, i.by, i.year, i.tags.join(' '), i.genres.join(' '), i.sticky, Object.values(i.x).join(' '), i.notes, K(i.kind).name, ...i.log.map(l => l.text)].join(' '))))).sort((a, b) => b.pin - a.pin || SORT[lib.sort][1](a, b));
+  return items.filter(i => (!lib.kind || i.kind === lib.kind) && (!lib.status || i.status === lib.status) && (!w.length || (t => w.every(x => t.includes(x)))(plain([i.title, i.by, i.year, i.tags.join(' '), i.genres.join(' '), i.sticky, Object.entries(i.x).filter(e => e[0] !== 'sorted').map(e => e[1]).join(' '), i.notes, K(i.kind).name, ...i.log.map(l => l.text)].join(' '))))).sort((a, b) => b.pin - a.pin || SORT[lib.sort][1](a, b));
 };
 const results = () => {
   const l = found();
@@ -1046,7 +1052,7 @@ const detail = (id, keep) => {
   const facts = [['Coming up', i.due && [i.dueWhat, day(i.due)].filter(Boolean).join(', ')], ['Time spent', spent(i) ? hrs(spent(i)) : ''], ...fields.map(f => [f.name, f.type === 'date' && i.x[f.id] ? day(i.x[f.id]) : i.x[f.id]]), ['Started', i.started && day(i.started)], ['Finished', i.finished && day(i.finished)], ['Times repeated', i.again || ''], ['Tags', i.tags.join(', ')], ['Genres', i.genres.join(', ')], ['Collections', inC.map(c => c.name).join(', ')]].filter(f => f[1]);
   const back = showSheet(`<div class="sh"><button class="btn" data-a="close">Close</button><span class="row"><button class="btn" data-a="fav" aria-pressed="${i.fav}">${i.fav ? '♥ Favorite' : '♡ Favorite'}</button><button class="btn ink" data-a="edit">Edit</button></span></div><div class="bd">
   <div class="art-hero${i.cover ? ' pic' : ''}">${i.cover ? `<img class="bg" src="${esc(i.cover)}" alt="">` : ''}<div class="spin" tabindex="0" role="button" aria-label="Turn it over"></div>${i.sticky ? `<span class="sticky" style="position:static;transform:rotate(-2deg)">${esc(i.sticky)}</span>` : ''}<div><h1>${esc(i.title)}</h1><p style="margin-top:6px">${esc([k.one, i.year, i.by].filter(Boolean).join(', '))}</p></div><div class="row" style="justify-content:center"><button class="btn main" data-a="${prefs.timer?.id === id ? 'stop' : 'start'}">${prefs.timer?.id === id ? 'Stop timer' : `${ic('play')} Start timer`}</button>${conOf(i)?.in ? '<button class="btn" style="color:var(--ink)" data-a="opencase">Open the case</button>' : ''}<button class="btn" style="color:var(--ink)" data-a="pin">${i.pin ? 'Unpin' : 'Pin'}</button>${prefs.offline || (i.cover && i.src) ? '' : '<button class="btn" style="color:var(--ink)" data-a="find">Find artwork</button>'}</div></div>
-  <div class="chips">${STAT.map(s => `<button class="chip" data-a="status" data-s="${s}" aria-pressed="${i.status === s}">${esc(label(s, i.kind))}</button>`).join('')}</div>
+  ${seg(i, 'status')}
   ${i.kind === 'game' ? `<div><h3>Played on</h3><div class="chips">${conChips(conOf(i)?.id, 'setcon', i.id)}<button class="chip" data-a="consoles">${myCons().length ? 'More' : 'Choose your consoles'}</button></div></div>` : ''}
   <div><h3 id="rl">Rating</h3>${rate(i.rating)}</div>
   ${i.seasons.length ? `<div><h3>Seasons</h3>${i.seasons.map((s, n) => `<div class="sea"><span><b>${esc(s.name || 'Season ' + (n + 1))}</b><br><span class="sub">${s.seen}${s.eps ? ` of ${s.eps}` : ''} episodes</span></span><button class="ico" data-a="ep" data-n="${n}" data-d="-1" aria-label="One less">${ic('minus')}</button><button class="ico" data-a="ep" data-n="${n}" data-d="1" aria-label="One more">${ic('plus')}</button></div>`).join('')}</div>`
@@ -1063,6 +1069,17 @@ const detail = (id, keep) => {
 const elsewhere = i => { const q = E(i.title); return ({ show: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['IMDb', `https://www.imdb.com/find/?q=${q}`]], movie: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['IMDb', `https://www.imdb.com/find/?q=${q}`]], anime: [['Where to watch', `https://www.justwatch.com/us/search?q=${q}`], ['AniList', `https://anilist.co/search/anime?search=${q}`]], game: [['How long to beat', `https://howlongtobeat.com/?q=${q}`]], book: [['Audible', `https://www.audible.com/search?keywords=${q}`], ['Open Library', `https://openlibrary.org/search?q=${q}`]], music: [['Apple Music', `https://music.apple.com/us/search?term=${q}`], ['Spotify', `https://open.spotify.com/search/${q}`]] }[i.kind] || []).concat([['Wikipedia', `https://en.wikipedia.org/w/index.php?search=${q}`]]); };
 const rate = r => `<div class="rate" role="group" aria-labelledby="rl">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-a="rate" data-n="${n}" aria-label="${n} stars${r === n * 2 ? ', tap again for a half' : ''}" aria-pressed="${r >= n * 2 - 1}">${r >= n * 2 ? '★' : r === n * 2 - 1 ? '<span class="half">★</span>' : '<span style="color:var(--line)">★</span>'}</button>`).join('')}</div>`;
 const nextRate = (r, n) => r === n * 2 ? n * 2 - 1 : r === n * 2 - 1 ? 0 : n * 2;
+/* An imported game you finished long ago gets the last day you played it, not the day you got round to marking it. */
+const lastPlayed = i => [psDay(i.ps?.last), ...Object.values(i.bk || {}).flatMap(x => Object.keys(x.d)).filter(k => k !== 'e').map(k => bkDay(+k)), ...i.log.map(l => l.date)].filter(Boolean).sort().at(-1) || '';
+const whenDone = async i => { // the day you finished: known for old imported games, asked otherwise; null means you changed your mind
+  if (i.finished) return i.finished; const d = doneDay(i); if (d !== today()) return d; const y = new Date(); y.setDate(y.getDate() - 1);
+  const r = await box(`<h2>When did you finish it?</h2><p>${esc(i.title)}</p><div class="row"><button class="btn main" data-a="fin" data-d="${d}">Today</button><button class="btn" data-a="fin" data-d="${ymd(y)}">Yesterday</button><button class="btn" data-a="fin" data-d="-">A while ago</button></div><label>Or pick the day<input id="fin-day" type="date" max="${d}"></label><div class="row"><button class="btn" data-a="no">Cancel</button></div>`);
+  return r === null ? null : r === '-' ? '' : r;
+};
+const doneDay = i => { const l = (i.ps || i.bk) && lastPlayed(i); return l && Date.now() - new Date(l) > 7 * 864e5 ? l : today(); };
+/* x.sorted: when you last chose the status yourself. Imports leave that choice alone unless you play again after it. */
+const chose = i => { i.x.sorted = new Date().toISOString(); };
+const seg = (i, a) => `<div class="seg" role="group" aria-label="Status">${STAT.map(s => `<button data-a="${a}" data-s="${s}" data-id="${i.id}" aria-pressed="${i.status === s}" aria-label="${esc(label(s, i.kind))}">${s === 'want' ? 'Want' : esc(s === 'doing' && K(i.kind).doing.length > 9 ? 'Doing' : label(s, i.kind))}</button>`).join('')}</div>`;
 const setStatus = (i, s, quiet) => {
   const w = i.was;
   if (s === 'done' && i.status !== 'done') i.was = { on: today(), at: i.at, seen: i.seasons.map(x => x.seen), started: i.started, finished: i.finished };
@@ -1071,7 +1088,7 @@ const setStatus = (i, s, quiet) => {
     i.was = null;
   }
   i.status = s; if (s === 'doing' && !i.started && !quiet && firstDay(i) !== null) { i.started = firstDay(i) || today(); i.startBy = 'auto'; }
-  if (s === 'done') { if (!i.finished) i.finished = today(); if (i.seasons.length) i.seasons.forEach(x => { x.seen = Math.max(x.seen, x.eps); }); else if (i.of) i.at = Math.max(i.at, i.of); }
+  if (s === 'done') { if (!i.finished) i.finished = doneDay(i); if (i.seasons.length) i.seasons.forEach(x => { x.seen = Math.max(x.seen, x.eps); }); else if (i.of) i.at = Math.max(i.at, i.of); }
 };
 const move = (i, d, n) => {
   if (i.seasons.length) { const s = n == null ? i.seasons.find(s => !s.eps || s.seen < s.eps) || i.seasons.at(-1) : i.seasons[n]; s.seen = Math.max(0, s.eps ? Math.min(s.eps, s.seen + d) : s.seen + d); }
@@ -1079,7 +1096,7 @@ const move = (i, d, n) => {
   if (d > 0 && i.status === 'want') setStatus(i, 'doing');
   const p = prog(i); return d > 0 && p.of && p.at >= p.of && i.status !== 'done';
 };
-const offerDone = i => toast(`That's all of ${i.title}.`, 'Mark finished', async () => { setStatus(i, 'done'); await saveItem(i); touch(i); refresh(); });
+const offerDone = i => toast(`That's all of ${i.title}.`, 'Mark finished', async () => { const f = await whenDone(i); if (f === null) return; setStatus(i, 'done'); i.finished = f; chose(i); await saveItem(i); refresh(); });
 const refresh = () => { render(); if (sheet.open && openId && !ed) detail(openId, true); };
 
 /* ---------- editor ---------- */
@@ -1091,13 +1108,13 @@ const form = keep => {
   const back = showSheet(`<div class="sh"><button class="btn" data-a="cancel">Cancel</button><b>${ed.isNew ? 'Add' : 'Edit'}</b><button class="btn main" data-a="save">Save</button></div><div class="bd">
   <div class="chips">${kinds.filter(x => x.on || x.id === ed.kind).map(x => `<button class="chip" data-a="ekind" data-kind="${x.id}" aria-pressed="${x.id === ed.kind}">${esc(x.one)}</button>`).join('')}</div>
   ${F('title', 'Title', ed.title.trim(), 'autocomplete="off"')}
-  <div class="chips">${STAT.map(s => `<button class="chip" data-a="estatus" data-s="${s}" aria-pressed="${ed.status === s}">${esc(label(s, ed.kind))}</button>`).join('')}</div>
+  ${seg(ed, 'estatus')}
   ${ed.kind === 'game' && myCons().length ? `<div><h3>Played on</h3><div class="chips">${conChips(conOf(ed)?.id, 'econ')}</div></div>` : ''}
   <div><h3 id="rl">Rating</h3>${rate(ed.rating)}<p class="sub">Tap the same star again for a half.</p></div>
   <div class="two">${F('by', esc(k.by), ed.by)}${F('year', 'Release year', ed.year, 'inputmode="numeric"')}</div>
   ${k.seasons || ed.seasons.length ? `<div><h3 style="margin-bottom:8px">Seasons</h3>${ed.seasons.map((s, n) => `<div class="sed"><label>Name<input id="s-name-${n}" data-s="name" data-n="${n}" value="${esc(s.name)}" placeholder="Season ${n + 1}"></label><label>Seen<input id="s-seen-${n}" data-s="seen" data-n="${n}" inputmode="numeric" value="${s.seen}"></label><label>Episodes<input id="s-eps-${n}" data-s="eps" data-n="${n}" inputmode="numeric" value="${s.eps || ''}"></label><button class="ico" data-a="unsea" data-n="${n}" aria-label="Remove season ${n + 1}">${ic('x')}</button></div>`).join('')}<button class="btn" data-a="sea">Add a season</button></div>` : ''}
   ${ed.seasons.length ? '' : `<div class="two">${F('at', `How far you are (${esc(k.unit)})`, ed.at || '', 'inputmode="decimal" placeholder="0"')}${F('of', `Out of (total ${esc(k.unit)})`, ed.of || '', 'inputmode="decimal" placeholder="Optional"')}</div>`}
-  <div class="two">${F('started', 'Day you started<span class="tip">Tap the box to pick a day, or leave it empty.</span>', ed.started, 'type="date"')}${F('finished', 'Day you finished<span class="tip">Leave it empty until you finish.</span>', ed.finished, 'type="date"')}${F('again', 'Times you came back to it<span class="tip">How often you did it again after the first time.</span>', ed.again || '', 'inputmode="numeric" placeholder="0"')}</div>
+  <div class="two">${F('started', 'Day you started<span class="tip">Tap the box to pick a day, or leave it empty.</span>', ed.started, 'type="date"')}${F('finished', 'Day you finished<span class="tip">Tap the box to pick it. Empty is fine if you forgot.</span>', ed.finished, 'type="date"')}${F('again', 'Times you came back to it<span class="tip">How often you did it again after the first time.</span>', ed.again || '', 'inputmode="numeric" placeholder="0"')}</div>
   ${F('sticky', 'Sticky note on the cover', ed.sticky, 'maxlength="200" placeholder="Recommended by Sam"')}
   <div class="two">${F('due', 'Date to look out for<span class="tip">Such as a release. It shows on Home under Coming up.</span>', ed.due, 'type="date"')}${F('dueWhat', 'What happens that day', ed.dueWhat, 'placeholder="Season 3 comes out"')}</div>
   ${fields.length ? `<div class="two">${fields.map(f => `<label>${esc(f.name)}<input id="x-${f.id}" data-x="${f.id}" value="${esc(ed.x[f.id])}" ${f.type === 'date' ? 'type="date"' : f.type === 'number' ? 'inputmode="decimal"' : ''}></label>`).join('')}</div>` : ''}
@@ -1116,10 +1133,9 @@ const closeSheet = () => { ed = null; openId = null; sheet.close(); sheet.innerH
 const cancelEdit = async () => { if (JSON.stringify(ed) !== edWas && !await confirmBox('Discard your changes?', 'Discard', 'Keep editing')) return; const back = !ed.isNew && ed.id; await dropDraft(); ed = null; back ? detail(back) : closeSheet(); };
 const saveEdit = async () => {
   if (!ed.title.trim()) { $('f-title').focus(); return toast('Give it a title first.'); }
-  combine(ed, edBase, false);
+  combine(ed, edBase, false); if (ed.isNew || ed.status !== edBase?.status) chose(ed);
   const inC = ed.cols, i = cleanItem({ ...ed, title: ed.title.trim(), ex: false, tags: Array.isArray(ed.tags) ? ed.tags : ed.tags.split(',').map(t => t.trim()).filter(Boolean) });
   const now = items.find(x => x.id === i.id); if (now?.cover && !i.cover && !ed.uncovered) { i.cover = now.cover; i.tone = now.tone; } // artwork that arrived while editing
-  if (i.status === 'done' && !i.finished && ed.isNew) i.finished = today();
   if (ed.uncovered && !i.cover) i.tries = 9; // a cover you removed stays removed
   await saveItem(i);
   for (const c of cols.filter(c => !c.rule)) { const has = c.ids.includes(i.id), want = inC.includes(c.id); if (want && !has) c.ids.push(i.id); if (!want && has) c.ids = c.ids.filter(x => x !== i.id); }
@@ -1171,7 +1187,7 @@ const found2 = () => {
   if (!$('find-list')) return;
   for (const r of S.list) { const i = items.find(x => x.src === r.src && x.kind === S.kind); if (i) S.added[r.src] = i.id; }
   $('find-kinds').innerHTML = kinds.filter(k => k.on).map(k => `<button class="chip" data-a="fkind" data-kind="${k.id}" aria-pressed="${S.kind === k.id}">${esc(k.one)}</button>`).join('');
-  const mine = S.kind === 'game' ? myCons() : []; $('find-cons').hidden = mine.length < 2; $('find-cons').innerHTML = mine.length < 2 ? '' : conChips(lastCon(), 'fcon');
+  const mine = S.kind === 'game' ? myCons() : []; $('find-cons').hidden = mine.length < 2; $('find-cons').innerHTML = mine.length < 2 ? '' : conChips(lastCon(), 'fcon', '', 1);
   $('find-list').innerHTML = S.list.map((r, n) => `<div class="res"><button class="t" data-a="pickres" data-n="${n}" aria-label="Edit and add ${esc(r.title)}">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}<span><b>${esc(r.title)}</b><br><span class="sub">${esc([r.year, r.by || r.line].filter(Boolean).join(', '))}</span></span></button><button class="ico" style="${S.added[r.src] ? '' : 'background:var(--hot);color:var(--hotink)'}" data-a="${S.added[r.src] ? 'open' : 'quick'}" data-n="${n}" data-id="${S.added[r.src] || ''}" aria-label="${S.added[r.src] ? 'Open' : 'Add'} ${esc(r.title)}">${ic(S.added[r.src] ? 'check' : 'plus')}</button></div>`).join('') + (S.state ? `<p style="padding:14px 0">${S.state}</p>` : '') + (S.q.trim() ? `<button class="btn" style="margin-top:10px" data-a="hand">Add “${esc(S.q.trim())}” by hand</button>` : '');
 };
 const search = async () => {
@@ -1254,7 +1270,7 @@ const merge3 = (b, m, t, mine, k) => {
 };
 /* The kinds of record that sync. Examples, drafts, the timer, the color and your GitHub key stay on this device. */
 const REC = { i: [() => items, cleanItem], c: [() => cols, cleanCol], p: [() => plans, cleanPlan], f: [() => fields, cleanField], k: [() => kinds, cleanKind], s: [() => skips, cleanSkip], o: [() => arr(prefs.cons).map(id => ({ id })), cleanSkip], b: [() => prefs.bk ? [{ id: 'brick', k: prefs.bk.k, at: prefs.bk.at }] : [], x => ({ id: 'brick', k: /^[\w+/]{43}=$/.test(x.k) ? x.k : '', at: iso(x.at) })] }; // o: the consoles you own, b: the key that opens what your Brick sends
-const cleanDays = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([d]) => date(d)).map(([d, l]) => [d, arr(l).filter(x => typeof x === 'string')]));
+const cleanDays = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([d]) => date(d)).map(([d, l]) => [d, arr(l).filter(x => typeof x === 'string' && x[0] === '+')]).filter(e => e[1].length));
 const cleanV = (t, v) => t === 'd' ? cleanDays(v) : { ...REC[t][1]({ ...v, cover: '' }), ...(t === 'i' || t === 'c' ? { cover: /^[0-9a-f]{40}$/.test(v.cover) ? v.cover : '' } : {}) };
 const picRefs = v => [v.cover, ...arr(v.pics).map(p => names.get('g/' + p))].filter(Boolean);
 let names = new Map(), nameKey = null, boxKey = null; // plain name (or a cover's own data) to scrambled file name
@@ -1274,7 +1290,7 @@ const records = async () => {
   }
 };
 const relink = (t, from, to) => { // the same thing was added on both devices: this one takes the other's id
-  const o = REC[t][0]().find(x => x.id === from), sw = x => x === from ? to : x; o.id = to;
+  const o = REC[t][0]().find(x => x.id === from), sw = x => x === from ? to : x === '+' + from ? '+' + to : x; o.id = to;
   if (t === 'i') { for (const c of cols) c.ids = [...new Set(c.ids.map(sw))]; for (const p of plans) p.item = sw(p.item); for (const d in days) days[d] = [...new Set(days[d].map(sw))]; if (jots[from]) { jots[to] = jots[from]; delete jots[from]; saveJots(); } if (prefs.timer?.id === from) { prefs.timer.id = to; savePrefs(); } if (openId === from) openId = to; if (ed?.id === from) ed.id = to; if (draft?.id === from) draft.id = to; for (const s in S.added) S.added[s] = sw(S.added[s]); }
   if (t === 'f') for (const i of items) if (from in i.x) { i.x[to] = i.x[from]; delete i.x[from]; }
   if (t === 'k') for (const i of items) i.kind = sw(i.kind);
@@ -1447,7 +1463,7 @@ const A = {
   recheck: async () => { toast('Checking…'); let n = 0; for (let i of items.filter(i => /^(tvmaze|anilist):/.test(i.src) && i.kind !== 'manga' && !['done', 'dropped'].includes(i.status))) { if (lockRec && !KEY) return; try { const r = await more({ src: i.src, kind: i.kind }); i = items.find(x => x.id === i.id); if (!i) continue; r.seasons?.forEach((s, k) => { if (!i.seasons[k]) i.seasons[k] = s; else if (s.eps) i.seasons[k].eps = s.eps; }); if (r.due) { i.due = r.due; i.dueWhat = r.dueWhat; } await saveItem(i); n++; } catch {} await new Promise(r => setTimeout(r, 900)); } if (lockRec && !KEY) return; render(); toast(`Checked ${n} ${n === 1 ? 'series' : 'series'}`); },
   pin: async () => { const i = cur(); i.pin = !i.pin; await saveItem(i); refresh(); }, pincol: async () => { const c = curCol(); c.pin = !c.pin; await saveCols(); render(); },
   start: async () => { const t = prefs.timer, was = t && t.id !== openId && items.find(x => x.id === t.id); if (was) { if (!await confirmBox(`${was.title} is still being timed. Save that session and start this one?`, 'Save and start', 'Keep timing it')) return; was.log.push({ id: uid(), date: today(), text: '', mins: Math.max(1, Math.round((Date.now() - t.at) / 60000)) }); await saveItem(was); } prefs.timer = { id: openId, at: Date.now() }; const i = cur(); if (i.status === 'want') { setStatus(i, 'doing'); await saveItem(i); } await savePrefs(); refresh(); },
-  stop: async () => { const t = prefs.timer, i = items.find(x => x.id === t?.id); if (!i) return; const m = Math.max(1, Math.round((Date.now() - t.at) / 60000)), r = await box(`<h2>${esc(i.title)}</h2><label>How many minutes?<span class="tip">The timer filled this in. Change it if it's wrong.</span><input id="ses-mins" inputmode="numeric" value="${m}"></label><label>Anything to remember?<textarea id="ses-text" style="min-height:90px"></textarea></label><div class="row"><button class="btn main" data-a="yes">Save session</button><button class="btn" data-a="no">Keep timing</button><button class="btn warn" data-a="toss">Discard</button></div>`); if (!r) return; delete prefs.timer; await savePrefs(); if (r !== 'toss') { i.log.push({ id: uid(), date: today(), text: r.st, mins: num(r.sm) }); await saveItem(i); touch(i); } refresh(); }, toss: () => reply('toss'),
+  stop: async () => { const t = prefs.timer, i = items.find(x => x.id === t?.id); if (!i) return; const m = Math.max(1, Math.round((Date.now() - t.at) / 60000)), r = await box(`<h2>${esc(i.title)}</h2><label>How many minutes?<span class="tip">The timer filled this in. Change it if it's wrong.</span><input id="ses-mins" inputmode="numeric" value="${m}"></label><label>Anything to remember?<textarea id="ses-text" style="min-height:90px"></textarea></label><div class="row"><button class="btn main" data-a="yes">Save session</button><button class="btn" data-a="no">Keep timing</button><button class="btn warn" data-a="toss">Discard</button></div>`); if (!r) return; delete prefs.timer; await savePrefs(); if (r !== 'toss') { i.log.push({ id: uid(), date: today(), text: r.st, mins: num(r.sm) }); await saveItem(i); } refresh(); }, toss: () => reply('toss'),
   surprise: () => { const f = document.querySelector('.flow.lg'), ids = f.dataset.ids.split(' '), w = ids.map((id, n) => [items.find(i => i.id === id), n]).filter(x => x[0]?.status === 'want' && x[1] !== f.at()), l = w.length ? w : ids.map((_, n) => [0, n]).filter(x => x[1] !== f.at()); f.spin(l[Math.floor(Math.random() * l.length)][1]); },
   day: d => { weekDay = d.d; const o = $('week'); if (!o) return; o.outerHTML = weekStrip(); $('week').querySelector(`[data-d="${d.d}"]`).focus({ preventScroll: true }); },
   hero: d => { hero = d.kind; render(); },
@@ -1468,10 +1484,10 @@ const A = {
   resume: () => { const { base, ...e } = clone(draft), now = combine(e, base, true); ed = e; edBase = now ? { ...clone(now), cols: colsOf(e.id), isNew: false } : clone(e); edWas = now ? JSON.stringify(edBase) : ''; form(); }, undraft: async () => { await dropDraft(); render(); },
   see: d => { Object.assign(lib, { status: d.s, kind: d.kind || '', q: '', view: 'grid' }); limit = 120; location.hash = 'library'; },
   kind: d => { lib.kind = d.kind; limit = 120; render(); }, more: () => { limit += 120; drawResults(); },
-  bump: async d => { const i = items.find(x => x.id === d.id), end = move(i, 1); await saveItem(i); touch(i); refresh(); if (end) offerDone(i); },
-  ep: async d => { const i = cur(), end = move(i, +d.d, +d.n); await saveItem(i); if (+d.d > 0) touch(i); refresh(); if (end) offerDone(i); },
-  step: async d => { const i = cur(), end = move(i, +d.d); await saveItem(i); if (+d.d > 0) touch(i); refresh(); if (end) offerDone(i); },
-  status: async d => { const i = cur(), old = i.status; if (old === d.s) return; setStatus(i, d.s); await saveItem(i); if (d.s === 'done') touch(i); refresh(); if (d.s === 'done') toast('Marked finished', 'Undo', async () => { const n = items.find(x => x.id === i.id); if (n?.status !== 'done') return; setStatus(n, old); await saveItem(n); refresh(); }); },
+  bump: async d => { const i = items.find(x => x.id === d.id), end = move(i, 1); await saveItem(i); refresh(); end ? offerDone(i) : askToday(i); },
+  ep: async d => { const i = cur(), end = move(i, +d.d, +d.n); await saveItem(i); refresh(); if (end) offerDone(i); else if (+d.d > 0) askToday(i); },
+  step: async d => { const i = cur(), end = move(i, +d.d); await saveItem(i); refresh(); if (end) offerDone(i); else if (+d.d > 0) askToday(i); },
+  status: async d => { const i = cur(), old = i.status; if (old === d.s) { chose(i); return saveItem(i); } const f = d.s === 'done' ? await whenDone(i) : ''; if (f === null) return; setStatus(i, d.s); if (d.s === 'done') i.finished = f; chose(i); await saveItem(i); refresh(); if (d.s === 'done') toast('Marked finished', 'Undo', async () => { const n = items.find(x => x.id === i.id); if (n?.status !== 'done') return; setStatus(n, old); await saveItem(n); refresh(); }); },
   fav: async () => { const i = cur(); i.fav = !i.fav; await saveItem(i); refresh(); },
   rate: async d => { if (ed) { ed.rating = nextRate(ed.rating, +d.n); keepDraft(); form(true); } else { const i = cur(); i.rating = nextRate(i.rating, +d.n); await saveItem(i); refresh(); } },
   log: async () => { const t = val('log-text'), m = num(val('log-mins')); if (!t && !m) return toast('Write something or add some time first.'); const i = cur(), l = i.log.find(x => x.id === jotOf(i.id).e), v = { date: val('log-date') || l?.date || today(), text: t, mins: m }; l ? Object.assign(l, v) : i.log.push({ id: uid(), ...v }); await saveItem(i); delete jots[i.id]; await saveJots(); refresh(); },
@@ -1480,7 +1496,8 @@ const A = {
   unedit: async () => { delete jots[openId]; await saveJots(); refresh(); },
   unlog: async d => { const i = cur(), was = i.log; i.log = was.filter(l => l.id !== d.l); if (jotOf(i.id).e === d.l) { delete jots[i.id]; await saveJots(); } await saveItem(i); refresh(); toast('Entry deleted', 'Undo', async () => { i.log = was; await saveItem(i); refresh(); }); },
   ekind: d => { ed.kind = d.kind; keepDraft(); form(true); },
-  estatus: d => { setStatus(ed, d.s); keepDraft(); form(true); },
+  fin: d => reply(d.d),
+  estatus: d => { const f = ed.finished; setStatus(ed, d.s); if (d.s === 'done' && !f) { const l = doneDay(ed); ed.finished = l === today() ? '' : l; } keepDraft(); form(true); },
   sea: () => { if (!ed.seasons.length && (ed.at || ed.of)) ed.seasons.push({ name: '', eps: num(ed.of), seen: num(ed.at) }); else ed.seasons.push({ name: '', eps: 0, seen: 0 }); keepDraft(); form(true); },
   unsea: d => { ed.seasons.splice(+d.n, 1); keepDraft(); form(true); },
   cover: () => { picking = 'cover'; $('pick-image').multiple = false; $('pick-image').click(); }, uncover: () => { ed.uncovered = true; ed.cover = ''; ed.tone = ''; keepDraft(); form(true); },
@@ -1526,6 +1543,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const t = e.target, c = curCol();
+  if (t.id === 'fin-day' && t.value) reply(t.value);
   if (t.id.startsWith('lib-')) { lib[t.id.slice(4)] = t.value; limit = 120; drawResults(); }
   if (c && t.id === 'col-view') { c.view = t.value; await saveCols(); render(); }
   if (c && t.id === 'col-sort') { c.sort = t.value; arrange = false; await saveCols(); render(); }
@@ -1550,12 +1568,17 @@ const lock = () => { // clear the screen and the key first; the unsaved words ar
 A.forgot = async () => { if (await confirmBox('A forgotten passcode can\'t be recovered. Erase this device\'s shelf and start over? You can then restore a backup whose passcode you know.', 'Erase and start over')) { await erase(); render(); } };
 document.addEventListener('submit', async e => { e.preventDefault(); if (e.target.id !== 'unlock') return; const p = $('pass-0').value; e.target.querySelector('button').textContent = 'Unlocking…'; try { KEY = await openLock(p, lockRec); } catch { return lockScreen('That passcode isn\'t right.'); } await Promise.race([lastSave, new Promise(r => setTimeout(r, 3000))]); try { await load(); } catch { KEY = null; lockScreen('This device\'s storage didn\'t answer. Try again.'); } });
 let away = 0; document.addEventListener('visibilitychange', () => { document.documentElement.classList.toggle('veil', document.hidden && !!lockRec); if (document.hidden) { away = Date.now(); if (Object.keys(jots).length) saveJots(); if (ed && (!lockRec || KEY)) { clearTimeout(dt); draft = snap(); put('meta', { id: 'draft', v: draft }); } } else { if (away && Date.now() - away > 60000) lock(); psSync(); bkSync(); } });
+/* Until 2026-12-29 marking something finished dated it that same day, also when you were only catching up. Those dates go, unless something else happened that day. */
+const undate = async () => {
+  const l = items.filter(i => i.status === 'done' && i.was && !i.was.finished && i.finished && i.finished === i.was.on && i.finished <= '2026-12-29' && !i.log.some(x => x.date === i.finished) && psDay(i.ps?.last) !== i.finished && !wonDays(i).some(w => w[0] === i.finished));
+  for (const i of l) { i.finished = i.ps || i.bk ? lastPlayed(i) : ''; i.was = null; i.updated = new Date().toISOString(); } if (l.length) await put('items', l);
+};
 const load = async () => {
   const m = new Map((await all('meta')).map(x => [x.id, x]));
   items = (await all('items')).map(cleanItem); cols = arr(m.get('cols')?.v).map(cleanCol); plans = arr(m.get('plans')?.v).map(cleanPlan); fields = arr(m.get('fields')?.v).map(cleanField);
   if (m.has('kinds')) { kinds = m.get('kinds').v.map(cleanKind); for (const k of KINDS) if (!kinds.some(x => x.id === k.id)) kinds.push(clone(k)); }
-  prefs = m.get('prefs') || prefs; draft = m.get('draft')?.v || null; jots = m.get('jots')?.v || {}; skips = arr(m.get('skips')?.v).map(cleanSkip); days = Object.fromEntries(Object.entries(m.get('days')?.v || {}).filter(([d]) => date(d)).map(([d, l]) => [d, arr(l).filter(x => typeof x === 'string')]));
-  if (m.has('sync')) syncStart(m.get('sync'));
+  prefs = m.get('prefs') || prefs; draft = m.get('draft')?.v || null; jots = m.get('jots')?.v || {}; skips = arr(m.get('skips')?.v).map(cleanSkip); days = cleanDays(m.get('days')?.v);
+  await undate(); if (m.has('sync')) syncStart(m.get('sync'));
   render();
   const used = new Set([...items, draft || { pics: [] }].flatMap(i => i.pics)), stale = db ? (await tx('pics', 'readonly', o => o.getAllKeys())).filter(k => !used.has(k)) : [];
   if (stale.length) del('pics', stale);
