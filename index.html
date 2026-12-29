@@ -225,7 +225,7 @@ const raw = s => db ? tx(s, 'readonly', o => o.getAll()) : Promise.resolve([...m
 const all = async s => Promise.all((await raw(s)).filter(r => r.id !== 'lock').map(unseal));
 const get = async (s, id) => unseal(db ? await tx(s, 'readonly', o => o.get(id)) : mem[s].get(id));
 const failed = e => { toast(e?.name === 'QuotaExceededError' ? 'Not saved: this device is out of space.' : 'Not saved: the device refused to store it.'); throw e; };
-const SYNCED = ['cols', 'plans', 'fields', 'kinds', 'days'];
+const SYNCED = ['cols', 'plans', 'fields', 'kinds', 'days', 'skips'];
 const put = async (s, v) => { if (s === 'items' || (s === 'meta' && [v].flat().some(x => SYNCED.includes(x.id)))) syncSoon(); const rows = await Promise.all([v].flat().map(x => seal(x))); return db ? tx(s, 'readwrite', o => { for (const x of rows) o.put(x); }).catch(failed) : rows.forEach(x => mem[s].set(x.id, x)); };
 const del = (s, ids) => (s === 'items' && syncSoon(), db) ? tx(s, 'readwrite', o => { for (const x of [ids].flat()) o.delete(x); }).catch(failed) : Promise.resolve([ids].flat().forEach(x => mem[s].delete(x)));
 const rekey = async (key, lock) => { // rewrite everything in one transaction, so a crash leaves the old state whole
@@ -283,6 +283,7 @@ const saveCols = () => { touched(); return put('meta', { id: 'cols', v: cols });
 const savePlans = () => { touched(); return put('meta', { id: 'plans', v: plans }); };
 const saveFields = () => put('meta', { id: 'fields', v: fields });
 const saveKinds = () => put('meta', { id: 'kinds', v: kinds });
+let skips = []; const cleanSkip = x => ({ id: key(x.id) }), saveSkips = () => put('meta', { id: 'skips', v: skips }); // PlayStation games you deleted, so no device adds them again
 let days = {}; // which things you touched on which day, for the week strip
 const touch = i => { const l = days[today()] ??= []; if (l.at(-1) !== i.id) { days[today()] = [...l.filter(x => x !== i.id), i.id]; for (const d of Object.keys(days).sort().slice(0, -400)) delete days[d]; put('meta', { id: 'days', v: days }); } };
 const savePrefs = () => put('meta', prefs);
@@ -381,7 +382,7 @@ const psTrouble = () => { const p = prefs.ps; if (!p) return ''; const link = (t
   if (p.state === 'blocked') return `<span>PlayStation is refusing the updates. Everything already here is safe.</span>`;
   if (p.state === 'ok' && p.checked && Date.now() - Date.parse(p.checked) > 3 * 864e5) return `<span>PlayStation hasn't been checked since ${day(psDay(p.checked))}.</span>${link('See why', PSWEB + '/actions')}`; return ''; };
 const psNote = () => { const t = psTrouble(); return t ? `<div class="note">${t}</div>` : ''; };
-const psSettings = () => { const p = prefs.ps, n = items.filter(i => i.ps).length; return `<section><div class="hd"><h2>PlayStation</h2></div>${p ? `${psNote()}<p style="margin:0 0 12px">${p.state === 'waiting' || !p.state ? 'Connected. Waiting for the first check of your PlayStation account.' : `Connected, with ${n} ${n === 1 ? 'game' : 'games'}. Your account is checked twice a day${p.left ? '. Older trophies are still arriving' : ''}.`}</p><div class="row"><button class="btn main" data-a="pscheck">Get the latest</button><button class="btn" data-a="psoff">Disconnect</button></div>` : `<p style="margin-bottom:12px">Bring in your games, play time and trophies, and keep them up to date. They come from your own private GitHub repository. This only reads them; it sends nothing about your shelf.</p><button class="btn" data-a="pson">Connect PlayStation</button>`}</section>`; };
+const psSettings = () => { const p = prefs.ps, n = items.filter(i => i.ps).length; return `<section><div class="hd"><h2>PlayStation</h2></div>${p ? `${psNote()}<p style="margin:0 0 12px">${p.state === 'waiting' || !p.state ? 'Connected. Waiting for the first check of your PlayStation account.' : `Connected, with ${n} ${n === 1 ? 'game' : 'games'}. Your account is checked twice a day${p.left ? '. Older trophies are still arriving' : ''}.`}</p><div class="row"><button class="btn main" data-a="pscheck">Get the latest</button>${skips.length ? `<button class="btn" data-a="psback">Bring back deleted games (${skips.length})</button>` : ''}<button class="btn" data-a="psoff">Disconnect</button></div>` : `<p style="margin-bottom:12px">Bring in your games, play time and trophies, and keep them up to date. They come from your own private GitHub repository. This only reads them; it sends nothing about your shelf.</p><button class="btn" data-a="pson">Connect PlayStation</button>`}</section>`; };
 let psBusy = false, psLast = 0;
 const psGet = async (f, token) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 30000); try { const r = await fetch(PSREPO + f, { signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status }); return f.startsWith('covers/') ? await r.blob() : await r.json(); } finally { clearTimeout(t); } };
 /* Puts one PlayStation game onto its item. Status, dates, notes and ratings you set are left alone. Returns false when nothing is new. */
@@ -413,16 +414,17 @@ const psSync = async loud => {
     const was = JSON.stringify(p); Object.assign(p, { state: str(st.state, 20), checked: iso(st.checked), left: num(st.left), bad: '' });
     let made = 0, news = 0;
     if (num(st.v) !== p.v) {
+      if (sy) { await syncNow(); for (let n = 0; syBusy && n < 60 && !gone(); n++) await new Promise(r => setTimeout(r, 500)); if (gone()) return; } // first learn what your other device added or deleted
       const all1 = arr((await psGet('games.json', prefs.gh)).games).filter(g => g && typeof g.id === 'string'); if (gone()) return;
-      const known = new Set(p.known), have = new Map(items.filter(i => i.ps).map(i => [i.ps.id, i])), byName = new Map(items.filter(i => i.kind === 'game' && !i.ps && !i.ex).map(i => [plain(i.title), i])), save1 = [];
+      const skip = new Set(skips.map(x => x.id)), have = new Map(items.filter(i => i.ps).map(i => [i.ps.id, i])), byName = new Map(items.filter(i => i.kind === 'game' && !i.ps && !i.ex).map(i => [plain(i.title), i])), save1 = [];
       all1.forEach((g, n) => {
         let i = have.get(g.id), isNew = false; const t = str(g.name) || 'Untitled';
-        if (!i) { i = byName.get(plain(t)); if (i) byName.delete(plain(t)); else if (known.has(g.id)) return; else { i = cleanItem({ id: items.some(x => x.id === 'ps-' + g.id) ? '' : 'ps-' + g.id, kind: 'game', title: t, created: new Date(Date.now() - n * 1000).toISOString() }); isNew = true; } }
-        known.add(g.id); if (!psApply(i, g, isNew)) return;
+        if (!i) { i = byName.get(plain(t)); if (i) byName.delete(plain(t)); else if (skip.has(g.id)) return; else { i = cleanItem({ id: items.some(x => x.id === 'ps-' + g.id) ? '' : 'ps-' + g.id, kind: 'game', title: t, created: new Date(Date.now() - n * 1000).toISOString() }); isNew = true; } }
+        if (!psApply(i, g, isNew)) return;
         i.updated = new Date(Date.now() - n * 1000).toISOString(); if (isNew) { items.push(i); made++; } else news++; save1.push(i);
       });
       if (save1.length) await put('items', save1); if (gone()) return;
-      p.known = [...known]; p.v = num(st.v); p.pics = all1.filter(g => g.cover).map(g => g.id); if (save1.length) touched();
+      p.v = num(st.v); p.pics = all1.filter(g => g.cover).map(g => g.id); if (save1.length) touched();
     }
     if (JSON.stringify(p) !== was) { await savePrefs(); redraw(); }
     const bare = items.filter(i => i.ps && !i.cover && arr(p.pics).includes(i.ps.id)).map(i => [i.id, i.ps.id]); let got = 0;
@@ -436,11 +438,16 @@ const psSync = async loud => {
     else if (loud) toast("Couldn't reach GitHub. Try again later.");
   } finally { psBusy = false; }
 };
+/* A game deleted on one device while another was adding or updating it: the delete wins, unless you wrote, rated or changed something on it. */
+const psPrune = async () => {
+  if (ed || ask.open) return; const skip = new Set(skips.map(x => x.id)), l = items.filter(i => i.ps && skip.has(i.ps.id) && i.id !== openId && !(i.rating || i.notes || i.sticky || i.fav || i.pin || i.pics.length || i.tags.length || i.due || i.log.some(x => !x.id.startsWith('ps-') || x.text !== 'Played on PlayStation') || cols.some(c => c.ids.includes(i.id)))).map(i => i.id);
+  if (l.length) { items = items.filter(i => !l.includes(i.id)); await del('items', l); show1(); }
+};
 const psOn = async () => {
   const r = await box(`<h2>Connect PlayStation</h2><p>Paste the GitHub key you made for your private my-shelf-playstation repository. It's kept on this device${lockRec ? ', encrypted with your passcode' : ''}.</p><label>GitHub key<input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_…"></label><div class="row"><button class="btn main" data-a="yes">Connect</button><button class="btn" data-a="no">Cancel</button></div>`); if (!r) return;
   const token = r.gt.replace(/\s/g, ''); if (!/^[\w-]{20,300}$/.test(token)) return toast("That doesn't look like a GitHub key.");
   toast('Connecting…'); try { await psGet('status.json', token); } catch (e) { return toast(e.status === 401 ? 'GitHub did not accept that key.' : [403, 404].includes(e.status) ? "That key can't open my-shelf-playstation. Check that you picked that repository and gave it Contents access." : "Couldn't reach GitHub. Try again later."); }
-  if (lockRec && !KEY) return; prefs.gh = token; prefs.ps = { v: prefs.ps?.v ?? -1, known: arr(prefs.ps?.known), pics: arr(prefs.ps?.pics), state: prefs.ps?.state || '', checked: prefs.ps?.checked || '', left: 0, bad: '' }; await savePrefs(); render(); psBusy = false; await psSync(true);
+  if (lockRec && !KEY) return; prefs.gh = token; prefs.ps = { v: prefs.ps?.v ?? -1, pics: arr(prefs.ps?.pics), state: prefs.ps?.state || '', checked: prefs.ps?.checked || '', left: 0, bad: '' }; await savePrefs(); render(); psBusy = false; await psSync(true);
 };
 const psOff = async () => { if (!await confirmBox('Disconnect PlayStation? Games, sessions and trophies already here stay. The twice-daily check keeps running on GitHub until you turn it off there.', 'Disconnect')) return; delete prefs.ps; await savePrefs(); render(); };
 
@@ -763,9 +770,10 @@ const saveEdit = async () => {
 };
 const remove = async i => {
   const was = cols.map(c => [c, [...c.ids]]);
+  if (i.ps && !skips.some(x => x.id === i.ps.id)) { skips.push(cleanSkip(i.ps)); await saveSkips(); }
   await del('items', i.id); items = items.filter(x => x.id !== i.id); for (const c of cols) c.ids = c.ids.filter(x => x !== i.id);
   await saveCols(); await dropDraft(); closeSheet();
-  toast(`Deleted ${i.title}`, 'Undo', async () => { await saveItem(i); for (const [c, ids] of was) c.ids = ids; await saveCols(); render(); });
+  toast(`Deleted ${i.title}`, 'Undo', async () => { if (i.ps) { skips = skips.filter(x => x.id !== i.ps.id); await saveSkips(); } await saveItem(i); for (const [c, ids] of was) c.ids = ids; await saveCols(); render(); });
 };
 const shrink = async (file, max, q) => {
   const u = URL.createObjectURL(file);
@@ -883,7 +891,7 @@ const merge3 = (b, m, t, mine, k) => {
   return n;
 };
 /* The five kinds of record. Examples, drafts, the timer, the color and every key stay on this device. */
-const REC = { i: [() => items, cleanItem], c: [() => cols, cleanCol], p: [() => plans, cleanPlan], f: [() => fields, cleanField], k: [() => kinds, cleanKind] };
+const REC = { i: [() => items, cleanItem], c: [() => cols, cleanCol], p: [() => plans, cleanPlan], f: [() => fields, cleanField], k: [() => kinds, cleanKind], s: [() => skips, cleanSkip] };
 const cleanDays = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([d]) => date(d)).map(([d, l]) => [d, arr(l).filter(x => typeof x === 'string')]));
 const cleanV = (t, v) => t === 'd' ? cleanDays(v) : { ...REC[t][1]({ ...v, cover: '' }), ...(t === 'i' || t === 'c' ? { cover: /^[0-9a-f]{40}$/.test(v.cover) ? v.cover : '' } : {}) };
 const picRefs = v => [v.cover, ...arr(v.pics).map(p => names.get('g/' + p))].filter(Boolean);
@@ -937,7 +945,7 @@ const syncRound = async () => {
     here(); if (ask.open) return 'wait'; // a dialog may be holding on to what it shows
     /* from here to the end of the block nothing waits, so no tap can land in between */
     const goneIds = [], twins = new Set(), dirty = new Set(), byId = new Map([...(await records())].map(([p, r]) => [`${r.t}/${r.id}`, p])); here(); if (ask.open || [...items, ...cols].some(o => !o.ex && o.cover && !names.has(o.cover))) return 'wait';
-    const order = [...theirs].sort((a, b) => 'kficpd'.indexOf(a[1].t) - 'kficpd'.indexOf(b[1].t));
+    const order = [...theirs].sort((a, b) => 'skficpd'.indexOf(a[1].t) - 'skficpd'.indexOf(b[1].t));
     for (const [p, r] of order) if (r.t !== 'd' && !me.base[p] && !byId.has(`${r.t}/${r.id}`)) { const o = REC[r.t][0]().find(x => !x.ex && !twins.has(x.id) && !me.base[names.get(`${r.t}/${x.id}`)] && !tree[names.get(`${r.t}/${x.id}`)] && twin(r.t, r.v, x)); if (o) { if (r.t === 'i') goneIds.push(o.id); relink(r.t, o.id, r.id); twins.add(r.id); } }
     const one = (t, o) => ({ ...cleanV(t, o), ...(t === 'i' || t === 'c' ? { cover: names.get(o.cover) || '' } : {}) });
     for (const [p, r] of order) {
@@ -953,7 +961,7 @@ const syncRound = async () => {
     me.head = head; me.tree = tree; changed = dirty.size > 0 || goneIds.length > 0;
     if (changed) {
       const its = items.filter(i => dirty.has(i.id) || twins.has(i.id)); if (its.length) await put('items', its); if (goneIds.length) await del('items', goneIds);
-      await put('meta', [['cols', cols], ['plans', plans], ['fields', fields], ['kinds', kinds], ['days', days]].map(([id, v]) => ({ id, v }))); here();
+      await put('meta', [['cols', cols], ['plans', plans], ['fields', fields], ['kinds', kinds], ['skips', skips], ['days', days]].map(([id, v]) => ({ id, v }))); here();
       for (const i of its) if (i.cover && !i.tone) { i.tone = await toneOf(i.cover); }
       show1();
     }
@@ -990,7 +998,7 @@ const syncNow = async loud => {
   syBusy = true; const me = sy, was = sy.bad; let again = 0, wait = false;
   try {
     for (;;) { try { wait = await syncRound() === 'wait'; break; } catch (e) { if (!e.again || ++again > 5) throw e; me.head = ''; await new Promise(r => setTimeout(r, 300 * again + Math.random() * 500)); } }
-    if (sy === me) { me.bad = ''; syLine = ''; }
+    if (sy === me) { me.bad = ''; syLine = ''; await psPrune(); }
     if (loud && sy === me) toast(wait ? 'Trying again in a moment' : 'Everything is in sync');
   } catch (e) {
     if (!e.stop && sy === me) { me.bad = e.status === 401 ? 'key' : e.status === 403 ? 'access' : e.status === 404 ? 'lost' : e.status === 'new' ? 'new' : 'net'; syWait = Date.now() + (e.status === 429 ? 60000 : 20000); if (me.bad === 'lost') try { await gh(''); } catch (x) { me.bad = x.status === 401 ? 'key' : x.status ? 'access' : 'net'; } syLine = ''; if (loud) toast("That didn't work. See the note under Sync."); if (sy === me) { keepSync(me).catch(() => {}); if (me.bad === 'net') syncSoon(e.status === 429 ? 60000 : 30000); } }
@@ -1075,7 +1083,7 @@ const A = {
   unfield: async d => { const f = fields.find(x => x.id === d.id); if (await confirmBox(`Remove ${f.name}? What you wrote in it is hidden, not erased.`, 'Remove')) { fields = fields.filter(x => x !== f); await saveFields(); render(); } },
   plan: async d => { const p = plans.find(x => x.id === d.id), r = await box(`<h2>${p ? 'Edit plan' : 'New plan'}</h2><label>What<input id="pl-title" value="${esc(p?.title)}" placeholder="Movie night"></label><div class="two"><label>When<input id="pl-date" type="date" value="${esc(p?.date)}"></label><label>Budget<input id="pl-cost" inputmode="decimal" value="${p?.cost || ''}"></label></div><label>About${pickOne('pl-item', 'Thing', [['', 'Nothing in particular'], ...[...items].sort(SORT.title[1]).map(i => [i.id, i.title])], p?.item)}</label><label>Notes<textarea id="pl-note" style="min-height:80px">${esc(p?.note)}</textarea></label><label class="tick"><input type="checkbox" id="pl-done"${p?.done ? ' checked' : ''}><span>Done</span></label><div class="row"><button class="btn main" data-a="yes">Save</button><button class="btn" data-a="no">Cancel</button>${p ? '<button class="btn warn" data-a="toss">Delete</button>' : ''}</div>`); if (!r) return; if (r === 'toss') plans = plans.filter(x => x !== p); else { if (!r.pt) return toast('Say what the plan is.'); const n = cleanPlan({ id: p?.id, title: r.pt, date: r.pd, cost: r.pc, item: r.pi, note: r.pn, done: r.pk }); p ? plans[plans.indexOf(p)] = n : plans.push(n); } await savePlans(); render(); },
   ics: () => { const i = cur(), e = t => t.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), d = i.due.replaceAll('-', ''); saveFile(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Shelf//EN', 'BEGIN:VEVENT', `UID:${i.id}@my-shelf`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${d}`, `SUMMARY:${e(i.title + (i.dueWhat ? ': ' + i.dueWhat : ''))}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'), 'reminder.ics', 'text/calendar', false, 'Your reminder is ready'); },
-  pson: psOn, psoff: psOff, pscheck: () => psSync(true),
+  psback: async () => { skips = []; await saveSkips(); prefs.ps.v = -1; await savePrefs(); render(); psSync(true); }, pson: psOn, psoff: psOff, pscheck: () => psSync(true),
   colpic: () => reply('pic'),
   passcode: async () => { if (!db || !crypto.subtle) return toast("This browser can't encrypt storage here."); const r = await box(`<h2>${lockRec ? 'New passcode' : 'Set a passcode'}</h2><p>Use at least 6 characters. Longer is safer. If you forget it, your shelf can't be opened by anyone, including you.</p><label>Passcode<input id="pass-1" type="password" autocomplete="new-password"></label><label>Again<input id="pass-2" type="password" autocomplete="new-password"></label><div class="row"><button class="btn main" data-a="yes">Set passcode</button><button class="btn" data-a="no">Cancel</button></div>`); if (!r) return; if (r.p1.length < 6) return toast('Use at least 6 characters.'); if (r.p1 !== r.p2) return toast("Those didn't match."); const k = KEY || await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); await rekey(k, await makeLock(r.p1, k)); render(); toast('Passcode set. Make a fresh backup too.'); },
   unpass: async () => { if (await confirmBox('Turn off the passcode and store everything unencrypted?', 'Turn off')) { await rekey(null, null); render(); } },
@@ -1150,13 +1158,13 @@ document.addEventListener('change', async e => {
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 
 /* ---------- start ---------- */
-const erase = async () => { sy = null; clearTimeout(syT); for (const s of ['items', 'meta', 'pics']) await del(s, (await raw(s)).map(x => x.id)); KEY = lockRec = null; items = []; cols = []; plans = []; fields = []; kinds = clone(KINDS); prefs = { id: 'prefs' }; draft = null; jots = {}; days = {}; clearTimeout(jt); };
+const erase = async () => { sy = null; clearTimeout(syT); for (const s of ['items', 'meta', 'pics']) await del(s, (await raw(s)).map(x => x.id)); KEY = lockRec = null; items = []; cols = []; plans = []; fields = []; skips = []; kinds = clone(KINDS); prefs = { id: 'prefs' }; draft = null; jots = {}; days = {}; clearTimeout(jt); };
 const lockScreen = (msg = '') => { $('nav').parentElement.hidden = true; $('app').innerHTML = `<div class="lock"><h1>My Shelf</h1><form id="unlock"><label class="vh" for="pass-0">Passcode</label><input id="pass-0" type="password" autocomplete="current-password" placeholder="Passcode"><button class="btn main">Unlock</button></form><p role="alert">${msg}</p><button class="lnk" style="color:inherit" data-a="forgot">Forgot it?</button></div>`; $('pass-0').focus(); };
 let lastSave = Promise.resolve();
 const lock = () => { // clear the screen and the key first; the unsaved words are encrypted and stored afterwards, so a storage failure can't keep the app open
   if (!lockRec || !KEY) return;
   const k = KEY, rows = [{ id: 'jots', v: jots }]; if (ed) rows.push({ id: 'draft', v: snap() });
-  sy = null; clearTimeout(syT); nameKey = boxKey = null; names = new Map(); clearTimeout(dt); clearTimeout(jt); KEY = null; jots = {}; items = []; cols = []; plans = []; fields = []; days = {}; draft = null; prefs = { id: 'prefs' }; ed = openId = edBase = null; edWas = ''; S.list = []; S.q = lib.q = ''; out = null;
+  sy = null; clearTimeout(syT); nameKey = boxKey = null; names = new Map(); clearTimeout(dt); clearTimeout(jt); KEY = null; jots = {}; items = []; cols = []; plans = []; fields = []; skips = []; days = {}; draft = null; prefs = { id: 'prefs' }; ed = openId = edBase = null; edWas = ''; S.list = []; S.q = lib.q = ''; out = null;
   try { reply(null); ask.innerHTML = ''; hideToast(); T.textContent = ''; if (sheet.open) sheet.close(); sheet.innerHTML = ''; } finally { lockScreen(); }
   lastSave = (async () => { const sealed = await Promise.all(rows.map(async r => ({ id: r.id, ...await enc(k, r) }))); await tx('meta', 'readwrite', o => { for (const r of sealed) o.put(r); }); })().catch(() => {});
 };
@@ -1167,7 +1175,7 @@ const load = async () => {
   const m = new Map((await all('meta')).map(x => [x.id, x]));
   items = (await all('items')).map(cleanItem); cols = arr(m.get('cols')?.v).map(cleanCol); plans = arr(m.get('plans')?.v).map(cleanPlan); fields = arr(m.get('fields')?.v).map(cleanField);
   if (m.has('kinds')) { kinds = m.get('kinds').v.map(cleanKind); for (const k of KINDS) if (!kinds.some(x => x.id === k.id)) kinds.push(clone(k)); }
-  prefs = m.get('prefs') || prefs; draft = m.get('draft')?.v || null; jots = m.get('jots')?.v || {}; days = Object.fromEntries(Object.entries(m.get('days')?.v || {}).filter(([d]) => date(d)).map(([d, l]) => [d, arr(l).filter(x => typeof x === 'string')]));
+  prefs = m.get('prefs') || prefs; draft = m.get('draft')?.v || null; jots = m.get('jots')?.v || {}; skips = arr(m.get('skips')?.v).map(cleanSkip); days = Object.fromEntries(Object.entries(m.get('days')?.v || {}).filter(([d]) => date(d)).map(([d, l]) => [d, arr(l).filter(x => typeof x === 'string')]));
   if (m.has('sync')) syncStart(m.get('sync'));
   render();
   const used = new Set([...items, draft || { pics: [] }].flatMap(i => i.pics)), stale = db ? (await tx('pics', 'readonly', o => o.getAllKeys())).filter(k => !used.has(k)) : [];
