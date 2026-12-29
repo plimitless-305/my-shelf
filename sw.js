@@ -7,3 +7,4 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(NAME).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
 });
 // 2026-12-29: play time and trophies from the TrimUI Brick. (Any change to this file makes the app fetch its new version.)
+// 2026-12-29: date and number boxes no longer overlap on phones.
