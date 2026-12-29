@@ -416,13 +416,14 @@ const psSync = async loud => {
     if (num(st.v) !== p.v) {
       if (sy) { await syncNow(); for (let n = 0; syBusy && n < 60 && !gone(); n++) await new Promise(r => setTimeout(r, 500)); if (gone()) return; } // first learn what your other device added or deleted
       const all1 = arr((await psGet('games.json', prefs.gh)).games).filter(g => g && typeof g.id === 'string'); if (gone()) return;
-      const skip = new Set(skips.map(x => x.id)), have = new Map(items.filter(i => i.ps).map(i => [i.ps.id, i])), byName = new Map(items.filter(i => i.kind === 'game' && !i.ps && !i.ex).map(i => [plain(i.title), i])), save1 = [];
+      const skip = new Set(skips.map(x => x.id)), have = new Map(items.filter(i => i.ps).map(i => [i.ps.id, i])), byName = new Map(items.filter(i => i.kind === 'game' && !i.ps && !i.ex).map(i => [plain(i.title), i])), save1 = [], wanted = [];
       all1.forEach((g, n) => {
         let i = have.get(g.id), isNew = false; const t = str(g.name) || 'Untitled';
-        if (!i) { i = byName.get(plain(t)); if (i) byName.delete(plain(t)); else if (skip.has(g.id)) return; else { i = cleanItem({ id: items.some(x => x.id === 'ps-' + g.id) ? '' : 'ps-' + g.id, kind: 'game', title: t, created: new Date(Date.now() - n * 1000).toISOString() }); isNew = true; } }
+        if (!i) { i = byName.get(plain(t)); if (i) { byName.delete(plain(t)); if (skip.has(g.id)) wanted.push(g.id); } else if (skip.has(g.id)) return; else { i = cleanItem({ id: items.some(x => x.id === 'ps-' + g.id) ? '' : 'ps-' + g.id, kind: 'game', title: t, created: new Date(Date.now() - n * 1000).toISOString() }); isNew = true; } }
         if (!psApply(i, g, isNew)) return;
         i.updated = new Date(Date.now() - n * 1000).toISOString(); if (isNew) { items.push(i); made++; } else news++; save1.push(i);
       });
+      if (wanted.length) { skips = skips.filter(x => !wanted.includes(x.id)); await saveSkips(); if (gone()) return; } // you added it again yourself
       if (save1.length) await put('items', save1); if (gone()) return;
       p.v = num(st.v); p.pics = all1.filter(g => g.cover).map(g => g.id); if (save1.length) touched();
     }
@@ -842,6 +843,7 @@ const restore = async text => {
   const isObj = x => x && typeof x === 'object', ni = b.items.filter(isObj).map(cleanItem), np = arr(b.pics).filter(p => isObj(p) && pic(p.data)).map(p => ({ id: key(p.id), data: p.data }));
   if (!await confirmBox(`Add ${ni.length} things from this backup? Where something is already here, the newer version is kept.`, 'Restore')) return;
   const take = ni.filter(n => { const o = items.find(i => i.id === n.id); return !o || n.updated > o.updated; });
+  if (take.some(n => n.ps && skips.some(x => x.id === n.ps.id))) { skips = skips.filter(x => !take.some(n => n.ps?.id === x.id)); await saveSkips(); } // a deleted PlayStation game you restore stays
   await put('pics', np); await put('items', take);
   for (const n of take) { const x = items.findIndex(i => i.id === n.id); x < 0 ? items.push(n) : items[x] = n; }
   for (const c of arr(b.cols).filter(isObj).map(cleanCol)) { const o = cols.find(x => x.id === c.id); if (o) o.ids = [...new Set([...o.ids, ...c.ids])]; else cols.push(c); }
