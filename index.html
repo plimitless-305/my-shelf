@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>My Shelf</title>
 <meta name="claude:search" content="A private tracker for games, shows, movies, anime, books and anything else. Titles and artwork fill in from public catalogs; status, ratings, journal, sessions, lists, a planner and yearly recaps stay on your own devices. Also a media log, watchlist or backlog tracker.">
-<!-- The browser enforces this line: the page may contact only the title and artwork catalogs named here, plus GitHub when you turn on sync or PlayStation updates, which use your own private repository. Nothing else. -->
+<!-- The browser enforces this line: the page may contact only the title and artwork catalogs named here, plus GitHub when you connect your own PlayStation or Brick updates, or turn on sync. Nothing else. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://en.wikipedia.org https://upload.wikimedia.org https://api.tvmaze.com https://static.tvmaze.com https://graphql.anilist.co https://s4.anilist.co https://openlibrary.org https://covers.openlibrary.org https://archive.org https://*.us.archive.org; manifest-src 'self'; worker-src 'self'; connect-src https://api.github.com https://en.wikipedia.org https://upload.wikimedia.org https://api.tvmaze.com https://static.tvmaze.com https://graphql.anilist.co https://s4.anilist.co https://openlibrary.org https://covers.openlibrary.org https://archive.org https://*.us.archive.org; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -179,6 +179,7 @@ nav .add{transform:none!important;border-radius:50%!important;background:linear-
 button{transition:scale .25s cubic-bezier(.2,1.6,.4,1)}button:active{scale:.95}.bx:active,.flow button:active{scale:1}
 #sheet,#ask{transition:translate .42s cubic-bezier(.2,.95,.25,1),opacity .25s,overlay .42s allow-discrete,display .42s allow-discrete}#sheet:not([open]){translate:0 100%}#ask:not([open]){opacity:0;translate:0 24px}@starting-style{#sheet[open]{translate:0 100%}#sheet.still[open]{translate:0;opacity:0}#ask[open]{opacity:0;translate:0 24px}}
 .cup{width:20px;height:20px;flex:none;fill:currentColor}.cups{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 6px;font-weight:650}.cups span{display:flex;align-items:center;gap:6px}.won{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-bottom:1.5px solid var(--line);overflow-wrap:anywhere}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}.three span{font-size:14px;color:var(--soft)}.three b{display:block;font-size:30px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}.psn h3 .sub{font-weight:500}
+.bkcups{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:22px 10px}.bkcups>div{display:grid;justify-items:center;text-align:center;align-content:start;line-height:1.25;gap:3px}.bkcup{width:78px;height:104px;margin-bottom:7px;display:block}.bkcups.few{grid-template-columns:repeat(4,minmax(0,1fr))}.bkcups.few .bkcup{width:52px;height:70px}.bkcups.few b{font-size:12.5px;max-width:100%;overflow-wrap:anywhere}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.week button{display:grid;gap:7px;align-content:start;text-align:center;font-size:13px;font-weight:650;color:var(--soft);min-height:80px}.week i{display:block;aspect-ratio:2/3;border-radius:6px;background:var(--tint)}.week .now-day{color:var(--hot)}.week .now-day i{box-shadow:inset 0 0 0 2px var(--hot)}.week .ring{display:none}.week .cv,.week .cv.sq,.week .cv.gm{aspect-ratio:2/3}
 .enter>*{animation:rise .45s cubic-bezier(.2,.9,.25,1) backwards}.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(4){animation-delay:.15s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -285,7 +286,8 @@ const arr = v => Array.isArray(v) ? v : [];
 const stamp = v => typeof v === 'string' && !isNaN(Date.parse(v)) ? v : new Date().toISOString();
 const iso = v => typeof v === 'string' && !isNaN(Date.parse(v)) ? v : '', four = v => [0, 1, 2, 3].map(n => num(arr(v)[n]));
 const cleanPs = p => p && typeof p === 'object' && typeof p.id === 'string' ? { id: str(p.id, 60), on: arr(p.on).map(x => str(x, 12)).filter(Boolean), secs: num(p.secs), plays: num(p.plays), first: iso(p.first), last: iso(p.last), n: num(p.n), ns: num(p.ns), t: p.t && typeof p.t === 'object' ? { all: four(p.t.all), won: four(p.t.won), done: num(p.t.done), list: arr(p.t.list).slice(0, 3000).map(x => ({ n: str(x?.n, 200), k: Math.min(3, num(x?.k)), d: iso(x?.d), r: num(x?.r) })) } : null } : null;
-const cleanItem = o => ({ id: key(o.id), kind: str(o.kind, 40) || 'other', title: str(o.title) || 'Untitled', by: str(o.by), year: num(o.year) || '', status: STAT.includes(o.status) ? o.status : 'want', rating: Math.min(10, Math.round(num(o.rating))), cover: pic(o.cover), pics: arr(o.pics).map(key), tags: arr(o.tags).map(t => str(t, 60)).filter(Boolean), started: date(o.started), finished: date(o.finished), at: num(o.at), of: num(o.of), seasons: arr(o.seasons).map(s => ({ name: str(s?.name, 80), eps: num(s?.eps), seen: num(s?.seen) })), again: num(o.again), notes: str(o.notes, 1e6), log: arr(o.log).map(l => ({ id: key(l?.id), date: date(l?.date) || today(), text: str(l?.text, 1e6), mins: num(l?.mins) })), tone: /^#[0-9a-f]{6}$/.test(o.tone) ? o.tone : '', fav: !!o.fav, pin: !!o.pin, sticky: str(o.sticky, 200), about: str(o.about, 5000), genres: arr(o.genres).map(t => str(t, 60)).filter(Boolean), src: str(o.src, 80), due: date(o.due), dueWhat: str(o.dueWhat, 200), x: Object.fromEntries(Object.entries(o.x && typeof o.x === 'object' ? o.x : {}).map(([k, v]) => [k, str(String(v), 2000)])), ex: !!o.ex, tried: date(o.tried), tries: num(o.tries), was: o.was && typeof o.was === 'object' && date(o.was.on) ? { on: o.was.on, at: num(o.was.at), seen: arr(o.was.seen).map(num), started: date(o.was.started), finished: date(o.was.finished) } : null, ps: cleanPs(o.ps), created: stamp(o.created), updated: stamp(o.updated) });
+const cleanBk = v => { const l = Object.entries(v && typeof v === 'object' ? v : {}).filter(([h, b]) => /^[0-9a-z]{2,16}$/.test(h) && b && typeof b === 'object').slice(0, 20); return l.length ? Object.fromEntries(l.map(([h, b]) => [h, { f: str(b.f), d: Object.fromEntries(Object.entries(b.d && typeof b.d === 'object' ? b.d : {}).filter(([k, x]) => /^(e|\d{1,5})$/.test(k) && Array.isArray(x)).map(([k, x]) => [k, [num(x[0]), str(x[1], 400)]])), r: Math.min(10, num(b.r)), s: STAT.includes(b.s) ? b.s : '' }])) : null; }; // what the Brick last wrote, per game file
+const cleanItem = o => ({ id: key(o.id), kind: str(o.kind, 40) || 'other', title: str(o.title) || 'Untitled', by: str(o.by), year: num(o.year) || '', status: STAT.includes(o.status) ? o.status : 'want', rating: Math.min(10, Math.round(num(o.rating))), cover: pic(o.cover), pics: arr(o.pics).map(key), tags: arr(o.tags).map(t => str(t, 60)).filter(Boolean), started: date(o.started), finished: date(o.finished), at: num(o.at), of: num(o.of), seasons: arr(o.seasons).map(s => ({ name: str(s?.name, 80), eps: num(s?.eps), seen: num(s?.seen) })), again: num(o.again), notes: str(o.notes, 1e6), log: arr(o.log).map(l => ({ id: key(l?.id), date: date(l?.date) || today(), text: str(l?.text, 1e6), mins: num(l?.mins) })), tone: /^#[0-9a-f]{6}$/.test(o.tone) ? o.tone : '', fav: !!o.fav, pin: !!o.pin, sticky: str(o.sticky, 200), about: str(o.about, 5000), genres: arr(o.genres).map(t => str(t, 60)).filter(Boolean), src: str(o.src, 80), due: date(o.due), dueWhat: str(o.dueWhat, 200), x: Object.fromEntries(Object.entries(o.x && typeof o.x === 'object' ? o.x : {}).map(([k, v]) => [k, str(String(v), 2000)])), ex: !!o.ex, tried: date(o.tried), tries: num(o.tries), was: o.was && typeof o.was === 'object' && date(o.was.on) ? { on: o.was.on, at: num(o.was.at), seen: arr(o.was.seen).map(num), started: date(o.was.started), finished: date(o.was.finished) } : null, ps: cleanPs(o.ps), bk: cleanBk(o.bk), created: stamp(o.created), updated: stamp(o.updated) });
 const cleanCol = c => ({ id: key(c.id), name: str(c.name, 120) || 'Untitled', about: str(c.about, 2000), view: ['shelf', 'grid', 'list', 'timeline'].includes(c.view) ? c.view : 'shelf', sort: c.sort === 'manual' || SORT[c.sort] ? c.sort : 'manual', ids: arr(c.ids).filter(x => typeof x === 'string'), ex: !!c.ex, pin: !!c.pin, cover: pic(c.cover), rule: c.rule && typeof c.rule === 'object' ? { kind: str(c.rule.kind, 40), status: STAT.includes(c.rule.status) ? c.rule.status : '', rating: num(c.rule.rating), tag: str(c.rule.tag, 60) } : null });
 const cleanPlan = p => ({ id: key(p.id), title: str(p.title) || 'Plan', date: date(p.date), note: str(p.note, 1e5), cost: num(p.cost), item: str(p.item, 40), done: !!p.done });
 const cleanField = f => ({ id: key(f.id), name: str(f.name, 60) || 'Detail', type: ['text', 'number', 'date'].includes(f.type) ? f.type : 'text' });
@@ -302,7 +304,7 @@ const saveCols = () => { touched(); return put('meta', { id: 'cols', v: cols });
 const savePlans = () => { touched(); return put('meta', { id: 'plans', v: plans }); };
 const saveFields = () => put('meta', { id: 'fields', v: fields });
 const saveKinds = () => put('meta', { id: 'kinds', v: kinds });
-let skips = []; const cleanSkip = x => ({ id: key(x.id) }), saveSkips = () => put('meta', { id: 'skips', v: skips }); // PlayStation games you deleted, so no device adds them again
+let skips = []; const cleanSkip = x => ({ id: key(x.id) }), saveSkips = () => put('meta', { id: 'skips', v: skips }); // PlayStation and Brick (bk-) games you deleted, so no device adds them again
 let days = {}; // which things you touched on which day, for the week strip
 const touch = i => { const l = days[today()] ??= []; if (l.at(-1) !== i.id) { days[today()] = [...l.filter(x => x !== i.id), i.id]; for (const d of Object.keys(days).sort().slice(0, -400)) delete days[d]; put('meta', { id: 'days', v: days }); } };
 const savePrefs = () => put('meta', prefs);
@@ -401,7 +403,7 @@ const psTrouble = () => { const p = prefs.ps; if (!p) return ''; const link = (t
   if (p.state === 'blocked') return `<span>PlayStation is refusing the updates. Everything already here is safe.</span>`;
   if (p.state === 'ok' && p.checked && Date.now() - Date.parse(p.checked) > 3 * 864e5) return `<span>PlayStation hasn't been checked since ${day(psDay(p.checked))}.</span>${link('See why', PSWEB + '/actions')}`; return ''; };
 const psNote = () => { const t = psTrouble(); return t ? `<div class="note">${t}</div>` : ''; };
-const psSettings = () => { const p = prefs.ps, n = items.filter(i => i.ps).length; return `<section><div class="hd"><h2>PlayStation</h2></div>${p ? `${psNote()}<p style="margin:0 0 12px">${p.state === 'waiting' || !p.state ? 'Connected. Waiting for the first check of your PlayStation account.' : `Connected, with ${n} ${n === 1 ? 'game' : 'games'}. Your account is checked twice a day${p.left ? '. Older trophies are still arriving' : ''}.`}</p><div class="row"><button class="btn main" data-a="pscheck">Get the latest</button>${skips.length ? `<button class="btn" data-a="psback">Bring back deleted games (${skips.length})</button>` : ''}<button class="btn" data-a="psoff">Disconnect</button></div>` : `<p style="margin-bottom:12px">Bring in your games, play time and trophies, and keep them up to date. They come from your own private GitHub repository. This only reads them; it sends nothing about your shelf.</p><button class="btn" data-a="pson">Connect PlayStation</button>`}</section>`; };
+const psSettings = () => { const p = prefs.ps, n = items.filter(i => i.ps).length; return `<section><div class="hd"><h2>PlayStation</h2></div>${p ? `${psNote()}<p style="margin:0 0 12px">${p.state === 'waiting' || !p.state ? 'Connected. Waiting for the first check of your PlayStation account.' : `Connected, with ${n} ${n === 1 ? 'game' : 'games'}. Your account is checked twice a day${p.left ? '. Older trophies are still arriving' : ''}.`}</p><div class="row"><button class="btn main" data-a="pscheck">Get the latest</button>${skips.length > bkLeft() ? `<button class="btn" data-a="psback">Bring back deleted games (${skips.length - bkLeft()})</button>` : ''}<button class="btn" data-a="psoff">Disconnect</button></div>` : `<p style="margin-bottom:12px">Bring in your games, play time and trophies, and keep them up to date. They come from your own private GitHub repository. This only reads them; it sends nothing about your shelf.</p><button class="btn" data-a="pson">Connect PlayStation</button>`}</section>`; };
 let psBusy = false, psLast = 0;
 const psGet = async (f, token) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 30000); try { const r = await fetch(PSREPO + f, { signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status }); return f.startsWith('covers/') ? await r.blob() : await r.json(); } finally { clearTimeout(t); } };
 /* Puts one PlayStation game onto its item. Status, dates, notes and ratings you set are left alone. Returns false when nothing is new. */
@@ -470,6 +472,157 @@ const psOn = async () => {
   if (lockRec && !KEY) return; prefs.gh = token; prefs.ps = { v: prefs.ps?.v ?? -1, pics: arr(prefs.ps?.pics), state: prefs.ps?.state || '', checked: prefs.ps?.checked || '', left: 0, bad: '' }; await savePrefs(); render(); psBusy = false; await psSync(true);
 };
 const psOff = async () => { if (!await confirmBox('Disconnect PlayStation? Games, sessions and trophies already here stay. The twice-daily check keeps running on GitHub until you turn it off there.', 'Disconnect')) return; delete prefs.ps; await savePrefs(); render(); };
+
+/* ---------- TrimUI Brick ----------
+   The Brick leaves one encrypted file, a full copy of its play diary, in its own private GitHub repository. This only reads that file, with a key that exists on the Brick and on your own devices.
+   One rule for everything: the Brick may only change what the Brick itself wrote. What you wrote, changed or deleted stays that way. */
+const BKREPO = 'plimitless-305/my-shelf-brick', BKFILE = 'brick.bin', BKWEB = 'https://github.com/' + BKREPO;
+const bkDay = n => new Date(Date.UTC(2026, 0, 1) + n * 864e5).toISOString().slice(0, 10), own = (o, k) => Object.hasOwn(o, k) ? o[k] : undefined;
+const MOOD = { loved: 'Loved it', fun: 'Fun', calm: 'Calm', tough: 'Tough', rage: 'Rage' }, LINE = { boss: 'Beat a boss', secret: 'Found a secret', stuck: 'Got stuck', music: 'Great music', area: 'New area', again: 'One more try', record: 'New record', close: 'So close', story: 'Great story' };
+const fileKey = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (const c of U8(s)) { a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
+const tidyName = s => { const t = s.replace(/[([][^)\]]*[)\]]/g, ' ').replace(/_/g, ' ').replace(/\s+/g, ' ').trim(), m = /^(.+?), (The|A|An)\b(.*)$/.exec(t); return ((m ? `${m[2]} ${m[1]}${m[3]}` : t).replace(/ - /g, ': ') || s).slice(0, 300); };
+/* The Brick's own text, as in its Send to phone code. null when it isn't one. Everything in it is checked: it comes from outside. */
+const readBrick = text => {
+  const m = /^brick1~(\d{1,3})\.(\d{1,3})\.(\d{1,5})\.(\d{1,5})(?:~(\S*))?\s*$/.exec(text); if (!m) return null;
+  const to = +m[4], games = new Map(), won = {};
+  for (const b of (m[5] || '').split('~')) {
+    if (b.startsWith('t.')) { const t = b.split('.').slice(1); for (let n = 0; n + 1 < t.length; n += 2) if (/^[a-z]{1,20}$/.test(t[n]) && /^(\d{1,5}|-)$/.test(t[n + 1])) won[t[n]] = t[n + 1] === '-' ? '' : bkDay(+t[n + 1]); continue; }
+    const [g, tag, name, ...rest] = b.split('!'); if (g !== 'g' || !/^\w{1,12}$/.test(tag) || !name) continue;
+    let file; try { file = decodeURIComponent(name.replace(/\+/g, ' ')).slice(0, 200); } catch { continue; }
+    const f = `${tag}/${file}`, x = games.get(f) || { f, tag, h: fileKey(f), title: tidyName(file), days: [], rating: 0, status: '' };
+    for (const q of rest) {
+      const v = q.split('.');
+      if (v[0] === 'r') x.rating = Math.min(10, Math.round(num(v[1])));
+      else if (v[0] === 's') x.status = STAT.includes(v[1]) ? v[1] : '';
+      else { const e = v[0] === 'e' && v.shift(), mins = Math.round(num(v[1])); if (!/^\d{1,5}$/.test(v[0]) || mins < 1 || mins > (e ? 1e6 : 1440)) continue;
+        const l = (v[3] || '').split('-').map(k => own(LINE, k)).filter(Boolean).join(', ').toLowerCase(), k = e ? 'e' : String(+v[0]); if (x.days.some(d => d.k === k)) continue;
+        x.days.push({ k, date: bkDay(+v[0]), mins, text: e ? 'Before the Brick kept a diary' : [own(MOOD, v[2]), l && l[0].toUpperCase() + l.slice(1)].filter(Boolean).map(t => t + '.').join(' ') }); }
+    }
+    if (x.days.length) games.set(f, x);
+  }
+  return { to: bkDay(to), games: [...games.values()], won };
+};
+/* Puts one Brick game onto its item. i.bk remembers what the Brick last wrote, so only what is new is added. Returns false when nothing is new. */
+const bkApply = (i, g, isNew) => {
+  const was = JSON.stringify([i.bk, i.log, i.status, i.rating, i.started, i.x.console]), o = i.bk?.[g.h], b = { f: g.f, d: { ...o?.d }, r: o?.r || 0, s: o?.s || '' }, all1 = g.days.map(d => d.date).sort();
+  for (const d of g.days) {
+    const id = `brick-${d.k}-${g.h}`, e = i.log.find(l => l.id === id), had = b.d[d.k];
+    if (!had) { if (!e) { const n = i.log.findIndex(l => l.date > d.date); i.log.splice(n < 0 ? i.log.length : n, 0, { id, date: d.date, text: d.text, mins: d.mins }); } b.d[d.k] = e ? [e.mins, e.text] : [d.mins, d.text]; continue; }
+    if (!e || d.mins < had[0]) continue; // you deleted that day
+    const now = [...had]; if (e.mins === had[0]) e.mins = now[0] = d.mins; if (e.text === had[1]) e.text = now[1] = d.text; b.d[d.k] = now;
+  }
+  if (g.rating && (b.r ? i.rating === b.r : !i.rating)) i.rating = b.r = g.rating;
+  i.started ||= all1[0];
+  if (!conOf(i)) i.x.console = 'brick';
+  const want = g.status || (b.s ? '' : Date.now() - Date.parse(all1.at(-1)) < 30 * 864e5 ? 'doing' : 'paused');
+  if (isNew) { if (want === 'done') i.finished ||= all1.at(-1); if (want !== i.status) setStatus(i, want); }
+  else if (g.status && b.s && i.status === b.s && g.status !== b.s) { if (g.status === 'done') i.finished ||= all1.at(-1); setStatus(i, g.status); }
+  else if (i.status === 'want') setStatus(i, 'doing');
+  if (g.status || !b.s) b.s = g.status || i.status;
+  i.bk = { ...i.bk, [g.h]: b };
+  return JSON.stringify([i.bk, i.log, i.status, i.rating, i.started, i.x.console]) !== was;
+};
+let bkNow = null, bkBusy = false, bkLast = 0; // bkNow: the diary as last read
+const bkSkip = h => 'bk-' + h, bkOf = h => items.find(i => i.bk && Object.hasOwn(i.bk, h)), bkGames = () => items.filter(i => i.kind === 'game' && !i.ex);
+/* Where a game from the Brick belongs: an item, null for a new one, or a list to ask you about when it isn't certain */
+const bkPlace = g => {
+  const l = bkGames(), exact = l.filter(i => plain(i.title) === plain(g.title)), near = l.filter(i => same(i.title, g.title));
+  if (!near.length) return null; const i = exact[0], c = i && conOf(i);
+  return exact.length === 1 && near.length === 1 && (!c || c.id === 'brick') && !i.ps && (!i.bk || Object.values(i.bk).every(b => b.f.split('/')[0] === g.tag)) ? i : [...new Set([...exact, ...near])];
+};
+const bkAsk = () => { if (!bkNow) return []; const skip = new Set(skips.map(x => x.id)); return bkNow.games.filter(g => !skip.has(bkSkip(g.h)) && !bkOf(g.h) && Array.isArray(bkPlace(g))); };
+const bkMake = g => cleanItem({ id: items.some(i => i.id === bkSkip(g.h)) ? '' : bkSkip(g.h), kind: 'game', title: g.title });
+const bkTake = async () => { // everything that is certain; the rest waits for bkMatch
+  const skip = new Set(skips.map(x => x.id)), save1 = [], fresh = []; let n = 0;
+  for (const g of bkNow.games) {
+    if (skip.has(bkSkip(g.h))) continue; let i = bkOf(g.h) || bkPlace(g), isNew = false; if (Array.isArray(i)) continue;
+    if (!i) { i = bkMake(g); isNew = true; }
+    if (!bkApply(i, g, isNew)) continue; i.updated = new Date(Date.now() - n++ * 1000).toISOString(); if (isNew) { items.push(i); fresh.push(i); } if (!save1.includes(i)) save1.push(i);
+  }
+  if (save1.length) { await put('items', save1); if (!lockRec || KEY) touched(); }
+  return { save1, fresh };
+};
+const bkGet = async (path, token, bytes) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 30000); try { const r = await fetch(`https://api.github.com/repos/${path}`, { signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: `application/vnd.github${bytes ? '.raw' : ''}+json` } }); if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status }); return bytes ? new Uint8Array(await r.arrayBuffer()) : await r.json(); } finally { clearTimeout(t); } };
+/* The file: BRK1, a 12-byte nonce, then AES-256-GCM ciphertext and tag, bound to the word brick1 */
+const bkOpen = async (u, k) => {
+  if (u.length < 33 || u.length > 8e6 || new TextDecoder().decode(u.subarray(0, 4)) !== 'BRK1') throw Object.assign(new Error('not a Brick file'), { status: 'file' });
+  try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(4, 16), additionalData: U8('brick1') }, await crypto.subtle.importKey('raw', unb(k), 'AES-GCM', false, ['decrypt']), u.subarray(16))); } catch { throw Object.assign(new Error('locked'), { status: 'pair' }); }
+};
+const bkSync = async loud => {
+  const mine = prefs, p = mine.bk; if (!p || !prefs.gh || bkBusy || (lockRec && !KEY)) return; if (!loud && Date.now() - bkLast < 6e4) return;
+  const gone = () => prefs !== mine || prefs.bk !== p || (lockRec && !KEY);
+  const redraw = () => { if (!ed && !ask.open && !busyTyping() && !calmDown()) { if (sheet.open) { if (openId) refresh(); } else render(); } };
+  const bad = async b => { if (p.bad !== b) { p.bad = b; await savePrefs(); redraw(); } };
+  bkBusy = true; bkLast = Date.now(); if (loud) toast('Checking your Brick…');
+  try {
+    const text = await bkOpen(await bkGet(`${BKREPO}/contents/${BKFILE}`, prefs.gh, true), p.k); if (gone()) return;
+    const c = readBrick(text); if (!c) throw Object.assign(new Error('unreadable'), { status: 'file' });
+    if (sy) { await syncNow(); for (let n = 0; syBusy && n < 60 && !gone(); n++) await new Promise(r => setTimeout(r, 500)); if (gone()) return; } // first learn what your other device added or deleted
+    const first = !bkNow; bkNow = c; const { save1, fresh } = await bkTake(); if (gone()) return;
+    const was = JSON.stringify(p); Object.assign(p, { bad: '', to: c.to, won: { ...p.won, ...c.won } }); if (JSON.stringify(p) !== was) await savePrefs(); if (gone()) return;
+    if (save1.length || first || JSON.stringify(p) !== was) redraw();
+    const q = bkAsk().length; if (loud) toast(q ? `${q} ${q === 1 ? 'game needs' : 'games need'} your answer. See Home.` : fresh.length ? `Added ${fresh.length} ${fresh.length === 1 ? 'game' : 'games'} from your Brick` : save1.length ? `Updated ${save1.length} ${save1.length === 1 ? 'game' : 'games'}` : 'Up to date with your Brick');
+    if (fresh.length) autoFill(fresh.filter(i => !i.cover), true);
+  } catch (e) {
+    if (gone()) return;
+    if (e.status === 404) { // nothing sent yet, or the key can't see the repository
+      let see = true; try { await bkGet(BKREPO, prefs.gh); } catch (x) { if (gone()) return; see = ![401, 403, 404].includes(x.status); } if (gone()) return;
+      await bad(see ? 'wait' : 'token'); if (loud) toast(see ? "Your Brick hasn't sent anything yet." : "Your GitHub key can't open my-shelf-brick.");
+    } else if ([401, 403].includes(e.status)) { await bad('token'); if (loud) toast("Your GitHub key can't open my-shelf-brick."); }
+    else if (['pair', 'file'].includes(e.status)) { await bad(e.status); if (loud) toast("Your Brick's file couldn't be opened. See the note."); }
+    else if (loud) toast("Couldn't reach GitHub. Try again later.");
+  } finally { bkBusy = false; }
+};
+const bkMatch = async () => {
+  const l = bkAsk(); if (!l.length) return; const mine = [...bkGames()].sort(SORT.title[1]);
+  const pick = await box(`<h2>Which games are these?</h2><p>Your Brick's file names don't match your shelf exactly.</p><div style="max-height:50dvh;overflow:auto">${l.map((g, n) => { const near = bkPlace(g), id = i => near.includes(i); return `<div style="padding:12px 0;border-bottom:1.5px solid var(--line)"><b>${esc(g.title)}</b><br><span class="sub">${hrs(g.days.reduce((a, d) => a + d.mins, 0))} on your Brick</span><label class="vh" for="bk-${n}">Where ${esc(g.title)} goes</label><select id="bk-${n}" style="margin-top:8px">${[['', 'Decide later'], ['new', 'Add as a new game'], ['skip', 'Leave it out'], ...[...near, ...mine.filter(i => !id(i))].map(i => [i.id, `Same as ${i.title}${conOf(i) ? ` (${conOf(i).tag})` : ''}`])].map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></div>`; }).join('')}</div><div class="row"><button class="btn main" data-a="bkyes" data-n="${l.length}">Save</button><button class="btn" data-a="no">Cancel</button></div>`);
+  if (!pick || (lockRec && !KEY)) return; const save1 = [], fresh = []; let left = false;
+  l.forEach((g, n) => {
+    if (!pick[n] || bkOf(g.h)) return; if (pick[n] === 'skip') { if (!skips.some(x => x.id === bkSkip(g.h))) skips.push(cleanSkip({ id: bkSkip(g.h) })); left = true; return; }
+    const isNew = pick[n] === 'new', i = isNew ? bkMake(g) : items.find(x => x.id === pick[n]); if (!i) return; bkApply(i, g, isNew); i.updated = new Date().toISOString(); if (isNew) { items.push(i); fresh.push(i); } if (!save1.includes(i)) save1.push(i);
+  });
+  if (left) await saveSkips(); if (save1.length) await put('items', save1); if (lockRec && !KEY) return; if (save1.length) touched(); refresh(); toast('Saved'); if (fresh.length) autoFill(fresh, true);
+};
+const bkPrune = async () => { // another device deleted these, and nothing here is yours
+  if (ed || ask.open) return; const skip = new Set(skips.map(x => x.id)), l = items.filter(i => i.bk && !i.ps && i.id !== openId && Object.keys(i.bk).every(h => skip.has(bkSkip(h))) && !(i.notes || i.sticky || i.fav || i.pin || i.pics.length || i.tags.length || i.due || i.rating && !Object.values(i.bk).some(b => b.r === i.rating) || i.log.some(x => { const m = /^brick-(e|\d+)-(\w+)$/.exec(x.id), d = m && i.bk[m[2]]?.d[m[1]]; return !d || d[0] !== x.mins || d[1] !== x.text; }) || cols.some(c => c.ids.includes(i.id)))).map(i => i.id);
+  if (l.length) { items = items.filter(i => !l.includes(i.id)); await del('items', l); show1(); }
+};
+/* Pairing makes the key here and puts it, with the Brick's own GitHub key, in a small file for the Brick's card. The Brick's GitHub key isn't kept on this device. */
+const bkPair = async () => {
+  if (!crypto.subtle) return toast("This browser can't open encrypted files.");
+  if (prefs.bk && !await confirmBox('Make a new pairing file? The one on your Brick stops working until you replace it.', 'Make a new one')) return;
+  if (!prefs.gh) { const r = await box(`<h2>Your GitHub key</h2><p>Paste the key this app uses. It needs access to my-shelf-brick. It's kept on this device${lockRec ? ', encrypted with your passcode' : ''}.</p><label>This app's GitHub key<input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>${YN('Next')}`); if (!r) return; const t = r.gt.replace(/\s/g, ''); if (!/^[\w-]{20,300}$/.test(t)) return toast("That doesn't look like a GitHub key."); prefs.gh = t; await savePrefs(); }
+  const r = await box(`<h2>Pair your Brick</h2><p>Paste a second GitHub key, made only for the Brick. It should open my-shelf-brick and nothing else, so a lost Brick can't reach your shelf.</p><label>The Brick's GitHub key<input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>${YN('Next')}`); if (!r) return;
+  const t = r.gt.replace(/\s/g, ''); if (!/^[\w-]{20,300}$/.test(t)) return toast("That doesn't look like a GitHub key."); if (t === prefs.gh) return toast('Use a different key for the Brick, not the one this app uses.');
+  toast('Checking both keys…');
+  try {
+    let repo; try { repo = await bkGet(BKREPO, prefs.gh); } catch (e) { if ([401, 403, 404].includes(e.status)) return toast("This app's key can't open my-shelf-brick. Add that repository to the key on GitHub."); throw e; }
+    if (!repo.private) return toast('my-shelf-brick is public. Make it private first.');
+    try { await bkGet(BKREPO, t); } catch (e) { if ([401, 403, 404].includes(e.status)) return toast("The Brick's key can't open my-shelf-brick."); throw e; }
+    let wide = true; try { await bkGet(SYREPO, t); } catch (e) { if (![403, 404].includes(e.status)) throw e; wide = false; } if (wide) return toast("The Brick's key opens your other private repository too. Make one for my-shelf-brick only.");
+  } catch { return toast("Couldn't reach GitHub. Try again later."); }
+  hideToast(); if (lockRec && !KEY) return; const k = rnd(32);
+  prefs.bk = { k: b64(k), at: new Date().toISOString(), bad: 'wait', to: prefs.bk?.to || '', won: prefs.bk?.won || {} }; if (prefs.cons && !prefs.cons.includes('brick')) prefs.cons = [...prefs.cons, 'brick']; await savePrefs(); syncSoon(); render();
+  await saveFile(`repo=${BKREPO}\ntoken=${t}\nkey=${hex(k)}\n`, 'my-shelf-pair.txt', 'text/plain', false, "Put this file on your Brick's card", 'It works like a password for the Brick: copy it to the card, then delete it everywhere else.');
+};
+const bkOff = async () => { if (!await confirmBox('Disconnect your Brick? Games, sessions and trophies already here stay' + (sy ? ', and your other device disconnects too.' : '.'), 'Disconnect')) return; delete prefs.bk; bkNow = null; await savePrefs(); syncSoon(); render(); };
+const bkTrouble = () => { const p = prefs.bk; if (!p) return ''; const go = '<button class="btn ink" data-a="bkpair">Make a new file</button>';
+  return p.bad === 'token' ? `<span>This app's GitHub key can't open my-shelf-brick. It may have expired, or that repository isn't added to it.</span><a class="btn ink" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">Open your keys</a>` : p.bad === 'pair' ? `<span>Your Brick is using an old pairing file.</span>${go}` : p.bad === 'file' ? "<span>Your Brick sent something this app can't read. Update both, then try again.</span>" : ''; };
+const bkNote = () => { const t = bkTrouble(), q = bkAsk().length; return (t ? `<div class="note">${t}</div>` : '') + (q ? `<div class="note"><span>${q} ${q === 1 ? 'game' : 'games'} from your Brick might already be on your shelf.</span><button class="btn ink" data-a="bkmatch">Choose</button></div>` : ''); };
+const bkLeft = () => skips.filter(x => x.id.startsWith('bk-')).length;
+const bkSettings = () => { const p = prefs.bk, n = items.filter(i => i.bk).length; return `<section><div class="hd"><h2>TrimUI Brick</h2></div>${p ? `${bkNote()}<p style="margin:12px 0">${p.to ? `Connected, with ${n} ${n === 1 ? 'game' : 'games'}. The latest day it sent is ${day(p.to)}.` : 'Paired. Waiting for your Brick to send for the first time.'}</p><div class="row"><button class="btn main" data-a="bkcheck">Get the latest</button>${bkLeft() ? `<button class="btn" data-a="bkback">Bring back games you left out (${bkLeft()})</button>` : ''}<button class="btn" data-a="bkpair">New pairing file</button><button class="btn" data-a="bkoff">Disconnect</button></div>` : `<p style="margin-bottom:12px">Bring in what you play on your Brick, with its trophies. The Brick encrypts everything before sending it to its own private GitHub repository, and only your devices can open it.</p><button class="btn" data-a="bkpair">Pair your Brick</button>`}</section>`; };
+const bkCard = i => { const l = i.log.filter(x => x.id.startsWith('brick-')).sort((a, b) => a.date.localeCompare(b.date)), d = l.filter(x => !x.id.startsWith('brick-e-')), m = l.reduce((a, x) => a + x.mins, 0); return l.length ? `<div class="psn"><h3>TrimUI Brick <span class="sub">${esc([...new Set(Object.values(i.bk).map(b => b.f.split('/')[0]))].join(', '))}</span></h3><div class="three"><span><b>${m < 60 ? m : Math.round(m / 6) / 10}</b>${m < 60 ? 'minutes' : 'hours'}</span>${d.length ? `<span><b>${d.length}</b>${d.length === 1 ? 'day played' : 'days played'}</span>` : ''}</div><dl><dt>First played</dt><dd>${day(l[0].date)}</dd><dt>Last played</dt><dd>${day(l.at(-1).date)}</dd></dl></div>` : ''; };
+/* Trophies from the Brick, in the same pixels as on its screen */
+const BKCUP = {"first":["First brick","Play your first game","clay","..###..###../..###..###../############/############/############/############/############"],"early":["Early bird","Play between 5 and 7 in the morning","clay",".....##...../.#...##...#./..#......#../....####..../...######.../##.######.##/##.######.##/...######.../############"],"weekend":["Weekender","Play 3 hours in one weekend","clay",".#.......#../.#.......#../############/#oooooooooo#/############/##w##w##ww##/############/##w##w##ww##/############/############"],"comeback":["Comeback","Return to a game after 30 days away","clay","...######.../..########../.##......##./.##......##./.........##./...#.....##./..##.....##./.########.##/..#######.#./...#....##.."],"streak":["Hot streak","Play 7 days in a row","gold","......#...../.....##...../....###..#../...####.##../..########../.#####w####./.####ww####./.###wwww###./.###wwww###./..##wwww##../...######..."],"long":["Long haul","Play 2 hours in one sitting","silver",".##########./..#oooooo#../..#wwwwww#../...#wwww#.../....#ww#..../....#ww#..../...#ooww#.../..#oowwoo#../..#wwwwww#../.##########."],"three":["Three of a kind","Play games on 3 consoles","clay",".####..####./.#oo#..#oo#./.#oo#..#oo#./.####..####./....####..../....#oo#..../....#oo#..../....####...."],"fifty":["Fifty hours","Play 50 hours in all","gold","...######.../..#oooooo#../.#oooowooo#./#ooooowoooo#/#ooooowoooo#/#ooooowwwoo#/#oooooooooo#/#oooooooooo#/.#oooooooo#./..#oooooo#../...######..."],"ten":["Ten hours","Play one game for 10 hours","silver",".##########./.#.######.#./.#.######.#./.##########./..########../...######.../....####..../.....##...../.....##...../....####...."],"same":["Same again","Play the same game 5 days in a row","silver",".##......##./####....####/#####..#####/############/##w#########/.##########./..########../...######.../....####..../.....##....."],"night":["Night owl","Play an hour after midnight","silver","....####..../..####....w./.####......./.###......../####....w.../####......../####......../.###......../.#####...##./..#########./....#####..."],"quick":["Quick change","Play 5 games in one day","clay","........#.../........##../###########./############/###########./........##../...##...#.../..##......../.###########/############/.###########"],"shelf":["Ten on the shelf","Play 10 different games","silver",".##........./.##.##....../.##.##.###../.##.##.###../.##.##.###../.##.##.###../.##.##.###../.##.##.###../############/############"],"unbreakable":["Unbreakable","Play 30 days in a row","gold","############/############/####w#######/###ww#######/##wwwwww####/####wwwwww##/.######ww##./.######w###./..########../....####..../.....##....."],"hundred":["Hundred hours","Play 100 hours in all","gold","#....##....#/#....##....#/##..####..##/############/############/##w##ww##w##/############/############/.##########."],"brick":["The Red Brick","Win every other trophy","brick","..##....##../..##....##../############/#wwwwwwwww##/#w#########./############/############/############/############/############"]}; // id: name, how, tier, picture // id: name, how, tier, picture
+const TIER = { clay: ['Clay', '#f0a07c', '#c9633f', '#7c3420'], silver: ['Silver', '#e3e9f3', '#b4c0d2', '#5f6c84'], gold: ['Gold', '#fff2a8', '#f2b52e', '#96600c'], brick: ['Red Brick', '#ff8d8d', '#e02a36', '#7d0d18'] };
+const bkCup = (k, off) => {
+  const [, , tier, art] = BKCUP[k], c = off ? ['', 'var(--line)', 'var(--line)', 'var(--soft)'] : TIER[tier], r = [...art.split('/'), '....####....', '...######...', '.##########.', '.#oooooooo#.', '.##########.'], at = (x, y) => (r[y]?.[x] || '.') !== '.';
+  let side = '', face = ''; r.forEach((q, y) => [...q].forEach((v, x) => { if (v === '.') return; const f = v === 'o' ? c[3] : v === 'w' ? off ? 'var(--bg)' : tier === 'silver' ? '#3d6bd6' : '#fffbe6' : !at(x, y - 1) || !at(x - 1, y) ? c[1] : !at(x, y + 1) || !at(x + 1, y) ? c[3] : c[2]; side += `M${x + .55} ${y}h1v1h-1z`; face += `<path style="fill:${f}" d="M${x} ${y}h1.03v1.03h-1.03z"/>`; }));
+  return `<svg class="bkcup" viewBox="0 0 12.6 ${r.length}" aria-hidden="true">${off ? '' : `<path style="fill:${c[3]}" d="${side}"/>`}${face}</svg>`;
+};
+const bkCups = () => { const w = prefs.bk?.won || {}; return Object.keys(w).filter(k => Object.hasOwn(BKCUP, k)).sort((a, b) => w[b].localeCompare(w[a])); };
+const cupTab = () => { const w = bkCups(), rest = Object.keys(BKCUP).filter(k => !w.includes(k)); return `<p><b class="big">${w.length}</b> <b>of ${Object.keys(BKCUP).length} Brick trophies</b></p>${w.length ? `<section class="bkcups">${w.map(k => `<div>${bkCup(k)}<b>${BKCUP[k][0]}</b><span class="sub">${TIER[BKCUP[k][2]][0]}${prefs.bk.won[k] ? ', ' + day(prefs.bk.won[k]) : ''}</span></div>`).join('')}</section>` : ''}${rest.length ? `<section><div class="hd"><h2>Still to win</h2></div><div class="bkcups">${rest.map(k => `<div>${bkCup(k, 1)}<b>${BKCUP[k][0]}</b><span class="sub">${BKCUP[k][1]}</span></div>`).join('')}</div></section>` : ''}`; };
+const cupStrip = () => { const w = bkCups(); return w.length ? `<section><div class="hd"><h2>Brick trophies</h2><button class="lnk" data-a="bkcups">All ${w.length} of ${Object.keys(BKCUP).length}</button></div><div class="bkcups few">${w.slice(0, 4).map(k => `<div>${bkCup(k)}<b>${BKCUP[k][0]}</b></div>`).join('')}</div></section>` : ''; };
 
 /* ---------- covers ---------- */
 const PAL = [['#ff5a36', '#2b0a02', '#ffc2b0'], ['#1f3bd1', '#ffffff', '#8fa2ff'], ['#ffc83d', '#2a1c00', '#ff7f50'], ['#12705c', '#ffffff', '#7fdcc0'], ['#ff9fc4', '#3a0720', '#d81f6a'], ['#4a1f8f', '#ffffff', '#c8a2ff'], ['#7fd0f5', '#062536', '#1668a8'], ['#a5162d', '#ffffff', '#ff9d8a']];
@@ -598,7 +751,7 @@ const nowCard = i => {
   const p = prog(i), u = K(i.kind).unit;
   const k = i.seasons.findIndex(x => !x.eps || x.seen < x.eps), up = k < 0 ? '' : `Next: ${i.seasons.length > 1 ? `season ${k + 1}, ` : ''}episode ${i.seasons[k].seen + 1}`;
   return `<article><button data-a="open" data-id="${i.id}" aria-label="Open ${esc(i.title)}">${cover(i)}</button><div><button class="t" data-a="open" data-id="${i.id}">${esc(i.title)}</button>
-  ${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}<div class="row" style="justify-content:space-between"><span class="sub">${up || `${p.at}${p.of ? ` of ${p.of}` : ''} ${esc(u)}`}</span><button class="btn ink" data-a="bump" data-id="${i.id}" aria-label="Add one to ${esc(i.title)}">+1</button></div></div></article>`;
+  ${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}<div class="row" style="justify-content:space-between"><span class="sub">${up || (!p.at && !p.of && spent(i) ? `${hrs(spent(i))} logged` : `${p.at}${p.of ? ` of ${p.of}` : ''} ${esc(u)}`)}</span><button class="btn ink" data-a="bump" data-id="${i.id}" aria-label="Add one to ${esc(i.title)}">+1</button></div></div></article>`;
 };
 let hero = '';
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -616,12 +769,12 @@ const home = () => {
   if (!db) h += `<div class="note"><b>This browser is blocking storage, so nothing you add will be kept after you close the page.</b></div>`;
   if (draft) h += `<div class="note"><span>You left <b>${esc(draft.title || 'an entry')}</b> unfinished.</span><span class="row"><button class="btn ink" data-a="resume">Continue</button><button class="btn" data-a="undraft">Discard</button></span></div>`;
   if (prefs.timer) { const i = items.find(x => x.id === prefs.timer.id); if (i) h += `<div class="note"><span>Timing <b>${esc(i.title)}</b> since ${new Date(prefs.timer.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span><button class="btn ink" data-a="stop">Stop</button></div>`; }
-  h += psNote();
+  h += psNote() + bkNote();
   h += syncNote();
   if (old) h += `<div class="note"><span>Your latest changes aren't backed up. A lost phone would lose them.</span><button class="btn ink" data-a="backup">Back up now</button></div>`;
   if (items.some(i => i.ex)) h += `<div class="note"><span>These are examples to look around with.</span><button class="btn" data-a="unexample">Remove examples</button></div>`;
   if (!items.length) return h + `<div class="empty"><h2>Your shelf is empty</h2><p>Pick what you want to add first. Titles and artwork fill in by themselves. Everything else you write stays on this device.</p><div class="row">${kinds.filter(k => k.on).map(k => `<button class="chip" style="background:var(--bg)" data-a="new" data-kind="${k.id}">${esc(k.one)}</button>`).join('')}</div><div class="row"><button class="btn main" data-a="bulk">Paste a whole list</button><button class="btn" style="background:var(--bg)" data-a="examples">Look around with examples</button></div></div></main>`;
-  h += weekStrip();
+  h += weekStrip() + cupStrip();
   if (doing.length) h += `<section><div class="hd"><h2>In progress</h2></div><div class="now">${doing.slice(0, 8).map(nowCard).join('')}</div></section>`;
   const bare = noCon().length; if (bare) h += `<div class="note"><span>${bare} ${bare === 1 ? 'game needs' : 'games need'} a console, so the case can match it.</span><button class="btn ink" data-a="consoles">Choose</button></div>`;
   const soon = upcoming().slice(0, 3); if (soon.length) h += `<section><div class="hd"><h2>Coming up</h2><button class="lnk" data-a="go" data-to="planner">Planner</button></div>${soon.map(planRow).join('')}</section>`;
@@ -658,7 +811,7 @@ const byKind = l => shown().map(k => [k.name, l.filter(i => K(i.kind) === k).len
 const genres = l => { const m = {}; for (const i of l) for (const g of new Set([...i.genres, ...i.tags])) m[g] = (m[g] || 0) + 1; return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8); };
 const logTab = () => {
   const e = items.flatMap(i => [...i.log.map(l => ({ d: l.date, i, l })), ...(i.finished && i.status === 'done' ? [{ d: i.finished, i }] : []), ...wonDays(i).map(([d, w]) => ({ d, i, w }))]).sort((a, b) => b.d.localeCompare(a.d)).slice(0, limit);
-  return e.length ? `<div class="list">${e.map(({ d, i, l, w }) => `<button data-a="open" data-id="${i.id}">${cover(i, 1)}<span><b>${esc(i.title)}</b><br><span class="sub">${w ? `${w.length === 1 ? 'Trophy' : `${w.length} trophies`}: ${esc(w.map(t => t.n).join(', ').slice(0, 140))}` : l ? esc(l.text.slice(0, 140)) || 'Session' : `Finished ${stars(i.rating)}`}${l?.mins ? ` (${hrs(l.mins)})` : ''}</span></span><span class="sub">${day(d)}</span></button>`).join('')}</div>` : '<div class="empty"><h2>Your logbook is empty</h2><p>Finished things, sessions, trophies and journal entries collect here.</p></div>';
+  return e.length ? `<div class="list">${e.map(({ d, i, l, w }) => `<button data-a="open" data-id="${i.id}">${cover(i, 1)}<span><b>${esc(i.title)}</b><br><span class="sub">${w ? `${w.length === 1 ? 'Trophy' : `${w.length} trophies`}: ${esc(w.map(t => t.n).join(', ').slice(0, 140))}` : l ? esc(l.text.slice(0, 140)) || (l.id.startsWith('brick-') ? 'Played on your Brick' : 'Session') : `Finished ${stars(i.rating)}`}${l?.mins ? ` (${hrs(l.mins)})` : ''}</span></span><span class="sub">${day(d)}</span></button>`).join('')}</div>` : '<div class="empty"><h2>Your logbook is empty</h2><p>Finished things, sessions, trophies and journal entries collect here.</p></div>';
 };
 const statTab = () => {
   const l = doneIn(year), p = doneIn(year - 1).length, t = minsIn(year), g = genres(l);
@@ -670,7 +823,7 @@ const recapTab = () => {
   const C = [[`Your ${year}`, `<span class="big">${l.length}</span>`, `${l.length === 1 ? 'thing' : 'things'} finished`], ['Your favorites', `<div class="grid">${l.slice(0, 6).map(i => cover(i, 1)).join('')}</div>`, esc(l[0].title) + ' came out on top'], ['What you reached for most', `<span class="big">${k[0][1]}</span>`, esc(k[0][0])], ['Your busiest month', `<h1>${esc(m[0])}</h1>`, `${m[1]} finished`], ...(g.length ? [['Genres and tags', `<ol>${g.slice(0, 5).map(x => `<li>${esc(x[0])}</li>`).join('')}</ol>`, 'your most common']] : []), ...(t ? [['Time you logged', `<h1>${hrs(t)}</h1>`, 'in sessions']] : []), ['First and last', `<div class="grid" style="grid-template-columns:1fr 1fr">${[w[0], w.at(-1)].map(i => cover(i, 1)).join('')}</div>`, `${esc(w[0].title)}, then ${esc(w.at(-1).title)}`]];
   return `<div class="story" tabindex="0" aria-label="Recap">${C.map((c, n) => `<div style="--d:${n * 47}"><h2>${c[0]}</h2>${c[1]}<b>${c[2]}</b></div>`).join('')}</div>`;
 };
-const logbook = () => head('Logbook', '', `<div class="chips">${[['log', 'Log'], ['stats', 'Stats'], ['recap', 'Recap']].map(t => `<button class="chip" data-a="tab" data-t="${t[0]}" aria-pressed="${tab === t[0]}">${t[1]}</button>`).join('')}</div>`) + `<main class="wrap">${tab === 'log' ? logTab() : `<div class="row"><button class="btn" data-a="yr" data-d="-1">${year - 1}</button><b>${year}</b><button class="btn" data-a="yr" data-d="1">${year + 1}</button></div>${tab === 'stats' ? statTab() : recapTab()}`}</main>`;
+const logbook = () => head('Logbook', '', `<div class="chips">${[['log', 'Log'], ['stats', 'Stats'], ['recap', 'Recap'], ...(prefs.bk ? [['won', 'Brick trophies']] : [])].map(t => `<button class="chip" data-a="tab" data-t="${t[0]}" aria-pressed="${tab === t[0]}">${t[1]}</button>`).join('')}</div>`) + `<main class="wrap">${tab === 'won' && prefs.bk ? cupTab() : tab === 'log' || tab === 'won' ? logTab() : `<div class="row"><button class="btn" data-a="yr" data-d="-1">${year - 1}</button><b>${year}</b><button class="btn" data-a="yr" data-d="1">${year + 1}</button></div>${tab === 'stats' ? statTab() : recapTab()}`}</main>`;
 const upcoming = () => [...items.filter(i => i.due && i.due >= today() && i.status !== 'dropped').map(i => ({ date: i.due, i, title: i.title, what: i.dueWhat || 'Reminder' })), ...plans.filter(p => !p.done && p.date >= today()).map(p => ({ date: p.date, p, title: p.title, what: items.find(i => i.id === p.item)?.title || '' }))].sort((a, b) => a.date.localeCompare(b.date));
 const planRow = u => { const d = Math.round((new Date(u.date) - new Date(today())) / 864e5); return `<div class="note" style="margin-bottom:8px"><span><b>${esc(u.title)}</b><br><span class="sub">${esc([u.what, day(u.date), u.p?.cost ? `Budget ${u.p.cost}` : ''].filter(Boolean).join(', '))}</span></span><span class="row"><b>${d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : `${d} days`}</b><button class="btn" style="background:var(--bg)" data-a="${u.p ? 'plan' : 'open'}" data-id="${(u.p || u.i).id}">Open</button></span></div>`; };
 const planner = () => { const u = upcoming(), rest = plans.filter(p => p.done || !p.date || p.date < today()); return head('Planner', 'Releases, next episodes and your own plans') + `<main class="wrap"><div class="row"><button class="btn main" data-a="plan">New plan</button>${prefs.offline ? '' : '<button class="btn" data-a="recheck">Check for new episodes</button>'}</div>${u.length ? `<section>${u.map(planRow).join('')}</section>` : '<div class="empty"><h2>Nothing coming up</h2><p>Next episodes appear here by themselves. You can also set a reminder date on anything.</p></div>'}${rest.length ? `<section><div class="hd"><h2>Ideas and past plans</h2></div><div class="list">${rest.map(p => `<button style="grid-template-columns:1fr auto" data-a="plan" data-id="${p.id}"><b>${esc(p.title)}</b><span class="sub">${p.done ? 'Done' : p.date ? day(p.date) : 'No date'}</span></button>`).join('')}</div></section>` : ''}</main>`; };
@@ -681,6 +834,7 @@ ${syncSettings()}
 <section><div class="hd"><h2>Passcode</h2></div><p style="margin-bottom:12px">${lockRec ? 'On. Everything stored here is encrypted, and the app locks after a minute away.' : 'Encrypts everything stored here and asks for the passcode each time you open the app. There is no way to recover a forgotten passcode.'}</p><div class="row"><button class="btn ${lockRec ? '' : 'main'}" data-a="passcode">${lockRec ? 'Change passcode' : 'Set a passcode'}</button>${lockRec ? '<button class="btn" data-a="locknow">Lock now</button><button class="btn" data-a="unpass">Turn off</button>' : ''}</div></section>
 <section><div class="hd"><h2>Title and artwork lookups</h2></div><label class="tick"><input type="checkbox" id="set-lookups"${prefs.offline ? '' : ' checked'}><span>Fill in titles, details and artwork automatically</span></label><p style="margin:6px 0 12px">Searches send only the title to TVmaze (shows), AniList (anime, manga), Open Library (books) or Wikipedia (everything else, and as a fallback). They can see that title and your internet address, like any website you visit. Artwork is then kept on this device. Your ratings, notes, status and lists are never sent.</p>${prefs.offline ? '' : `<button class="btn" data-a="refill">Fill in missing artwork (${items.filter(i => !i.cover).length})</button>`}</section>
 ${psSettings()}
+${bkSettings()}
 <section><div class="hd"><h2>Color</h2></div><div class="row">${HUES.map(([h, n]) => `<button class="sw" style="--s:${h}" data-a="hue" data-h="${h}" aria-label="${n}" aria-pressed="${(prefs.hue ?? 285) === h}"></button>`).join('')}</div><label style="margin-top:14px">Any color<input type="range" id="set-hue" min="0" max="359" value="${prefs.hue ?? 285}"></label></section>
 <section><div class="hd"><h2>Your own details</h2></div><p style="margin-bottom:8px">Extra fields that show on everything, such as Platform, Format or Recommended by.</p>${fields.map(f => `<div class="row" style="justify-content:space-between"><span>${esc(f.name)} <span class="sub">${f.type}</span></span><button class="lnk" data-a="unfield" data-id="${f.id}">Remove</button></div>`).join('')}<button class="btn" data-a="newfield">Add a detail</button></section>
 <section><div class="hd"><h2>Your consoles</h2></div><p style="margin-bottom:12px">${myCons().length ? `${esc(myCons().map(c => c.name).join(', '))}. ` : ''}Game cases match the console you play on.</p><button class="btn" data-a="consoles">Choose consoles</button></section>
@@ -734,12 +888,12 @@ const detail = (id, keep) => {
   <div><h3 id="rl">Rating</h3>${rate(i.rating)}</div>
   ${i.seasons.length ? `<div><h3>Seasons</h3>${i.seasons.map((s, n) => `<div class="sea"><span><b>${esc(s.name || 'Season ' + (n + 1))}</b><br><span class="sub">${s.seen}${s.eps ? ` of ${s.eps}` : ''} episodes</span></span><button class="ico" data-a="ep" data-n="${n}" data-d="-1" aria-label="One less">${ic('minus')}</button><button class="ico" data-a="ep" data-n="${n}" data-d="1" aria-label="One more">${ic('plus')}</button></div>`).join('')}</div>`
       : `<div><h3>Progress</h3>${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}<div class="row"><button class="ico" data-a="step" data-d="-1" aria-label="One less">${ic('minus')}</button><input id="at" type="number" inputmode="decimal" min="0" step="any" value="${p.at}" aria-label="Progress in ${esc(k.unit)}" style="width:92px"><button class="ico" data-a="step" data-d="1" aria-label="One more">${ic('plus')}</button><span>${p.of ? `of ${p.of} ` : ''}${esc(k.unit)}</span></div></div>`}
-  ${i.ps ? psCard(i) : ''}
+  ${i.ps ? psCard(i) : ''}${i.bk ? bkCard(i) : ''}
   ${facts.length ? `<dl>${facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl>` : ''}
   ${i.about ? `<p class="txt sub" style="font-size:16px">${esc(i.about)}</p>` : ''}${i.due ? '<div><button class="btn" data-a="ics">Add reminder to calendar</button></div>' : ''}
   ${i.notes ? `<div><h3>Your thoughts</h3>${md(i.notes)}</div>` : ''}
   ${i.pics.length ? `<div class="pics">${i.pics.map(x => `<img data-pic="${x}" alt="Your photo">`).join('')}</div>` : ''}
-  <div><h3>Journal</h3>${[...i.log].sort((a, b) => b.date.localeCompare(a.date)).map(l => `<div style="padding:10px 0;border-bottom:1.5px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${day(l.date)}${l.mins ? `, ${hrs(l.mins)}` : ''}</b><span class="row"><button class="lnk" data-a="editlog" data-l="${l.id}">Edit</button><button class="lnk" data-a="unlog" data-l="${l.id}">Delete</button></span></div>${md(l.text)}</div>`).join('')}<textarea id="log-text" aria-label="New journal entry" placeholder="Write about where you are with it" style="margin-top:10px;min-height:96px">${esc(jotOf(id).t)}</textarea><div class="two" style="margin:8px 0"><label>Date<input id="log-date" type="date" value="${esc(jotOf(id).d)}"></label><label>Minutes spent<input id="log-mins" inputmode="numeric" value="${esc(jotOf(id).m)}"></label></div><div class="row"><button class="btn ink" data-a="log">${jotOf(id).e ? 'Save entry' : 'Add to journal'}</button>${jotOf(id).e ? '<button class="btn" data-a="unedit">Cancel edit</button>' : ''}</div></div>
+  <div><h3>Journal</h3>${[...i.log].sort((a, b) => b.date.localeCompare(a.date)).map(l => `<div style="padding:10px 0;border-bottom:1.5px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${day(l.date)}${l.mins ? `, ${hrs(l.mins)}` : ''}${l.id.startsWith('brick-') ? ' on the Brick' : ''}</b><span class="row"><button class="lnk" data-a="editlog" data-l="${l.id}">Edit</button><button class="lnk" data-a="unlog" data-l="${l.id}">Delete</button></span></div>${md(l.text)}</div>`).join('')}<textarea id="log-text" aria-label="New journal entry" placeholder="Write about where you are with it" style="margin-top:10px;min-height:96px">${esc(jotOf(id).t)}</textarea><div class="two" style="margin:8px 0"><label>Date<input id="log-date" type="date" value="${esc(jotOf(id).d)}"></label><label>Minutes spent<input id="log-mins" inputmode="numeric" value="${esc(jotOf(id).m)}"></label></div><div class="row"><button class="btn ink" data-a="log">${jotOf(id).e ? 'Save entry' : 'Add to journal'}</button>${jotOf(id).e ? '<button class="btn" data-a="unedit">Cancel edit</button>' : ''}</div></div>
   <details><summary>Open elsewhere</summary><p class="sub" style="margin-bottom:10px">These open another website and tell it this title.</p><div class="row">${elsewhere(i).map(([n, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}</div></details></div>`);
   spinner(sheet.querySelector('.spin'), i); if (keep) back(); loadPics(sheet);
 };
@@ -812,9 +966,10 @@ const saveEdit = async () => {
 const remove = async i => {
   const was = cols.map(c => [c, [...c.ids]]);
   if (i.ps && !skips.some(x => x.id === i.ps.id)) { skips.push(cleanSkip(i.ps)); await saveSkips(); }
+  const bks = Object.keys(i.bk || {}).map(bkSkip).filter(k => !skips.some(x => x.id === k)); if (bks.length) { skips.push(...bks.map(id => cleanSkip({ id }))); await saveSkips(); }
   await del('items', i.id); items = items.filter(x => x.id !== i.id); for (const c of cols) c.ids = c.ids.filter(x => x !== i.id);
   await saveCols(); await dropDraft(); closeSheet();
-  toast(`Deleted ${i.title}`, 'Undo', async () => { if (i.ps) { skips = skips.filter(x => x.id !== i.ps.id); await saveSkips(); } await saveItem(i); for (const [c, ids] of was) c.ids = ids; await saveCols(); render(); });
+  toast(`Deleted ${i.title}`, 'Undo', async () => { if (i.ps) { skips = skips.filter(x => x.id !== i.ps.id); await saveSkips(); } if (bks.length) { skips = skips.filter(x => !bks.includes(x.id)); await saveSkips(); } await saveItem(i); for (const [c, ids] of was) c.ids = ids; await saveCols(); render(); });
 };
 const shrink = async (file, max, q) => {
   const u = URL.createObjectURL(file);
@@ -871,10 +1026,10 @@ const pack = async b => { if (!KEY) return JSON.stringify(b); const r = await en
 const makeBackup = async () => pack({ app: 'my-shelf', version: 1, saved: new Date().toISOString(), items, cols, kinds, plans, fields, days, hue: prefs.hue, pics: (await all('pics')).filter(p => items.some(i => i.pics.includes(p.id))) });
 const makeCsv = () => { const q = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }; return '\ufeff' + [['Title', 'Kind', 'Status', 'Rating out of 5', 'By', 'Year', 'Started', 'Finished', 'Progress', 'Total', 'Tags', 'Genres', 'Minutes', 'Collections', 'Sticky note', 'Thoughts', 'Journal', 'Console', ...fields.map(f => f.name)], ...items.map(i => { const p = prog(i); return [i.title, K(i.kind).one, label(i.status, i.kind), i.rating ? i.rating / 2 : '', i.by, i.year, i.started, i.finished, p.at, p.of || '', i.tags.join(', '), i.genres.join(', '), spent(i), cols.filter(c => c.rule ? inCol(c).includes(i) : c.ids.includes(i.id)).map(c => c.name).join(', '), i.sticky, i.notes, [...i.log].sort((a, b) => a.date.localeCompare(b.date)).map(l => `${l.date}${l.mins ? ` (${hrs(l.mins)})` : ''}: ${l.text}`).join('\n'), conOf(i)?.name || '', ...fields.map(f => i.x[f.id])]; })].map(r => r.map(q).join(',')).join('\r\n'); };
 let out = null;
-const saveFile = async (text, name, type, isBackup, title) => {
+const saveFile = async (text, name, type, isBackup, title, about) => {
   out = { text, name, type, file: new File([text], name, { type }) };
   const share = navigator.canShare?.({ files: [out.file] });
-  const r = await box(`<h2>${title || (isBackup ? 'Your backup is ready' : 'Your spreadsheet is ready. It is not encrypted.')}</h2><p>${esc(name)}, ${(out.file.size / 1048576).toFixed(1)} MB. It goes only where you put it.</p><div class="row">${share ? '<button class="btn main" data-a="share">Save or send</button>' : ''}<button class="btn${share ? '' : ' main'}" data-a="download">Download</button><button class="btn" data-a="copy">Copy as text</button><button class="btn" data-a="no">Cancel</button></div>`);
+  const r = await box(`<h2>${title || (isBackup ? 'Your backup is ready' : 'Your spreadsheet is ready. It is not encrypted.')}</h2><p>${esc(name)}${about ? '. ' : ', '}${about ? esc(about) : `${(out.file.size / 1048576).toFixed(1)} MB. It goes only where you put it.`}</p><div class="row">${share ? '<button class="btn main" data-a="share">Save or send</button>' : ''}<button class="btn${share ? '' : ' main'}" data-a="download">Download</button><button class="btn" data-a="copy">Copy as text</button><button class="btn" data-a="no">Cancel</button></div>`);
   if (r && isBackup && await confirmBox('Did the backup save where you wanted?', 'Yes, it saved', 'No')) { prefs.backup = today(); prefs.dirty = ''; await savePrefs(); render(); }
 };
 const restore = async text => {
@@ -885,6 +1040,7 @@ const restore = async text => {
   if (!await confirmBox(`Add ${ni.length} things from this backup? Where something is already here, the newer version is kept.`, 'Restore')) return;
   const take = ni.filter(n => { const o = items.find(i => i.id === n.id); return !o || n.updated > o.updated; });
   if (take.some(n => n.ps && skips.some(x => x.id === n.ps.id))) { skips = skips.filter(x => !take.some(n => n.ps?.id === x.id)); await saveSkips(); } // a deleted PlayStation game you restore stays
+  const bks = take.flatMap(n => Object.keys(n.bk || {}).map(bkSkip)); if (skips.some(x => bks.includes(x.id))) { skips = skips.filter(x => !bks.includes(x.id)); await saveSkips(); }
   await put('pics', np); await put('items', take);
   for (const n of take) { const x = items.findIndex(i => i.id === n.id); x < 0 ? items.push(n) : items[x] = n; }
   for (const c of arr(b.cols).filter(isObj).map(cleanCol)) { const o = cols.find(x => x.id === c.id); if (o) o.ids = [...new Set([...o.ids, ...c.ids])]; else cols.push(c); }
@@ -933,8 +1089,8 @@ const merge3 = (b, m, t, mine, k) => {
   if (m && t && typeof m === 'object' && typeof t === 'object' && !Array.isArray(m) && !Array.isArray(t)) return Object.fromEntries([...new Set([...Object.keys(m), ...Object.keys(t)])].map(f => [f, merge3(b?.[f], m[f], t[f], mine, f)]).filter(x => x[1] !== undefined));
   return n;
 };
-/* The kinds of record that sync. Examples, drafts, the timer, the color and every key stay on this device. */
-const REC = { i: [() => items, cleanItem], c: [() => cols, cleanCol], p: [() => plans, cleanPlan], f: [() => fields, cleanField], k: [() => kinds, cleanKind], s: [() => skips, cleanSkip], o: [() => arr(prefs.cons).map(id => ({ id })), cleanSkip] }; // o: the consoles you own
+/* The kinds of record that sync. Examples, drafts, the timer, the color and your GitHub key stay on this device. */
+const REC = { i: [() => items, cleanItem], c: [() => cols, cleanCol], p: [() => plans, cleanPlan], f: [() => fields, cleanField], k: [() => kinds, cleanKind], s: [() => skips, cleanSkip], o: [() => arr(prefs.cons).map(id => ({ id })), cleanSkip], b: [() => prefs.bk ? [{ id: 'brick', k: prefs.bk.k, at: prefs.bk.at }] : [], x => ({ id: 'brick', k: /^[\w+/]{43}=$/.test(x.k) ? x.k : '', at: iso(x.at) })] }; // o: the consoles you own, b: the key that opens what your Brick sends
 const cleanDays = v => Object.fromEntries(Object.entries(v && typeof v === 'object' ? v : {}).filter(([d]) => date(d)).map(([d, l]) => [d, arr(l).filter(x => typeof x === 'string')]));
 const cleanV = (t, v) => t === 'd' ? cleanDays(v) : { ...REC[t][1]({ ...v, cover: '' }), ...(t === 'i' || t === 'c' ? { cover: /^[0-9a-f]{40}$/.test(v.cover) ? v.cover : '' } : {}) };
 const picRefs = v => [v.cover, ...arr(v.pics).map(p => names.get('g/' + p))].filter(Boolean);
@@ -996,15 +1152,15 @@ const syncRound = async () => {
       if (r.t === 'd') { const v = cleanDays(merge3(bv, cleanDays(days), tv, true)); if (!eqv(v, days)) { for (const d in days) delete days[d]; Object.assign(days, v); dirty.add('d'); } }
       else {
         const list = REC[r.t][0](), o = list.find(x => x.id === r.id), m = o && one(r.t, o), v = !o ? tv : merge3(bv, m, tv, r.t === 'i' ? m.updated > tv.updated : !!b);
-        if (!o || !eqv(v, m) || o.ex) { const c = REC[r.t][1]({ ...v, cover: v.cover ? data.get(v.cover) || (o && names.get(o.cover) === v.cover ? o.cover : '') : '', ex: false }); if (o) Object.assign(o, c); else if (r.t === 'o') prefs.cons = [...arr(prefs.cons), c.id]; else list.push(c); dirty.add(r.t === 'i' ? r.id : r.t); }
+        if (!o || !eqv(v, m) || o.ex) { const c = REC[r.t][1]({ ...v, cover: v.cover ? data.get(v.cover) || (o && names.get(o.cover) === v.cover ? o.cover : '') : '', ex: false }); if (r.t === 'b') { if (c.k && c.k !== prefs.bk?.k) { prefs.bk = { k: c.k, at: c.at, bad: '', to: prefs.bk?.to || '', won: prefs.bk?.won || {} }; bkLast = 0; } } else if (o) Object.assign(o, c); else if (r.t === 'o') prefs.cons = [...arr(prefs.cons), c.id]; else list.push(c); dirty.add(r.t === 'i' ? r.id : r.t); }
       }
       me.base[p] = { s: tree[p], ...r };
     }
-    for (const p in me.base) if (!tree[p]) { const r = me.base[p], l = r.t !== 'd' && REC[r.t][0](), n1 = l ? l.findIndex(x => x.id === r.id) : -1; delete me.base[p]; if (n1 >= 0 && r.t !== 'k' && eqv(one(r.t, l[n1]), cleanV(r.t, r.v))) { if (r.t === 'o') prefs.cons = prefs.cons.filter(x => x !== r.id); else l.splice(n1, 1); if (r.t === 'i') { goneIds.push(r.id); if (openId === r.id && !ed) setTimeout(closeSheet); } dirty.add(r.t); } }
+    for (const p in me.base) if (!tree[p]) { const r = me.base[p], l = r.t !== 'd' && REC[r.t][0](), n1 = l ? l.findIndex(x => x.id === r.id) : -1; delete me.base[p]; if (n1 >= 0 && r.t !== 'k' && eqv(one(r.t, l[n1]), cleanV(r.t, r.v))) { if (r.t === 'o') prefs.cons = prefs.cons.filter(x => x !== r.id); else if (r.t === 'b') { delete prefs.bk; bkNow = null; } else l.splice(n1, 1); if (r.t === 'i') { goneIds.push(r.id); if (openId === r.id && !ed) setTimeout(closeSheet); } dirty.add(r.t); } }
     me.head = head; me.tree = tree; changed = dirty.size > 0 || goneIds.length > 0;
     if (changed) {
       const its = items.filter(i => dirty.has(i.id) || twins.has(i.id)); if (its.length) await put('items', its); if (goneIds.length) await del('items', goneIds);
-      await put('meta', [['cols', cols], ['plans', plans], ['fields', fields], ['kinds', kinds], ['skips', skips], ['days', days]].map(([id, v]) => ({ id, v }))); here(); if (dirty.has('o')) { await savePrefs(); here(); }
+      await put('meta', [['cols', cols], ['plans', plans], ['fields', fields], ['kinds', kinds], ['skips', skips], ['days', days]].map(([id, v]) => ({ id, v }))); here(); if (dirty.has('o') || dirty.has('b')) { await savePrefs(); here(); }
       for (const i of its) if (i.cover && !i.tone) { i.tone = await toneOf(i.cover); }
       show1();
     }
@@ -1041,7 +1197,7 @@ const syncNow = async loud => {
   syBusy = true; const me = sy, was = sy.bad; let again = 0, wait = false;
   try {
     for (;;) { try { wait = await syncRound() === 'wait'; break; } catch (e) { if (!e.again || ++again > 5) throw e; me.head = ''; await new Promise(r => setTimeout(r, 300 * again + Math.random() * 500)); } }
-    if (sy === me) { me.bad = ''; syLine = ''; await psPrune(); }
+    if (sy === me) { me.bad = ''; syLine = ''; await psPrune(); await bkPrune(); if (prefs.bk && !bkNow) setTimeout(bkSync); }
     if (loud && sy === me) toast(wait ? 'Trying again in a moment' : 'Everything is in sync');
   } catch (e) {
     if (!e.stop && sy === me) { me.bad = e.status === 401 ? 'key' : e.status === 403 ? 'access' : e.status === 404 ? 'lost' : e.status === 'new' ? 'new' : 'net'; syWait = Date.now() + (e.status === 429 ? 60000 : 20000); if (me.bad === 'lost') try { await gh(''); } catch (x) { me.bad = x.status === 401 ? 'key' : x.status ? 'access' : 'net'; } syLine = ''; if (loud) toast("That didn't work. See the note under Sync."); if (sy === me) { keepSync(me).catch(() => {}); if (me.bad === 'net') syncSoon(e.status === 429 ? 60000 : 30000); } }
@@ -1138,7 +1294,9 @@ const A = {
   unfield: async d => { const f = fields.find(x => x.id === d.id); if (await confirmBox(`Remove ${f.name}? What you wrote in it is hidden, not erased.`, 'Remove')) { fields = fields.filter(x => x !== f); await saveFields(); render(); } },
   plan: async d => { const p = plans.find(x => x.id === d.id), r = await box(`<h2>${p ? 'Edit plan' : 'New plan'}</h2><label>What<input id="pl-title" value="${esc(p?.title)}" placeholder="Movie night"></label><div class="two"><label>When<input id="pl-date" type="date" value="${esc(p?.date)}"></label><label>Budget<input id="pl-cost" inputmode="decimal" value="${p?.cost || ''}"></label></div><label>About${pickOne('pl-item', 'Thing', [['', 'Nothing in particular'], ...[...items].sort(SORT.title[1]).map(i => [i.id, i.title])], p?.item)}</label><label>Notes<textarea id="pl-note" style="min-height:80px">${esc(p?.note)}</textarea></label><label class="tick"><input type="checkbox" id="pl-done"${p?.done ? ' checked' : ''}><span>Done</span></label><div class="row"><button class="btn main" data-a="yes">Save</button><button class="btn" data-a="no">Cancel</button>${p ? '<button class="btn warn" data-a="toss">Delete</button>' : ''}</div>`); if (!r) return; if (r === 'toss') plans = plans.filter(x => x !== p); else { if (!r.pt) return toast('Say what the plan is.'); const n = cleanPlan({ id: p?.id, title: r.pt, date: r.pd, cost: r.pc, item: r.pi, note: r.pn, done: r.pk }); p ? plans[plans.indexOf(p)] = n : plans.push(n); } await savePlans(); render(); },
   ics: () => { const i = cur(), e = t => t.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), d = i.due.replaceAll('-', ''); saveFile(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Shelf//EN', 'BEGIN:VEVENT', `UID:${i.id}@my-shelf`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${d}`, `SUMMARY:${e(i.title + (i.dueWhat ? ': ' + i.dueWhat : ''))}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'), 'reminder.ics', 'text/calendar', false, 'Your reminder is ready'); },
-  psback: async () => { skips = []; await saveSkips(); prefs.ps.v = -1; await savePrefs(); render(); psSync(true); }, pson: psOn, psoff: psOff, pscheck: () => psSync(true),
+  psback: async () => { skips = skips.filter(x => x.id.startsWith('bk-')); await saveSkips(); prefs.ps.v = -1; await savePrefs(); render(); psSync(true); }, pson: psOn, psoff: psOff, pscheck: () => psSync(true),
+  bkpair: bkPair, bkoff: bkOff, bkcheck: () => bkSync(true), bkmatch: bkMatch, bkyes: d => reply(Array.from({ length: +d.n }, (_, n) => $('bk-' + n)?.value || '')), bkcups: () => { tab = 'won'; location.hash = 'logbook'; },
+  bkback: async () => { skips = skips.filter(x => !x.id.startsWith('bk-')); await saveSkips(); render(); bkSync(true); },
   colpic: () => reply('pic'),
   passcode: async () => { if (!db || !crypto.subtle) return toast("This browser can't encrypt storage here."); const r = await box(`<h2>${lockRec ? 'New passcode' : 'Set a passcode'}</h2><p>Use at least 6 characters. Longer is safer. If you forget it, your shelf can't be opened by anyone, including you.</p><label>Passcode<input id="pass-1" type="password" autocomplete="new-password"></label><label>Again<input id="pass-2" type="password" autocomplete="new-password"></label><div class="row"><button class="btn main" data-a="yes">Set passcode</button><button class="btn" data-a="no">Cancel</button></div>`); if (!r) return; if (r.p1.length < 6) return toast('Use at least 6 characters.'); if (r.p1 !== r.p2) return toast("Those didn't match."); const k = KEY || await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); await rekey(k, await makeLock(r.p1, k)); render(); toast('Passcode set. Make a fresh backup too.'); },
   unpass: async () => { if (await confirmBox('Turn off the passcode and store everything unencrypted?', 'Turn off')) { await rekey(null, null); render(); } },
@@ -1213,19 +1371,19 @@ document.addEventListener('change', async e => {
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 
 /* ---------- start ---------- */
-const erase = async () => { sy = null; clearTimeout(syT); for (const s of ['items', 'meta', 'pics']) await del(s, (await raw(s)).map(x => x.id)); KEY = lockRec = null; items = []; cols = []; plans = []; fields = []; skips = []; kinds = clone(KINDS); prefs = { id: 'prefs' }; draft = null; jots = {}; days = {}; clearTimeout(jt); };
+const erase = async () => { sy = null; clearTimeout(syT); for (const s of ['items', 'meta', 'pics']) await del(s, (await raw(s)).map(x => x.id)); KEY = lockRec = null; items = []; cols = []; plans = []; fields = []; skips = []; bkNow = null; bkLast = 0; kinds = clone(KINDS); prefs = { id: 'prefs' }; draft = null; jots = {}; days = {}; clearTimeout(jt); };
 const lockScreen = (msg = '') => { $('nav').parentElement.hidden = true; $('app').innerHTML = `<div class="lock"><h1>My Shelf</h1><form id="unlock"><label class="vh" for="pass-0">Passcode</label><input id="pass-0" type="password" autocomplete="current-password" placeholder="Passcode"><button class="btn main">Unlock</button></form><p role="alert">${msg}</p><button class="lnk" style="color:inherit" data-a="forgot">Forgot it?</button></div>`; $('pass-0').focus(); };
 let lastSave = Promise.resolve();
 const lock = () => { // clear the screen and the key first; the unsaved words are encrypted and stored afterwards, so a storage failure can't keep the app open
   if (!lockRec || !KEY) return;
   const k = KEY, rows = [{ id: 'jots', v: jots }]; if (ed) rows.push({ id: 'draft', v: snap() });
-  sy = null; clearTimeout(syT); nameKey = boxKey = null; names = new Map(); clearTimeout(dt); clearTimeout(jt); KEY = null; jots = {}; items = []; cols = []; plans = []; fields = []; skips = []; days = {}; draft = null; prefs = { id: 'prefs' }; ed = openId = edBase = null; edWas = ''; S.list = []; S.q = lib.q = ''; out = null;
+  sy = null; clearTimeout(syT); nameKey = boxKey = null; names = new Map(); clearTimeout(dt); clearTimeout(jt); KEY = null; jots = {}; items = []; cols = []; plans = []; fields = []; skips = []; bkNow = null; bkLast = 0; days = {}; draft = null; prefs = { id: 'prefs' }; ed = openId = edBase = null; edWas = ''; S.list = []; S.q = lib.q = ''; out = null;
   try { reply(null); ask.innerHTML = ''; hideToast(); T.textContent = ''; if (sheet.open) sheet.close(); sheet.innerHTML = ''; } finally { lockScreen(); }
   lastSave = (async () => { const sealed = await Promise.all(rows.map(async r => ({ id: r.id, ...await enc(k, r) }))); await tx('meta', 'readwrite', o => { for (const r of sealed) o.put(r); }); })().catch(() => {});
 };
 A.forgot = async () => { if (await confirmBox('A forgotten passcode can\'t be recovered. Erase this device\'s shelf and start over? You can then restore a backup whose passcode you know.', 'Erase and start over')) { await erase(); render(); } };
 document.addEventListener('submit', async e => { e.preventDefault(); if (e.target.id !== 'unlock') return; const p = $('pass-0').value; e.target.querySelector('button').textContent = 'Unlocking…'; try { KEY = await openLock(p, lockRec); } catch { return lockScreen('That passcode isn\'t right.'); } await Promise.race([lastSave, new Promise(r => setTimeout(r, 3000))]); try { await load(); } catch { KEY = null; lockScreen('This device\'s storage didn\'t answer. Try again.'); } });
-let away = 0; document.addEventListener('visibilitychange', () => { document.documentElement.classList.toggle('veil', document.hidden && !!lockRec); if (document.hidden) { away = Date.now(); if (Object.keys(jots).length) saveJots(); if (ed && (!lockRec || KEY)) { clearTimeout(dt); draft = snap(); put('meta', { id: 'draft', v: draft }); } } else { if (away && Date.now() - away > 60000) lock(); psSync(); } });
+let away = 0; document.addEventListener('visibilitychange', () => { document.documentElement.classList.toggle('veil', document.hidden && !!lockRec); if (document.hidden) { away = Date.now(); if (Object.keys(jots).length) saveJots(); if (ed && (!lockRec || KEY)) { clearTimeout(dt); draft = snap(); put('meta', { id: 'draft', v: draft }); } } else { if (away && Date.now() - away > 60000) lock(); psSync(); bkSync(); } });
 const load = async () => {
   const m = new Map((await all('meta')).map(x => [x.id, x]));
   items = (await all('items')).map(cleanItem); cols = arr(m.get('cols')?.v).map(cleanCol); plans = arr(m.get('plans')?.v).map(cleanPlan); fields = arr(m.get('fields')?.v).map(cleanField);
@@ -1235,7 +1393,7 @@ const load = async () => {
   render();
   const used = new Set([...items, draft || { pics: [] }].flatMap(i => i.pics)), stale = db ? (await tx('pics', 'readonly', o => o.getAllKeys())).filter(k => !used.has(k)) : [];
   if (stale.length) del('pics', stale);
-  setTimeout(async () => { await psSync(); retryArt(); }, 1200);
+  setTimeout(async () => { await bkSync(); await psSync(); retryArt(); }, 1200);
 };
 const boot = async () => {
   try { await connect(); } catch { db = null; }
