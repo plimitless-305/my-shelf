@@ -82,6 +82,11 @@ dialog[open]{display:flex;flex-direction:column}dialog:not([open]){display:none}
 #sheet{height:calc(100dvh - 24px - env(safe-area-inset-top))}
 #ask{width:min(440px,calc(100% - 32px));border-radius:22px;margin:auto;max-height:90dvh}
 @media(min-width:720px){#sheet{height:min(860px,92dvh);border-radius:24px;margin:auto}}
+/* While the phone's keyboard is up, dialogs fit the part of the screen that is still visible. */
+.kb #sheet{top:calc(var(--vt) + 12px + env(safe-area-inset-top));bottom:auto;height:calc(var(--vh) - 12px - env(safe-area-inset-top));margin:0 auto}
+.kb #ask{top:calc(var(--vt) + 12px + env(safe-area-inset-top));bottom:auto;max-height:calc(var(--vh) - 24px - env(safe-area-inset-top));margin:0 auto}
+@media(max-width:719px){html:has(dialog[open]){overflow:hidden}}
+.find{flex:none;display:grid;gap:12px;padding:12px 16px;border-bottom:1.5px solid var(--line)}.find+.bd{padding-top:8px}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1.5px solid var(--line)}
 .bd{overflow-y:auto;overscroll-behavior:contain;padding:18px 16px calc(28px + env(safe-area-inset-bottom));display:grid;gap:20px;align-content:start;grid-auto-rows:max-content;flex:1}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;max-width:66ch}
@@ -153,7 +158,7 @@ input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;disp
 nav{inset:auto 12px calc(10px + env(safe-area-inset-bottom))!important;max-width:460px;margin:auto;padding:0!important;border:0!important;border-radius:32px;background:light-dark(#ffffffd9,#211c33d9)!important;-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:0 10px 34px #0004,inset 0 0 0 1px light-dark(#fff,#fff2)}
 nav .add{transform:none!important;border-radius:50%!important;background:linear-gradient(140deg,oklch(.72 .19 calc(var(--h) + 110)),oklch(.55 .22 calc(var(--h) + 30)))!important;color:#fff!important}
 button{transition:scale .25s cubic-bezier(.2,1.6,.4,1)}button:active{scale:.95}.bx:active,.flow button:active{scale:1}
-#sheet,#ask{transition:translate .42s cubic-bezier(.2,.95,.25,1),opacity .25s,overlay .42s allow-discrete,display .42s allow-discrete}#sheet:not([open]){translate:0 100%}#ask:not([open]){opacity:0;translate:0 24px}@starting-style{#sheet[open]{translate:0 100%}#ask[open]{opacity:0;translate:0 24px}}
+#sheet,#ask{transition:translate .42s cubic-bezier(.2,.95,.25,1),opacity .25s,overlay .42s allow-discrete,display .42s allow-discrete}#sheet:not([open]){translate:0 100%}#ask:not([open]){opacity:0;translate:0 24px}@starting-style{#sheet[open]{translate:0 100%}#sheet.still[open]{translate:0;opacity:0}#ask[open]{opacity:0;translate:0 24px}}
 .cup{width:20px;height:20px;flex:none;fill:currentColor}.cups{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 6px;font-weight:650}.cups span{display:flex;align-items:center;gap:6px}.won{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-bottom:1.5px solid var(--line);overflow-wrap:anywhere}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px}.three span{font-size:14px;color:var(--soft)}.three b{display:block;font-size:30px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}.psn h3 .sub{font-weight:500}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.week button{display:grid;gap:7px;align-content:start;text-align:center;font-size:13px;font-weight:650;color:var(--soft);min-height:80px}.week i{display:block;aspect-ratio:2/3;border-radius:6px;background:var(--tint)}.week .now-day{color:var(--hot)}.week .now-day i{box-shadow:inset 0 0 0 2px var(--hot)}.week .ring{display:none}.week .cv,.week .cv.sq,.week .cv.gm{aspect-ratio:2/3}
 .enter>*{animation:rise .45s cubic-bezier(.2,.9,.25,1) backwards}.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(4){animation-delay:.15s}
@@ -375,7 +380,7 @@ const psTrouble = () => { const p = prefs.ps; if (!p) return ''; const link = (t
   if (p.state === 'blocked') return `<span>PlayStation is refusing the updates. Everything already here is safe.</span>`;
   if (p.state === 'ok' && p.checked && Date.now() - Date.parse(p.checked) > 3 * 864e5) return `<span>PlayStation hasn't been checked since ${day(psDay(p.checked))}.</span>${link('See why', PSWEB + '/actions')}`; return ''; };
 const psNote = () => { const t = psTrouble(); return t ? `<div class="note">${t}</div>` : ''; };
-const psSettings = () => { const p = prefs.ps, n = items.filter(i => i.ps).length; return `<section><div class="hd"><h2>PlayStation</h2></div>${p ? `${psNote()}<p style="margin:0 0 12px">${p.state === 'waiting' || !p.state ? 'Connected. Waiting for the first check of your PlayStation account.' : `Connected, with ${n} ${n === 1 ? 'game' : 'games'}. Your account is checked about once an hour${p.left ? '. Older trophies are still arriving' : ''}.`}</p><div class="row"><button class="btn main" data-a="pscheck">Get the latest</button><button class="btn" data-a="psoff">Disconnect</button></div>` : `<p style="margin-bottom:12px">Bring in your games, play time and trophies, and keep them up to date. They come from your own private GitHub repository. Your ratings, notes and lists stay on this device.</p><button class="btn" data-a="pson">Connect PlayStation</button>`}</section>`; };
+const psSettings = () => { const p = prefs.ps, n = items.filter(i => i.ps).length; return `<section><div class="hd"><h2>PlayStation</h2></div>${p ? `${psNote()}<p style="margin:0 0 12px">${p.state === 'waiting' || !p.state ? 'Connected. Waiting for the first check of your PlayStation account.' : `Connected, with ${n} ${n === 1 ? 'game' : 'games'}. Your account is checked twice a day${p.left ? '. Older trophies are still arriving' : ''}.`}</p><div class="row"><button class="btn main" data-a="pscheck">Get the latest</button><button class="btn" data-a="psoff">Disconnect</button></div>` : `<p style="margin-bottom:12px">Bring in your games, play time and trophies, and keep them up to date. They come from your own private GitHub repository. Your ratings, notes and lists stay on this device.</p><button class="btn" data-a="pson">Connect PlayStation</button>`}</section>`; };
 let psBusy = false, psLast = 0;
 const psGet = async (f, token) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 30000); try { const r = await fetch(PSREPO + f, { signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status }); return f.startsWith('covers/') ? await r.blob() : await r.json(); } finally { clearTimeout(t); } };
 /* Puts one PlayStation game onto its item. Status, dates, notes and ratings you set are left alone. Returns false when nothing is new. */
@@ -403,15 +408,15 @@ const psSync = async loud => {
   const redraw = () => { if (!ed && !ask.open && !busyTyping() && !calmDown()) { if (sheet.open) { if (openId) refresh(); } else render(); } };
   psBusy = true; psLast = Date.now(); if (loud) toast('Looking for updates…');
   try {
-    const st = await psGet('status.json', p.token); if (gone()) return;
+    const st = await psGet('status.json', prefs.gh); if (gone()) return;
     const was = JSON.stringify(p); Object.assign(p, { state: str(st.state, 20), checked: iso(st.checked), left: num(st.left), bad: '' });
     let made = 0, news = 0;
     if (num(st.v) !== p.v) {
-      const all1 = arr((await psGet('games.json', p.token)).games).filter(g => g && typeof g.id === 'string'); if (gone()) return;
+      const all1 = arr((await psGet('games.json', prefs.gh)).games).filter(g => g && typeof g.id === 'string'); if (gone()) return;
       const known = new Set(p.known), have = new Map(items.filter(i => i.ps).map(i => [i.ps.id, i])), byName = new Map(items.filter(i => i.kind === 'game' && !i.ps && !i.ex).map(i => [plain(i.title), i])), save1 = [];
       all1.forEach((g, n) => {
         let i = have.get(g.id), isNew = false; const t = str(g.name) || 'Untitled';
-        if (!i) { i = byName.get(plain(t)); if (i) byName.delete(plain(t)); else if (known.has(g.id)) return; else { i = cleanItem({ kind: 'game', title: t, created: new Date(Date.now() - n * 1000).toISOString() }); isNew = true; } }
+        if (!i) { i = byName.get(plain(t)); if (i) byName.delete(plain(t)); else if (known.has(g.id)) return; else { i = cleanItem({ id: items.some(x => x.id === 'ps-' + g.id) ? '' : 'ps-' + g.id, kind: 'game', title: t, created: new Date(Date.now() - n * 1000).toISOString() }); isNew = true; } }
         known.add(g.id); if (!psApply(i, g, isNew)) return;
         i.updated = new Date(Date.now() - n * 1000).toISOString(); if (isNew) { items.push(i); made++; } else news++; save1.push(i);
       });
@@ -421,22 +426,22 @@ const psSync = async loud => {
     if (JSON.stringify(p) !== was) { await savePrefs(); redraw(); }
     const bare = items.filter(i => i.ps && !i.cover && arr(p.pics).includes(i.ps.id)).map(i => [i.id, i.ps.id]); let got = 0;
     if (loud) toast(made ? `Added ${made} ${made === 1 ? 'game' : 'games'}${bare.length ? '. Covers are on their way' : ''}` : news ? `Updated ${news} ${news === 1 ? 'game' : 'games'}` : p.state === 'waiting' ? 'Connected. The first check has not run yet.' : p.state === 'ok' ? 'Everything is up to date' : 'PlayStation needs your attention. See the note.');
-    const next = async () => { for (let b; b = bare.shift();) { if (gone()) return; try { const c = await shrink(await psGet('covers/' + b[1], p.token), 640, .84), i = items.find(x => x.id === b[0]); if (gone()) return; if (i && !i.cover) { i.cover = c; i.tone = ''; await saveItem(i); if (++got % 12 === 0) redraw(); } } catch (e) { if ([401, 403].includes(e.status)) return; } } };
+    const next = async () => { for (let b; b = bare.shift();) { if (gone()) return; try { const c = await shrink(await psGet('covers/' + b[1], prefs.gh), 640, .84), i = items.find(x => x.id === b[0]); if (gone()) return; if (i && !i.cover) { i.cover = c; i.tone = ''; await saveItem(i); if (++got % 12 === 0) redraw(); } } catch (e) { if ([401, 403].includes(e.status)) return; } } };
     await Promise.all([next(), next(), next()]); if (got && !gone()) redraw();
   } catch (e) {
     if (gone()) return;
-    if (e.status === 404 && loud) toast("Your PlayStation updates aren't there yet. Try again in an hour.");
+    if (e.status === 404 && loud) toast("Your PlayStation updates aren't there yet. Try again later.");
     else if (e.status === 401 || e.status === 403) { if (p.bad !== 'token') { p.bad = 'token'; await savePrefs(); redraw(); } if (loud) toast('GitHub did not accept the key.'); }
     else if (loud) toast("Couldn't reach GitHub. Try again later.");
   } finally { psBusy = false; }
 };
 const psOn = async () => {
-  const r = await box(`<h2>Connect PlayStation</h2><p>Paste the GitHub key you made for your private PlayStation repository. It can only read that one repository, and it's kept on this device${lockRec ? ', encrypted with your passcode' : ''}.</p><label>GitHub key<input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_…"></label><div class="row"><button class="btn main" data-a="yes">Connect</button><button class="btn" data-a="no">Cancel</button></div>`); if (!r) return;
+  const r = await box(`<h2>Connect PlayStation</h2><p>Paste the GitHub key you made for your private my-shelf-playstation repository. It's kept on this device${lockRec ? ', encrypted with your passcode' : ''}.</p><label>GitHub key<input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_…"></label><div class="row"><button class="btn main" data-a="yes">Connect</button><button class="btn" data-a="no">Cancel</button></div>`); if (!r) return;
   const token = r.gt.replace(/\s/g, ''); if (!/^[\w-]{20,300}$/.test(token)) return toast("That doesn't look like a GitHub key.");
-  toast('Connecting…'); try { await psGet('status.json', token); } catch (e) { return toast(e.status === 401 ? 'GitHub did not accept that key.' : [403, 404].includes(e.status) ? "That key can't open my-shelf-playstation. Check that you picked that repository and gave Contents read access." : "Couldn't reach GitHub. Try again later."); }
-  if (lockRec && !KEY) return; prefs.ps = { token, v: prefs.ps?.v ?? -1, known: arr(prefs.ps?.known), pics: arr(prefs.ps?.pics), state: prefs.ps?.state || '', checked: prefs.ps?.checked || '', left: 0, bad: '' }; await savePrefs(); render(); psBusy = false; await psSync(true);
+  toast('Connecting…'); try { await psGet('status.json', token); } catch (e) { return toast(e.status === 401 ? 'GitHub did not accept that key.' : [403, 404].includes(e.status) ? "That key can't open my-shelf-playstation. Check that you picked that repository and gave it Contents access." : "Couldn't reach GitHub. Try again later."); }
+  if (lockRec && !KEY) return; prefs.gh = token; prefs.ps = { v: prefs.ps?.v ?? -1, known: arr(prefs.ps?.known), pics: arr(prefs.ps?.pics), state: prefs.ps?.state || '', checked: prefs.ps?.checked || '', left: 0, bad: '' }; await savePrefs(); render(); psBusy = false; await psSync(true);
 };
-const psOff = async () => { if (!await confirmBox('Disconnect PlayStation? Games, sessions and trophies already here stay. The hourly check keeps running until you delete the repository on GitHub.', 'Disconnect')) return; delete prefs.ps; await savePrefs(); render(); };
+const psOff = async () => { if (!await confirmBox('Disconnect PlayStation? Games, sessions and trophies already here stay. The twice-daily check keeps running on GitHub until you turn it off there.', 'Disconnect')) return; delete prefs.ps; await savePrefs(); render(); };
 
 /* ---------- covers ---------- */
 const PAL = [['#ff5a36', '#2b0a02', '#ffc2b0'], ['#1f3bd1', '#ffffff', '#8fa2ff'], ['#ffc83d', '#2a1c00', '#ff7f50'], ['#12705c', '#ffffff', '#7fdcc0'], ['#ff9fc4', '#3a0720', '#d81f6a'], ['#4a1f8f', '#ffffff', '#c8a2ff'], ['#7fd0f5', '#062536', '#1668a8'], ['#a5162d', '#ffffff', '#ff9d8a']];
@@ -663,7 +668,10 @@ const jotOf = id => jots[id] || { t: '', d: '', m: '', e: '' };
 const saveJots = () => { clearTimeout(jt); if (lockRec && !KEY) return Promise.resolve(); return put('meta', { id: 'jots', v: jots }); };
 const setJot = (id, v) => { if (v && (v.t || v.m || v.e)) jots[id] = v; else delete jots[id]; clearTimeout(jt); jt = setTimeout(saveJots, 400); };
 const sheet = $('sheet'), ask = $('ask');
-const showSheet = html => { const top = sheet.querySelector('.bd')?.scrollTop || 0, same = sheet.open; sheet.innerHTML = html; if (!same) sheet.showModal(); return () => { sheet.querySelector('.bd').scrollTop = top; }; };
+// iOS lays the keyboard over the page and moves the view, so dialogs have to follow what is visible.
+const fitKeys = () => { const v = visualViewport, h = document.documentElement, up = v.scale < 1.05 && h.clientHeight - v.height > 120; h.classList.toggle('kb', up); if (up) { h.style.setProperty('--vt', `${Math.max(0, v.offsetTop)}px`); h.style.setProperty('--vh', `${v.height}px`); } };
+if (window.visualViewport) for (const e of ['resize', 'scroll']) visualViewport.addEventListener(e, fitKeys);
+const showSheet = (html, still) => { const top = sheet.querySelector('.bd')?.scrollTop || 0, same = sheet.open; sheet.innerHTML = html; if (!same) { sheet.classList.toggle('still', !!still); sheet.showModal(); } return () => { sheet.querySelector('.bd').scrollTop = top; }; };
 const loadPics = async root => { for (const im of root.querySelectorAll('img[data-pic]')) { const p = await get('pics', im.dataset.pic); if (p) im.src = p.data; } };
 const detail = (id, keep) => {
   const i = items.find(x => x.id === id); if (!i) return;
@@ -788,7 +796,7 @@ const ruleOf = r => r.smart ? { kind: r.rk, status: r.rs, rating: num(r.rr), tag
 
 /* ---------- add: search first, by hand second ---------- */
 const S = { q: '', kind: 'game', list: [], state: '', added: {} }; let st, turn = 0;
-const adder = kind => { ed = null; openId = null; Object.assign(S, { q: '', kind: kind || prefs.last || 'game', list: [], state: '', added: {}, col: curCol() && !curCol().rule ? curCol().id : '' }); showSheet(`<div class="sh"><button class="btn" data-a="close">Done</button><b>Add</b><button class="btn" data-a="hand">By hand</button></div><div class="bd"><div class="chips" id="find-kinds"></div><label class="vh" for="find-q">Title</label><input id="find-q" type="search" autocomplete="off" placeholder="Search by title"><div id="find-list" aria-live="polite"></div></div>`); found2(); $('find-q').focus(); };
+const adder = kind => { ed = null; openId = null; Object.assign(S, { q: '', kind: kind || prefs.last || 'game', list: [], state: '', added: {}, col: curCol() && !curCol().rule ? curCol().id : '' }); showSheet(`<div class="sh"><button class="btn" data-a="close">Done</button><b>Add</b><button class="btn" data-a="hand">By hand</button></div><div class="find"><div class="chips" id="find-kinds"></div><label class="vh" for="find-q">Title</label><input id="find-q" type="search" autocomplete="off" placeholder="Search by title"></div><div class="bd"><div id="find-list" aria-live="polite"></div></div>`, true); found2(); $('find-q').focus({ preventScroll: true }); }; // no slide-in: iOS scrolls the view after a box that is focused while off screen
 const found2 = () => {
   if (!$('find-list')) return;
   for (const r of S.list) { const i = items.find(x => x.src === r.src && x.kind === S.kind); if (i) S.added[r.src] = i.id; }
