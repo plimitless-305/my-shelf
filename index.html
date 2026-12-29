@@ -137,6 +137,25 @@ input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;disp
 .o-game .front::before{content:"";position:absolute;z-index:1;top:3.4%;left:7%;width:26%;height:2.4%;border-radius:4px;background:#fffc}
 .o-game .front::after,.o-movie .front::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#fff5 0 14%,#fff0 32%,#fff0 68%,#fff2 82%,#fff0);border-radius:inherit;box-shadow:inset 0 0 0 1.5px #fff4}
 .o-game .spine{background:linear-gradient(var(--p) 0 9%,var(--c) 9% 97%,var(--p) 97%);border-radius:3px}.o-game .spine em{top:13%}.o-game .fore{background:var(--p)}
+/* Consoles: the case, its label and what is inside follow the console you play on */
+.con{position:absolute;z-index:1;inset:0 0 auto;height:10%;display:flex;align-items:center;padding-left:5%;background:var(--cb);color:var(--ck);font:800 8.5cqw/1 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap}.cv.gm{container-type:inline-size}.c-ps5 .con{box-shadow:inset 0 0 0 1px #0002}.o-game:is(.c-ps5,.c-ps4,.c-xbox) .spine::before{top:13%}
+.cv.c-switch,.cv.c-switch2{aspect-ratio:5/8}.c-switch .con,.c-switch2 .con{right:auto;padding:0 4%;height:9%;border-radius:0 0 4px}
+.o-game[class*=c-] .front::before{display:none}.o-game[class*=c-] .front .cv{top:4%}
+.o-game.c-ps5 .spine,.o-game.c-ps4 .spine,.o-game.c-xbox .spine{background:linear-gradient(var(--p) 0 4%,var(--cb) 4% 13%,var(--c) 13% 97%,var(--p) 97%)}.o-game[class*=c-] .spine em{top:16%}
+.o-game.c-switch .spine,.o-game.c-switch2 .spine{background:var(--cb);color:var(--ck)}.o-game.c-switch .spine::before,.o-game.c-switch2 .spine::before{display:none}
+.o-game.c-brick .front{border-radius:7px 7px 4px 4px;clip-path:polygon(0 0,88% 0,100% 8%,100% 100%,0 100%);background:repeating-linear-gradient(#0000 0 5px,#0003 5px 7px) 0 0/100% 15% no-repeat,linear-gradient(120deg,#565a66,#7a7f8d 45%,#4a4e59)}
+.o-game.c-brick .front .cv{inset:19% 8% 9%;border-radius:5px;box-shadow:0 0 0 2px #0005}.o-game.c-brick .cv .con{display:none}.o-game.c-brick .front::before{display:block;content:"BRICK";top:5%;left:50%;translate:-50%;width:auto;height:auto;padding:2px 9px;background:#4f535f;color:#e4e7ee;font:800 calc(var(--W)*.065)/1.3 system-ui,sans-serif;letter-spacing:.18em}
+.o-game.c-brick .spine{background:linear-gradient(#5d616d 0 17%,var(--c) 17% 92%,#5d616d 92%)}.o-game.c-brick .spine em{top:20%}
+.spin .front{transition:transform .9s cubic-bezier(.3,.8,.3,1)}
+.bx .lid{left:0;width:var(--W);transform-origin:0 50%;transform:rotateY(90deg) translateX(var(--W)) rotateY(180deg);transition:transform .9s cubic-bezier(.3,.8,.3,1);background:linear-gradient(100deg,#0002,#fff2 40%,#0001),var(--p);border-radius:8px 3px 3px 8px;box-shadow:inset 0 0 0 4px #0002}
+.bx .tray{left:0;width:var(--W);transform-origin:0 50%;transform:rotateY(90deg) translateZ(-3px);background:linear-gradient(120deg,#fff2,#0000 50%,#0002),var(--p);border-radius:3px 8px 8px 3px;box-shadow:inset 0 0 0 4px #0002}
+.bx:not(.wide) :is(.lid,.tray){visibility:hidden;transition:transform .9s cubic-bezier(.3,.8,.3,1),visibility 0s .9s}
+.bx.wide .front{transform:rotateY(-62deg)}.bx.wide .lid{transform:rotateY(-62deg) translateX(var(--W)) rotateY(180deg)}
+.dsc{position:absolute;left:6%;width:88%;aspect-ratio:1;top:50%;translate:0 -50%;border-radius:50%;background:var(--img,none) 50% 30%/cover,var(--c);-webkit-mask:radial-gradient(circle,#0000 0 7%,#000 7.4%);mask:radial-gradient(circle,#0000 0 7%,#000 7.4%);box-shadow:inset 0 0 0 2px #fff8;transition:rotate 1.3s cubic-bezier(.2,.8,.3,1);rotate:-150deg}.wide .dsc{rotate:0deg}
+.dsc::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#e8ebf2 0 17%,#9aa0ad 17.3% 18%,#0000 18.4%),conic-gradient(from 20deg,#fff0 0 8%,#fff7 12%,#fff0 17% 55%,#fff5 62%,#fff0 68%)}.dsc b{position:absolute;bottom:9%;left:50%;translate:-50%;padding:2px 8px;border-radius:4px;background:var(--cb);color:var(--ck);font:800 10px/1.3 system-ui,sans-serif}
+.gcard{position:absolute;right:10%;top:9%;width:36%;aspect-ratio:21/29;border-radius:5px 5px 7px 7px;background:linear-gradient(#3b3d44,#24252a);box-shadow:0 0 0 5px #0002,0 3px 6px #0006}.gcard::after{content:"";position:absolute;inset:auto 14% 3%;height:7%;background:repeating-linear-gradient(90deg,#15161a 0 4px,#3b3d44 4px 6px)}
+.gcard i{position:absolute;inset:7% 8% 14%;border-radius:3px;background:var(--img,none) 50% 25%/cover,var(--c)}.gcard b{position:absolute;inset:7% 8% auto;height:14%;border-radius:3px 3px 0 0;background:var(--cb);color:var(--ck);font:800 8px/1 system-ui,sans-serif;display:grid;place-items:center}
+.sort{display:grid;gap:8px;padding:12px 0;border-bottom:1.5px solid var(--line)}
 /* Movies: slim black disc case */
 .o-movie .front{background:#141318;border-radius:2px 7px 7px 2px}.o-movie .front .cv{inset:1.6% 3% 1.6% 5%;width:auto;height:auto;border-radius:2px}.o-movie .spine{border-inline:1.5px solid #141318}.o-movie .fore{background:#141318}
 /* Shows: a box set with one disc case per season */
@@ -453,20 +472,33 @@ const ART = [
   (c, k) => `<path d="M12 150V100a38 38 0 0176 0v50Z" fill="${c}"/><path d="M30 150v-46a20 20 0 0140 0v46Z" fill="${k}" opacity=".28"/>`,
   c => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => `<circle cx="${20 + n % 3 * 30}" cy="${86 + (n / 3 | 0) * 25}" r="${6 + (n * 5) % 7}" fill="${c}"/>`).join('')];
 const cover = (i, small) => {
-  const h = hash(i.title), [c, k, a] = PAL[h % PAL.length], cls = (i.kind === 'music' || i.kind === 'podcast' ? 'sq ' : i.kind === 'game' ? 'gm ' : '');
-  return `<span class="cw"><span class="cv ${cls}" style="--c:${c};--k:${k}">${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy">` : `<svg class="art" viewBox="0 0 100 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ART[(h >>> 4) % ART.length](a, k)}</svg><b>${esc(i.title)}</b>`}${i.status === 'done' ? `<span class="ring" style="--p:100">${ic('check')}</span>` : i.status === 'doing' && prog(i).of ? `<span class="ring" style="--p:${Math.min(100, prog(i).at / prog(i).of * 100)}"></span>` : ''}</span>${i.sticky && !small ? `<span class="sticky">${esc(i.sticky)}</span>` : ''}</span>`;
+  const h = hash(i.title), [c, k, a] = PAL[h % PAL.length], cls = (i.kind === 'music' || i.kind === 'podcast' ? 'sq ' : i.kind === 'game' ? 'gm ' : ''), con = conOf(i);
+  return `<span class="cw"><span class="cv ${cls}${con ? 'c-' + con.id : ''}" style="--c:${c};--k:${k}">${con ? `<span class="con" style="--cb:${con.b};--ck:${con.k}">${con.tag}</span>` : ''}${i.cover ? `<img src="${esc(i.cover)}" alt="" loading="lazy">` : `<svg class="art" viewBox="0 0 100 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ART[(h >>> 4) % ART.length](a, k)}</svg><b>${esc(i.title)}</b>`}${i.status === 'done' ? `<span class="ring" style="--p:100">${ic('check')}</span>` : i.status === 'doing' && prog(i).of ? `<span class="ring" style="--p:${Math.min(100, prog(i).at / prog(i).of * 100)}"></span>` : ''}</span>${i.sticky && !small ? `<span class="sticky">${esc(i.sticky)}</span>` : ''}</span>`;
 };
+/* Consoles you can play on. Which ones are yours is kept only on this device; a game remembers its own in x.console. */
+const CONS = [
+  { id: 'ps5', name: 'PlayStation 5', tag: 'PS5', p: '#1d5fd8', b: '#ffffff', k: '#111318', size: [.88, .7, .085], in: 'disc' },
+  { id: 'ps4', name: 'PlayStation 4', tag: 'PS4', p: '#1746b5', b: '#0f3aa0', k: '#ffffff', size: [.88, .7, .085], in: 'disc' },
+  { id: 'switch', name: 'Nintendo Switch', tag: 'SWITCH', p: '#d9dce3', b: '#e3000f', k: '#ffffff', size: [.88, .545, .065], in: 'card' },
+  { id: 'switch2', name: 'Nintendo Switch 2', tag: 'SWITCH 2', p: '#c4141f', b: '#e3000f', k: '#ffffff', size: [.88, .545, .065], in: 'card' },
+  { id: 'xbox', name: 'Xbox', tag: 'XBOX', p: '#17862f', b: '#e9f3ea', k: '#0f5c1f', size: [.88, .7, .085], in: 'disc' },
+  { id: 'pc', name: 'PC or Steam Deck', tag: 'PC', p: '#33343c', b: '#17181d', k: '#ffffff', size: [.88, .7, .085] },
+  { id: 'brick', name: 'TrimUI Brick', tag: 'BRICK', p: '#5d616d', b: '#5d616d', k: '#ffffff', size: [.74, .64, .12] }];
+const conOf = i => { if (i.kind !== 'game') return null; const l = arr(i.ps?.on), c = i.x?.console || (l.includes('PS5') ? 'ps5' : l.includes('PS4') ? 'ps4' : ''); return CONS.find(x => x.id === c) || null; };
+const myCons = () => CONS.filter(c => prefs.cons?.includes(c.id) || items.some(i => i.x.console === c.id));
+const lastCon = () => (myCons().find(c => c.id === prefs.con) || myCons()[0])?.id || '';
+const noCon = () => items.filter(i => i.kind === 'game' && !i.ex && !i.x.console && !conOf(i));
+const conChips = (on, a, id = '') => myCons().map(c => `<button class="chip" data-a="${a}" data-c="${c.id}" data-id="${id}" aria-pressed="${on === c.id}">${esc(c.name)}</button>`).join('');
 const sub = i => i.rating ? stars(i.rating) : esc(label(i.status, i.kind));
 const tile = i => `<button data-a="open" data-id="${i.id}">${cover(i)}<span class="cap">${esc(i.title)}<small>${sub(i)}</small></span></button>`;
 /* ---------- objects: every kind is its own physical thing ---------- */
 const SIZE = { book: [1, .66, .13], manga: [.86, .6, .1], game: [.88, .7, .085], movie: [.95, .67, .07], show: [.97, .7, .19], anime: [1, .72, .16], music: [.76, .76, .06], podcast: [.76, .76, .06], place: [.92, .62, .11], food: [.8, .62, .12], other: [.8, .66, .16] };
-const PLASTIC = ['#1c4fd6', '#d3202f', '#118a3c', '#33343c'];
 const lum = h => { const n = parseInt(h.slice(1), 16); return (.3 * (n >> 16) + .59 * (n >> 8 & 255) + .11 * (n & 255)) / 255; };
 const toneFor = i => i.tone || PAL[hash(i.title) % PAL.length][0];
-const dims = (i, H) => { const [h, w, t] = SIZE[i.kind] || SIZE.other, thick = i.kind === 'book' && i.of ? .08 + Math.min(i.of, 900) / 900 * .12 : i.kind === 'show' ? .12 + Math.min(i.seasons.length, 8) * .018 : t; return { H: H * h, W: H * w, T: Math.max(13, H * thick) }; };
+const dims = (i, H) => { const [h, w, t] = conOf(i)?.size || SIZE[i.kind] || SIZE.other, thick = i.kind === 'book' && i.of ? .08 + Math.min(i.of, 900) / 900 * .12 : i.kind === 'show' ? .12 + Math.min(i.seasons.length, 8) * .018 : t; return { H: H * h, W: H * w, T: Math.max(13, H * thick) }; };
 const object = (i, H, tag = 'button') => {
   const { H: h, W, T } = dims(i, H), c = toneFor(i), k = i.tone ? (lum(c) > .58 ? '#16121f' : '#fff') : PAL[hash(i.title) % PAL.length][1], kind = SIZE[i.kind] ? i.kind : 'other', n = Math.max(1, i.seasons.length), e = document.createElement(tag);
-  e.className = `bx o-${kind}`; Object.assign(e, { W, T }); e.style.cssText = `--H:${h}px;--W:${W}px;--T:${T}px;--c:${c};--k:${k};--p:${PLASTIC[hash(i.title) % 4]};--n:${n}`;
+  const con = conOf(i); e.className = `bx o-${kind}${con ? ' c-' + con.id : ''}`; Object.assign(e, { W, T }); e.style.cssText = `--H:${h}px;--W:${W}px;--T:${T}px;--c:${c};--k:${k};--p:${con?.p || '#33343c'};--cb:${con?.b || '#fff'};--ck:${con?.k || '#111'};--n:${n}`;
   if (i.cover) e.style.setProperty('--img', `url("${i.cover}")`);
   if (tag === 'button') { e.dataset.id = i.id; e.tabIndex = -1; }
   e.innerHTML = `<span class="sd"></span>${kind === 'music' ? '<span class="f disc"></span>' : ''}<span class="f fore"></span><span class="f back"></span><span class="f spine"><em>${esc(i.title)}</em>${kind === 'show' && i.seasons.length > 1 ? `<i>${n}</i>` : kind === 'manga' || kind === 'anime' ? '<i></i>' : ''}</span><span class="f front">${cover(i, 1).replace(/^<span class="cw">|<\/span>$/g, '')}<span class="shade"></span></span>`;
@@ -523,13 +555,17 @@ const mountFlow = el => {
 const spinner = (el, i) => { // drag to turn the object around, tap to flip it
   const H = Math.min(300, innerHeight * .34), b = object(i, H, 'div'); el.style.setProperty('--H', b.style.getPropertyValue('--H')); el.append(b); b.style.setProperty('--o', 1);
   b.querySelector('.back').innerHTML = `<h4>${esc(i.title)}</h4><p>${esc(i.about || i.notes || [i.by, i.year].filter(Boolean).join(', '))}</p>`;
+  const inside = conOf(i)?.in, wide = () => b.classList.contains('wide');
+  if (inside) b.insertAdjacentHTML('beforeend', `<span class="f tray">${inside === 'disc' ? `<span class="dsc"><b>${conOf(i).tag}</b></span>` : `<span class="gcard"><i></i><b>${conOf(i).tag}</b></span>`}</span><span class="f lid"></span>`);
+  let slide = 0;
+  el.openCase = () => { if (!inside) return; const on = b.classList.toggle('wide'), t = sheet.querySelector('[data-a=opencase]'); if (t) t.textContent = on ? 'Close the case' : 'Open the case'; goal = -80 + Math.round((a + 80) / 360) * 360; go(); };
   let a = calm.matches ? -80 : -8, goal = -80, held = null, raf = 0;
-  const step = () => { raf = 0; if (!b.isConnected) return; if (!held) a += (goal - a) * .13; b.style.transform = `perspective(1100px) rotateY(${a}deg) translate3d(${b.T / 2}px,0,${b.W / 2}px)`; if (held || Math.abs(goal - a) > .1) raf = requestAnimationFrame(step); };
+  const step = () => { raf = 0; if (!b.isConnected) return; if (!held) a += (goal - a) * .13; slide += ((wide() ? 1 : 0) - slide) * (calm.matches ? 1 : .1); b.style.transform = `perspective(1100px) translateX(${slide * b.W * .4}px) scale(${1 - slide * .14}) rotateY(${a}deg) translate3d(${b.T / 2}px,0,${b.W / 2}px)`; if (held || Math.abs(goal - a) > .1 || Math.abs((wide() ? 1 : 0) - slide) > .003) raf = requestAnimationFrame(step); };
   const go = () => { raf ||= requestAnimationFrame(step); };
   el.addEventListener('pointerdown', e => { held = { x: e.clientX, a, far: 0 }; el.setPointerCapture(e.pointerId); go(); });
   el.addEventListener('pointermove', e => { if (held) { const d = e.clientX - held.x; held.far = Math.max(held.far, Math.abs(d)); a = held.a + d * .7; } });
-  const end = e => { if (!held) return; const tap = held.far < 6 && e.type === 'pointerup'; held = null; goal = tap ? goal - 180 : -80 + Math.round((a + 80) / 180) * 180; go(); };
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goal -= 180; go(); } });
+  const end = e => { if (!held) return; const tap = held.far < 6 && e.type === 'pointerup'; held = null; if (tap && wide()) return el.openCase(); goal = tap ? goal - 180 : -80 + Math.round((a + 80) / 180) * 180; go(); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (wide()) return el.openCase(); goal -= 180; go(); } });
   step();
 };
 const line = i => `<button data-a="open" data-id="${i.id}">${cover(i, 1)}<span><b>${esc(i.title)}</b><br><span class="sub">${esc([K(i.kind).one, i.by, i.year].filter(Boolean).join(', '))}</span></span><span class="sub">${sub(i)}</span></button>`;
@@ -577,6 +613,7 @@ const home = () => {
   if (!items.length) return h + `<div class="empty"><h2>Your shelf is empty</h2><p>Pick what you want to add first. Titles and artwork fill in by themselves. Everything else you write stays on this device.</p><div class="row">${kinds.filter(k => k.on).map(k => `<button class="chip" style="background:var(--bg)" data-a="new" data-kind="${k.id}">${esc(k.one)}</button>`).join('')}</div><div class="row"><button class="btn main" data-a="bulk">Paste a whole list</button><button class="btn" style="background:var(--bg)" data-a="examples">Look around with examples</button></div></div></main>`;
   h += weekStrip();
   if (doing.length) h += `<section><div class="hd"><h2>In progress</h2></div><div class="now">${doing.slice(0, 8).map(nowCard).join('')}</div></section>`;
+  const bare = noCon().length; if (bare) h += `<div class="note"><span>${bare} ${bare === 1 ? 'game needs' : 'games need'} a console, so the case can match it.</span><button class="btn ink" data-a="consoles">Choose</button></div>`;
   const soon = upcoming().slice(0, 3); if (soon.length) h += `<section><div class="hd"><h2>Coming up</h2><button class="lnk" data-a="go" data-to="planner">Planner</button></div>${soon.map(planRow).join('')}</section>`;
   const pins = items.filter(i => i.pin); if (pins.length) h += `<section><div class="hd"><h2>Pinned</h2></div>${shelf(pins, 'pins')}</section>`;
   for (const k of shown()) { const l = want.filter(i => K(i.kind) === k); if (l.length) h += `<section><div class="hd"><h2>${esc(k.name)} up next</h2><button class="lnk" data-a="see" data-s="want" data-kind="${k.id}">See all ${l.length}</button></div>${shelf(l, 'want' + k.id)}</section>`; }
@@ -635,6 +672,7 @@ const settings = () => head('Settings', 'Your shelf lives only on this device') 
 ${psSettings()}
 <section><div class="hd"><h2>Color</h2></div><div class="row">${HUES.map(([h, n]) => `<button class="sw" style="--s:${h}" data-a="hue" data-h="${h}" aria-label="${n}" aria-pressed="${(prefs.hue ?? 285) === h}"></button>`).join('')}</div><label style="margin-top:14px">Any color<input type="range" id="set-hue" min="0" max="359" value="${prefs.hue ?? 285}"></label></section>
 <section><div class="hd"><h2>Your own details</h2></div><p style="margin-bottom:8px">Extra fields that show on everything, such as Platform, Format or Recommended by.</p>${fields.map(f => `<div class="row" style="justify-content:space-between"><span>${esc(f.name)} <span class="sub">${f.type}</span></span><button class="lnk" data-a="unfield" data-id="${f.id}">Remove</button></div>`).join('')}<button class="btn" data-a="newfield">Add a detail</button></section>
+<section><div class="hd"><h2>Your consoles</h2></div><p style="margin-bottom:12px">${myCons().length ? `${esc(myCons().map(c => c.name).join(', '))}. ` : ''}Game cases match the console you play on.</p><button class="btn" data-a="consoles">Choose consoles</button></section>
 <section><div class="hd"><h2>What you track</h2></div>${kinds.map(k => `<label class="tick"><input type="checkbox" id="kind-${k.id}" data-kindon="${k.id}"${k.on ? ' checked' : ''}><span>${esc(k.name)}</span></label>`).join('')}<button class="btn" style="margin-top:10px" data-a="newkind">Add your own kind</button></section>
 <section><div class="hd"><h2>Add many at once</h2></div><button class="btn" data-a="bulk">Paste a list of titles</button></section>
 <section><div class="hd"><h2>Start over</h2></div><button class="btn warn" data-a="wipe">Erase everything on this device</button></section></main>`;
@@ -679,8 +717,9 @@ const detail = (id, keep) => {
   const k = K(i.kind), p = prog(i), inC = cols.filter(c => c.rule ? inCol(c).includes(i) : c.ids.includes(id));
   const facts = [['Coming up', i.due && [i.dueWhat, day(i.due)].filter(Boolean).join(', ')], ['Time spent', spent(i) ? hrs(spent(i)) : ''], ...fields.map(f => [f.name, f.type === 'date' && i.x[f.id] ? day(i.x[f.id]) : i.x[f.id]]), ['Started', i.started && day(i.started)], ['Finished', i.finished && day(i.finished)], ['Times repeated', i.again || ''], ['Tags', i.tags.join(', ')], ['Genres', i.genres.join(', ')], ['Collections', inC.map(c => c.name).join(', ')]].filter(f => f[1]);
   const back = showSheet(`<div class="sh"><button class="btn" data-a="close">Close</button><span class="row"><button class="btn" data-a="fav" aria-pressed="${i.fav}">${i.fav ? '♥ Favorite' : '♡ Favorite'}</button><button class="btn ink" data-a="edit">Edit</button></span></div><div class="bd">
-  <div class="art-hero${i.cover ? ' pic' : ''}">${i.cover ? `<img class="bg" src="${esc(i.cover)}" alt="">` : ''}<div class="spin" tabindex="0" role="button" aria-label="Turn it over"></div>${i.sticky ? `<span class="sticky" style="position:static;transform:rotate(-2deg)">${esc(i.sticky)}</span>` : ''}<div><h1>${esc(i.title)}</h1><p style="margin-top:6px">${esc([k.one, i.year, i.by].filter(Boolean).join(', '))}</p></div><div class="row" style="justify-content:center"><button class="btn main" data-a="${prefs.timer?.id === id ? 'stop' : 'start'}">${prefs.timer?.id === id ? 'Stop timer' : `${ic('play')} Start timer`}</button><button class="btn" style="color:var(--ink)" data-a="pin">${i.pin ? 'Unpin' : 'Pin'}</button>${prefs.offline || (i.cover && i.src) ? '' : '<button class="btn" style="color:var(--ink)" data-a="find">Find artwork</button>'}</div></div>
+  <div class="art-hero${i.cover ? ' pic' : ''}">${i.cover ? `<img class="bg" src="${esc(i.cover)}" alt="">` : ''}<div class="spin" tabindex="0" role="button" aria-label="Turn it over"></div>${i.sticky ? `<span class="sticky" style="position:static;transform:rotate(-2deg)">${esc(i.sticky)}</span>` : ''}<div><h1>${esc(i.title)}</h1><p style="margin-top:6px">${esc([k.one, i.year, i.by].filter(Boolean).join(', '))}</p></div><div class="row" style="justify-content:center"><button class="btn main" data-a="${prefs.timer?.id === id ? 'stop' : 'start'}">${prefs.timer?.id === id ? 'Stop timer' : `${ic('play')} Start timer`}</button>${conOf(i)?.in ? '<button class="btn" style="color:var(--ink)" data-a="opencase">Open the case</button>' : ''}<button class="btn" style="color:var(--ink)" data-a="pin">${i.pin ? 'Unpin' : 'Pin'}</button>${prefs.offline || (i.cover && i.src) ? '' : '<button class="btn" style="color:var(--ink)" data-a="find">Find artwork</button>'}</div></div>
   <div class="chips">${STAT.map(s => `<button class="chip" data-a="status" data-s="${s}" aria-pressed="${i.status === s}">${esc(label(s, i.kind))}</button>`).join('')}</div>
+  ${i.kind === 'game' ? `<div><h3>Played on</h3><div class="chips">${conChips(conOf(i)?.id, 'setcon', i.id)}<button class="chip" data-a="consoles">${myCons().length ? 'More' : 'Choose your consoles'}</button></div></div>` : ''}
   <div><h3 id="rl">Rating</h3>${rate(i.rating)}</div>
   ${i.seasons.length ? `<div><h3>Seasons</h3>${i.seasons.map((s, n) => `<div class="sea"><span><b>${esc(s.name || 'Season ' + (n + 1))}</b><br><span class="sub">${s.seen}${s.eps ? ` of ${s.eps}` : ''} episodes</span></span><button class="ico" data-a="ep" data-n="${n}" data-d="-1" aria-label="One less">${ic('minus')}</button><button class="ico" data-a="ep" data-n="${n}" data-d="1" aria-label="One more">${ic('plus')}</button></div>`).join('')}</div>`
       : `<div><h3>Progress</h3>${p.of ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : ''}<div class="row"><button class="ico" data-a="step" data-d="-1" aria-label="One less">${ic('minus')}</button><input id="at" type="number" inputmode="decimal" min="0" step="any" value="${p.at}" aria-label="Progress in ${esc(k.unit)}" style="width:92px"><button class="ico" data-a="step" data-d="1" aria-label="One more">${ic('plus')}</button><span>${p.of ? `of ${p.of} ` : ''}${esc(k.unit)}</span></div></div>`}
@@ -725,6 +764,7 @@ const form = keep => {
   <div class="chips">${kinds.filter(x => x.on || x.id === ed.kind).map(x => `<button class="chip" data-a="ekind" data-kind="${x.id}" aria-pressed="${x.id === ed.kind}">${esc(x.one)}</button>`).join('')}</div>
   ${F('title', 'Title', ed.title.trim(), 'autocomplete="off"')}
   <div class="chips">${STAT.map(s => `<button class="chip" data-a="estatus" data-s="${s}" aria-pressed="${ed.status === s}">${esc(label(s, ed.kind))}</button>`).join('')}</div>
+  ${ed.kind === 'game' && myCons().length ? `<div><h3>Played on</h3><div class="chips">${conChips(conOf(ed)?.id, 'econ')}</div></div>` : ''}
   <div><h3 id="rl">Rating</h3>${rate(ed.rating)}<p class="sub">Tap the same star again for a half.</p></div>
   <div class="two">${F('by', esc(k.by), ed.by)}${F('year', 'Release year', ed.year, 'inputmode="numeric"')}</div>
   ${k.seasons || ed.seasons.length ? `<div><h3 style="margin-bottom:8px">Seasons</h3>${ed.seasons.map((s, n) => `<div class="sed"><label>Name<input id="s-name-${n}" data-s="name" data-n="${n}" value="${esc(s.name)}" placeholder="Season ${n + 1}"></label><label>Seen<input id="s-seen-${n}" data-s="seen" data-n="${n}" inputmode="numeric" value="${s.seen}"></label><label>Episodes<input id="s-eps-${n}" data-s="eps" data-n="${n}" inputmode="numeric" value="${s.eps || ''}"></label><button class="ico" data-a="unsea" data-n="${n}" aria-label="Remove season ${n + 1}">${ic('x')}</button></div>`).join('')}<button class="btn" data-a="sea">Add a season</button></div>` : ''}
@@ -796,11 +836,12 @@ const ruleOf = r => r.smart ? { kind: r.rk, status: r.rs, rating: num(r.rr), tag
 
 /* ---------- add: search first, by hand second ---------- */
 const S = { q: '', kind: 'game', list: [], state: '', added: {} }; let st, turn = 0;
-const adder = kind => { ed = null; openId = null; Object.assign(S, { q: '', kind: kind || prefs.last || 'game', list: [], state: '', added: {}, col: curCol() && !curCol().rule ? curCol().id : '' }); showSheet(`<div class="sh"><button class="btn" data-a="close">Done</button><b>Add</b><button class="btn" data-a="hand">By hand</button></div><div class="find"><div class="chips" id="find-kinds"></div><label class="vh" for="find-q">Title</label><input id="find-q" type="search" autocomplete="off" placeholder="Search by title"></div><div class="bd"><div id="find-list" aria-live="polite"></div></div>`, true); found2(); $('find-q').focus({ preventScroll: true }); }; // no slide-in: iOS scrolls the view after a box that is focused while off screen
+const adder = kind => { ed = null; openId = null; Object.assign(S, { q: '', kind: kind || prefs.last || 'game', list: [], state: '', added: {}, col: curCol() && !curCol().rule ? curCol().id : '' }); showSheet(`<div class="sh"><button class="btn" data-a="close">Done</button><b>Add</b><button class="btn" data-a="hand">By hand</button></div><div class="find"><div class="chips" id="find-kinds"></div><div class="chips" id="find-cons" aria-label="Played on"></div><label class="vh" for="find-q">Title</label><input id="find-q" type="search" autocomplete="off" placeholder="Search by title"></div><div class="bd"><div id="find-list" aria-live="polite"></div></div>`, true); found2(); $('find-q').focus({ preventScroll: true }); }; // no slide-in: iOS scrolls the view after a box that is focused while off screen
 const found2 = () => {
   if (!$('find-list')) return;
   for (const r of S.list) { const i = items.find(x => x.src === r.src && x.kind === S.kind); if (i) S.added[r.src] = i.id; }
   $('find-kinds').innerHTML = kinds.filter(k => k.on).map(k => `<button class="chip" data-a="fkind" data-kind="${k.id}" aria-pressed="${S.kind === k.id}">${esc(k.one)}</button>`).join('');
+  const mine = S.kind === 'game' ? myCons() : []; $('find-cons').hidden = mine.length < 2; $('find-cons').innerHTML = mine.length < 2 ? '' : conChips(lastCon(), 'fcon');
   $('find-list').innerHTML = S.list.map((r, n) => `<div class="res"><button class="t" data-a="pickres" data-n="${n}" aria-label="Edit and add ${esc(r.title)}">${r.thumb ? `<img src="${esc(r.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ph"></span>'}<span><b>${esc(r.title)}</b><br><span class="sub">${esc([r.year, r.by || r.line].filter(Boolean).join(', '))}</span></span></button><button class="ico" style="${S.added[r.src] ? '' : 'background:var(--hot);color:var(--hotink)'}" data-a="${S.added[r.src] ? 'open' : 'quick'}" data-n="${n}" data-id="${S.added[r.src] || ''}" aria-label="${S.added[r.src] ? 'Open' : 'Add'} ${esc(r.title)}">${ic(S.added[r.src] ? 'check' : 'plus')}</button></div>`).join('') + (S.state ? `<p style="padding:14px 0">${S.state}</p>` : '') + (S.q.trim() ? `<button class="btn" style="margin-top:10px" data-a="hand">Add “${esc(S.q.trim())}” by hand</button>` : '');
 };
 const search = async () => {
@@ -811,12 +852,12 @@ const search = async () => {
   let l = [], e = false; try { l = await lookup(S.kind, q); } catch { e = true; }
   if (me !== turn) return; S.list = l; S.state = e ? "The catalog didn't answer. You can still add it by hand." : l.length ? '' : 'No match found.'; found2();
 };
-const fromRes = r => cleanItem({ kind: S.kind, title: r.title, by: r.by, year: r.year, about: r.about, genres: r.genres, src: r.src, of: r.of });
+const fromRes = r => cleanItem({ kind: S.kind, title: r.title, by: r.by, year: r.year, about: r.about, genres: r.genres, src: r.src, of: r.of, x: S.kind === 'game' && lastCon() ? { console: lastCon() } : {} });
 
 /* ---------- backup ---------- */
 const pack = async b => { if (!KEY) return JSON.stringify(b); const r = await enc(KEY, b); return JSON.stringify({ app: 'my-shelf', locked: lockRec, iv: b64(r.iv), ct: b64(r.ct) }); };
 const makeBackup = async () => pack({ app: 'my-shelf', version: 1, saved: new Date().toISOString(), items, cols, kinds, plans, fields, days, hue: prefs.hue, pics: (await all('pics')).filter(p => items.some(i => i.pics.includes(p.id))) });
-const makeCsv = () => { const q = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }; return '\ufeff' + [['Title', 'Kind', 'Status', 'Rating out of 5', 'By', 'Year', 'Started', 'Finished', 'Progress', 'Total', 'Tags', 'Genres', 'Minutes', 'Collections', 'Sticky note', 'Thoughts', 'Journal', ...fields.map(f => f.name)], ...items.map(i => { const p = prog(i); return [i.title, K(i.kind).one, label(i.status, i.kind), i.rating ? i.rating / 2 : '', i.by, i.year, i.started, i.finished, p.at, p.of || '', i.tags.join(', '), i.genres.join(', '), spent(i), cols.filter(c => c.rule ? inCol(c).includes(i) : c.ids.includes(i.id)).map(c => c.name).join(', '), i.sticky, i.notes, [...i.log].sort((a, b) => a.date.localeCompare(b.date)).map(l => `${l.date}${l.mins ? ` (${hrs(l.mins)})` : ''}: ${l.text}`).join('\n'), ...fields.map(f => i.x[f.id])]; })].map(r => r.map(q).join(',')).join('\r\n'); };
+const makeCsv = () => { const q = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }; return '\ufeff' + [['Title', 'Kind', 'Status', 'Rating out of 5', 'By', 'Year', 'Started', 'Finished', 'Progress', 'Total', 'Tags', 'Genres', 'Minutes', 'Collections', 'Sticky note', 'Thoughts', 'Journal', 'Console', ...fields.map(f => f.name)], ...items.map(i => { const p = prog(i); return [i.title, K(i.kind).one, label(i.status, i.kind), i.rating ? i.rating / 2 : '', i.by, i.year, i.started, i.finished, p.at, p.of || '', i.tags.join(', '), i.genres.join(', '), spent(i), cols.filter(c => c.rule ? inCol(c).includes(i) : c.ids.includes(i.id)).map(c => c.name).join(', '), i.sticky, i.notes, [...i.log].sort((a, b) => a.date.localeCompare(b.date)).map(l => `${l.date}${l.mins ? ` (${hrs(l.mins)})` : ''}: ${l.text}`).join('\n'), conOf(i)?.name || '', ...fields.map(f => i.x[f.id])]; })].map(r => r.map(q).join(',')).join('\r\n'); };
 let out = null;
 const saveFile = async (text, name, type, isBackup, title) => {
   out = { text, name, type, file: new File([text], name, { type }) };
@@ -857,7 +898,19 @@ const A = {
   go: d => { arrange = false; if (route() === d.to) scrollTo(0, 0); location.hash = d.to; },
   open: d => detail(d.id), close: closeSheet,
   new: d => adder(d.kind || (route() === 'library' ? lib.kind : '')),
-  hand: () => { const i = blank(S.kind); if (S.q.trim()) i.title = S.q.trim(); edit(i, true); if (S.col) { ed.cols = [S.col]; edWas = JSON.stringify(ed); form(); } },
+  hand: () => { const i = blank(S.kind); if (S.q.trim()) i.title = S.q.trim(); if (i.kind === 'game' && lastCon()) i.x.console = lastCon(); edit(i, true); if (S.col) { ed.cols = [S.col]; edWas = JSON.stringify(ed); form(); } },
+  fcon: async d => { prefs.con = d.c; found2(); await savePrefs(); },
+  econ: d => { ed.x.console = ed.x.console === d.c ? '' : d.c; keepDraft(); form(true); },
+  setcon: async d => { const i = items.find(x => x.id === d.id); if (!i) return; i.x.console = i.x.console === d.c && !ask.open ? '' : d.c; await saveItem(i); if (!ask.open) return refresh(); for (const b of ask.querySelectorAll(`[data-id="${d.id}"]`)) b.setAttribute('aria-pressed', b.dataset.c === d.c); },
+  opencase: () => sheet.querySelector('.spin')?.openCase(),
+  consdone: () => reply([...ask.querySelectorAll('[data-con]')].filter(x => x.checked).map(x => x.dataset.con)),
+  consoles: async () => {
+    const had = myCons(), l = await box(`<h2>Which consoles do you play on?</h2><p>Game cases will match. This stays on your device.</p><div>${CONS.map(c => `<label class="tick"><input type="checkbox" data-con="${c.id}"${had.includes(c) ? ' checked' : ''}><span>${esc(c.name)}</span></label>`).join('')}</div><div class="row"><button class="btn main" data-a="consdone">Save</button><button class="btn" data-a="no">Cancel</button></div>`);
+    if (!l) return; prefs.cons = l; await savePrefs(); const todo = noCon(), mine = myCons();
+    if (mine.length === 1) for (const i of todo) { i.x.console = mine[0].id; await saveItem(i); }
+    else if (mine.length && todo.length) await box(`<h2>What do you play these on?</h2><div>${todo.map(i => `<div class="sort"><b>${esc(i.title)}</b><div class="chips">${conChips('', 'setcon', i.id)}<button class="chip" data-a="setcon" data-c="none" data-id="${i.id}" aria-pressed="false">Something else</button></div></div>`).join('')}</div><button class="btn main" data-a="no">Done</button>`);
+    refresh();
+  },
   fkind: d => { S.kind = d.kind; search(); },
   quick: async d => { const r = S.list[d.n], i = fromRes(r); S.added[r.src] = i.id; prefs.last = i.kind; await saveItem(i); await savePrefs(); const c = cols.find(c => c.id === S.col); if (c) { c.ids.push(i.id); await saveCols(); } found2(); toast(`Added ${i.title}`); if (await mergeFound(i.id, await fill(clone(i), r)) && !sheet.open) render(); },
   pickres: async d => { const r = S.list[d.n]; toast('Getting details…'); const i = await fill(fromRes(r), r); hideToast(); if (!sheet.open || ed) return; edit(i, true); if (S.col) ed.cols = [S.col]; edWas = ''; form(); keepDraft(); },

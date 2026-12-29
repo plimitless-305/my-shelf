@@ -6,3 +6,4 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.open(NAME).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
 });
+// 2026-12-29: game cases follow the console. (Any change to this file makes the app fetch its new version.)
