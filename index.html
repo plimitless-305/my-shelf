@@ -82,6 +82,11 @@ dialog[open]{display:flex;flex-direction:column}dialog:not([open]){display:none}
 #sheet{height:calc(100dvh - 24px - env(safe-area-inset-top))}
 #ask{width:min(440px,calc(100% - 32px));border-radius:22px;margin:auto;max-height:90dvh}
 @media(min-width:720px){#sheet{height:min(860px,92dvh);border-radius:24px;margin:auto}}
+/* While the phone's keyboard is up, dialogs fit the part of the screen that is still visible. */
+.kb #sheet{top:calc(var(--vt) + 12px + env(safe-area-inset-top));bottom:auto;height:calc(var(--vh) - 12px - env(safe-area-inset-top));margin:0 auto}
+.kb #ask{top:calc(var(--vt) + 12px + env(safe-area-inset-top));bottom:auto;max-height:calc(var(--vh) - 24px - env(safe-area-inset-top));margin:0 auto}
+@media(max-width:719px){html:has(dialog[open]){overflow:hidden}}
+.find{flex:none;display:grid;gap:12px;padding:12px 16px;border-bottom:1.5px solid var(--line)}.find+.bd{padding-top:8px}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1.5px solid var(--line)}
 .bd{overflow-y:auto;overscroll-behavior:contain;padding:18px 16px calc(28px + env(safe-area-inset-bottom));display:grid;gap:20px;align-content:start;grid-auto-rows:max-content;flex:1}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;max-width:66ch}
@@ -153,7 +158,7 @@ input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;disp
 nav{inset:auto 12px calc(10px + env(safe-area-inset-bottom))!important;max-width:460px;margin:auto;padding:0!important;border:0!important;border-radius:32px;background:light-dark(#ffffffd9,#211c33d9)!important;-webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);box-shadow:0 10px 34px #0004,inset 0 0 0 1px light-dark(#fff,#fff2)}
 nav .add{transform:none!important;border-radius:50%!important;background:linear-gradient(140deg,oklch(.72 .19 calc(var(--h) + 110)),oklch(.55 .22 calc(var(--h) + 30)))!important;color:#fff!important}
 button{transition:scale .25s cubic-bezier(.2,1.6,.4,1)}button:active{scale:.95}.bx:active,.flow button:active{scale:1}
-#sheet,#ask{transition:translate .42s cubic-bezier(.2,.95,.25,1),opacity .25s,overlay .42s allow-discrete,display .42s allow-discrete}#sheet:not([open]){translate:0 100%}#ask:not([open]){opacity:0;translate:0 24px}@starting-style{#sheet[open]{translate:0 100%}#ask[open]{opacity:0;translate:0 24px}}
+#sheet,#ask{transition:translate .42s cubic-bezier(.2,.95,.25,1),opacity .25s,overlay .42s allow-discrete,display .42s allow-discrete}#sheet:not([open]){translate:0 100%}#ask:not([open]){opacity:0;translate:0 24px}@starting-style{#sheet[open]{translate:0 100%}#sheet.still[open]{translate:0;opacity:0}#ask[open]{opacity:0;translate:0 24px}}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.week button{display:grid;gap:7px;align-content:start;text-align:center;font-size:13px;font-weight:650;color:var(--soft);min-height:80px}.week i{display:block;aspect-ratio:2/3;border-radius:6px;background:var(--tint)}.week .now-day{color:var(--hot)}.week .now-day i{box-shadow:inset 0 0 0 2px var(--hot)}.week .ring{display:none}.week .cv,.week .cv.sq,.week .cv.gm{aspect-ratio:2/3}
 .enter>*{animation:rise .45s cubic-bezier(.2,.9,.25,1) backwards}.enter>:nth-child(2){animation-delay:.05s}.enter>:nth-child(3){animation-delay:.1s}.enter>:nth-child(4){animation-delay:.15s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -580,7 +585,10 @@ const jotOf = id => jots[id] || { t: '', d: '', m: '', e: '' };
 const saveJots = () => { clearTimeout(jt); if (lockRec && !KEY) return Promise.resolve(); return put('meta', { id: 'jots', v: jots }); };
 const setJot = (id, v) => { if (v && (v.t || v.m || v.e)) jots[id] = v; else delete jots[id]; clearTimeout(jt); jt = setTimeout(saveJots, 400); };
 const sheet = $('sheet'), ask = $('ask');
-const showSheet = html => { const top = sheet.querySelector('.bd')?.scrollTop || 0, same = sheet.open; sheet.innerHTML = html; if (!same) sheet.showModal(); return () => { sheet.querySelector('.bd').scrollTop = top; }; };
+// iOS lays the keyboard over the page and moves the view, so dialogs have to follow what is visible.
+const fitKeys = () => { const v = visualViewport, h = document.documentElement, up = v.scale < 1.05 && h.clientHeight - v.height > 120; h.classList.toggle('kb', up); if (up) { h.style.setProperty('--vt', `${Math.max(0, v.offsetTop)}px`); h.style.setProperty('--vh', `${v.height}px`); } };
+if (window.visualViewport) for (const e of ['resize', 'scroll']) visualViewport.addEventListener(e, fitKeys);
+const showSheet = (html, still) => { const top = sheet.querySelector('.bd')?.scrollTop || 0, same = sheet.open; sheet.innerHTML = html; if (!same) { sheet.classList.toggle('still', !!still); sheet.showModal(); } return () => { sheet.querySelector('.bd').scrollTop = top; }; };
 const loadPics = async root => { for (const im of root.querySelectorAll('img[data-pic]')) { const p = await get('pics', im.dataset.pic); if (p) im.src = p.data; } };
 const detail = (id, keep) => {
   const i = items.find(x => x.id === id); if (!i) return;
@@ -704,7 +712,7 @@ const ruleOf = r => r.smart ? { kind: r.rk, status: r.rs, rating: num(r.rr), tag
 
 /* ---------- add: search first, by hand second ---------- */
 const S = { q: '', kind: 'game', list: [], state: '', added: {} }; let st, turn = 0;
-const adder = kind => { ed = null; openId = null; Object.assign(S, { q: '', kind: kind || prefs.last || 'game', list: [], state: '', added: {}, col: curCol() && !curCol().rule ? curCol().id : '' }); showSheet(`<div class="sh"><button class="btn" data-a="close">Done</button><b>Add</b><button class="btn" data-a="hand">By hand</button></div><div class="bd"><div class="chips" id="find-kinds"></div><label class="vh" for="find-q">Title</label><input id="find-q" type="search" autocomplete="off" placeholder="Search by title"><div id="find-list" aria-live="polite"></div></div>`); found2(); $('find-q').focus(); };
+const adder = kind => { ed = null; openId = null; Object.assign(S, { q: '', kind: kind || prefs.last || 'game', list: [], state: '', added: {}, col: curCol() && !curCol().rule ? curCol().id : '' }); showSheet(`<div class="sh"><button class="btn" data-a="close">Done</button><b>Add</b><button class="btn" data-a="hand">By hand</button></div><div class="find"><div class="chips" id="find-kinds"></div><label class="vh" for="find-q">Title</label><input id="find-q" type="search" autocomplete="off" placeholder="Search by title"></div><div class="bd"><div id="find-list" aria-live="polite"></div></div>`, true); found2(); $('find-q').focus({ preventScroll: true }); }; // no slide-in: iOS scrolls the view after a box that is focused while off screen
 const found2 = () => {
   if (!$('find-list')) return;
   for (const r of S.list) { const i = items.find(x => x.src === r.src && x.kind === S.kind); if (i) S.added[r.src] = i.id; }
