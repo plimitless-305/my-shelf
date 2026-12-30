@@ -887,7 +887,7 @@ const mountFlow = el => {
       if (e.side !== side) { e.classList.toggle('r', side === 'r'); e.classList.toggle('l', side === 'l'); e.side = side; } if (o && e.fill) e.fill();
     }
     fronts();
-    for (const [n, e] of live) if (n < a - 12 || n > z + 12) { e.remove(); live.delete(n); }
+    for (const [n, e] of live) { const off = n < a || n > z; if (e.off !== off) e.hidden = e.off = off; if (n < a - 12 || n > z + 12) { e.remove(); live.delete(n); } }
     if (c !== at) { live.get(at)?.setAttribute('aria-label', 'Bring forward ' + l[at].title); at = c; live.get(c)?.setAttribute('aria-label', 'Open ' + l[c].title); caption(c); }
     if (vel || intro) kick();
   };
@@ -1710,7 +1710,14 @@ const boot = async () => {
   if (lockRec) lockScreen(); else await load();
 };
 boot();
-if (location.protocol === 'https:' && 'serviceWorker' in navigator && self === top) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* A new version is looked for when you open the app or come back to it, and takes over once you have paused, never while something is open or being saved. Without this, an app left open on a Mac stayed on the version it started with. */
+if (location.protocol === 'https:' && 'serviceWorker' in navigator && self === top) {
+  const sw = navigator.serviceWorker, had = !!sw.controller; let looked = Date.now(), used = Date.now(), ready = false, wait;
+  for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove']) addEventListener(e, () => { used = Date.now(); }, { passive: true, capture: true });
+  const swap = () => { if (ready && !ed && !sheet.open && !ask.open && !busyTyping() && !syBusy && !psBusy && !filling && !(lockRec && KEY) && (document.hidden || Date.now() - used > 20000)) { clearInterval(wait); location.reload(); } };
+  sw.addEventListener('controllerchange', () => { if (had && !ready) { ready = true; wait = setInterval(swap, 3000); } });
+  sw.register('sw.js').then(r => { const look = () => { if (!document.hidden && Date.now() - looked > 6e5) { looked = Date.now(); r.update().catch(() => {}); } }; document.addEventListener('visibilitychange', look); addEventListener('focus', look); setInterval(look, 6e5); }).catch(() => {});
+}
 }
 </script>
 </body>
