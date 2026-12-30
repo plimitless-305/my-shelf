@@ -121,7 +121,7 @@ input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;disp
 .stage::before{content:"";position:absolute;inset:auto 0 0;height:var(--floor);background:linear-gradient(color-mix(in oklab,var(--ink) 13%,transparent),transparent 60%)}
 .bx{position:absolute;left:0;bottom:var(--floor);width:0;height:var(--H);transform-style:preserve-3d;will-change:transform;padding:0;display:block}
 .bx .f{position:absolute;top:0;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:block;background:var(--c);color:var(--k)}
-.flow .fore,.flow .back{display:none}.flow .bx:not(.r) :is(.front,.disc){visibility:hidden}.flow .bx.l .back{display:block}
+.flow .fore,.flow .back{display:none}.flow .bx:not(.r) :is(.front,.disc){visibility:hidden}.flow .bx.l .back{display:block}.flow .spine{backface-visibility:visible;-webkit-backface-visibility:visible}
 .bx .spine{right:0;width:var(--T);border-radius:2px}
 .bx .front{left:0;width:var(--W);transform-origin:0 50%;transform:rotateY(90deg)}
 .bx .back{right:var(--T);width:var(--W);transform-origin:100% 50%;transform:rotateY(-90deg);padding:14px;text-align:left;font-size:13px;line-height:1.4}
@@ -174,7 +174,7 @@ input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;disp
 .o-other .front,.o-food .front,.o-podcast .front{border-radius:3px}
 .o-music .front,.o-podcast .front{box-shadow:inset 6px 0 0 #0005}
 .bx .sd{position:absolute;bottom:-7px;left:calc(var(--T)*-1);width:calc(var(--T) + 8px);height:12px;background:radial-gradient(closest-side,#0007,#0000)}
-.fcap{position:absolute;z-index:99;inset:auto 16px 6px;text-align:center;font-weight:750;line-height:1.2;pointer-events:none}.fcap span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.fcap small{display:block;font-size:13px;font-weight:550;color:var(--soft)}
+.fcap{position:absolute;z-index:3000;inset:auto 16px 6px;text-align:center;font-weight:750;line-height:1.2;pointer-events:none}.fcap span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.fcap small{display:block;font-size:13px;font-weight:550;color:var(--soft)}
 .lg .fcap{left:50%;right:auto;bottom:18px;width:min(330px,calc(100vw - 32px));transform:translateX(-50%);pointer-events:auto;text-align:left;border-radius:22px;padding:14px 16px;background:light-dark(#fffc,#1b1826c4);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 10px 34px #0003,inset 0 0 0 1px light-dark(#fff9,#fff2);font-size:18px}
 .fcap .t{display:block;width:100%;text-align:left;font:inherit;pointer-events:auto}.lg .fcap .bar{margin:10px 0 0}.lg .fcap .btn{white-space:nowrap}.flow:not(.lg) .fcap{left:0;right:auto;bottom:4px;width:min(210px,calc(100vw - 32px))}
 .shelves{display:grid;grid-template-columns:minmax(0,1fr);gap:26px 40px}@media(min-width:900px){.shelves{grid-template-columns:repeat(2,minmax(0,1fr))}.shelves>.long{grid-column:1/-1}.shelves>:not(.long) .flow{width:100%;margin-inline:0}}.shelves .hd{margin-bottom:0}.shelves .hd .sub{font-size:15px;font-weight:550;margin-left:6px;letter-spacing:0}
@@ -840,7 +840,8 @@ const object = (i, H, tag = 'button') => { // on a shelf only the spine is drawn
   if (i.cover) e.style.setProperty('--img', `url("${urlOf(i.cover)}")`);
   if (tag === 'button') { e.dataset.id = i.id; e.tabIndex = -1; }
   e.innerHTML = `<span class="sd"></span>${kind === 'music' ? '<span class="f disc"></span>' : ''}<span class="f fore"></span><span class="f back"></span><span class="f spine"><em>${esc(i.title)}</em>${kind === 'show' && i.seasons.length > 1 ? `<i>${n}</i>` : kind === 'manga' || kind === 'anime' ? '<i></i>' : ''}</span><span class="f front"${kind === 'manga' ? ` data-t="${esc(i.title)}"` : ''}><span class="shade"></span></span>`;
-  e.fill = () => { e.fill = null; e.querySelector('.shade').insertAdjacentHTML('beforebegin', cover(i, 1, W * fx / (h * fy), con?.id === 'brick' ? 0 : undefined).replace(/^<span class="cw">|<\/span>$/g, '')); }; if (tag !== 'button') e.fill();
+  e.shade = e.querySelector('.shade'); e.disc = e.querySelector('.disc');
+  e.fill = () => { e.fill = null; e.shade.insertAdjacentHTML('beforebegin', cover(i, 1, W * fx / (h * fy), con?.id === 'brick' ? 0 : undefined).replace(/^<span class="cw">|<\/span>$/g, '')); }; if (tag !== 'button') e.fill();
   return e;
 };
 /* ---------- the flow: swipe left to right, the thing in front turns to face you ---------- */
@@ -879,14 +880,15 @@ const mountFlow = el => {
     }
     const shift = spot - focus + away;
     if (!big) { const w = capW ||= cap.offsetWidth, t = `translateX(${between(Math.min(EDGE, 4) , spot - w / 2, SW - w - 4).toFixed(1)}px)`; if (cap.t !== t) cap.style.transform = cap.t = t; }
-    for (const [e, px, th, o, n] of row) { // only what changed is written
-      const t = `translate3d(${(px + shift).toFixed(1)}px,${(-o * 5).toFixed(1)}px,0) perspective(1000px) rotateY(${(-th).toFixed(4)}rad)`, y = 60 - Math.round(Math.abs(n - f) * 2), q = o.toFixed(3), side = th > .0005 ? 'r' : th < -.01 ? 'l' : '';
-      if (e.t !== t) e.style.transform = e.t = t; if (e.y !== y) e.style.zIndex = e.y = y; if (e.q !== q) e.style.setProperty('--o', e.q = q);
+    const c = Math.round(f);
+    for (const [e, px, th, o, n] of row) { // only what changed is written. The nearer to the front one, the higher it lies.
+      const t = `translate3d(${(px + shift).toFixed(1)}px,${(-o * 5).toFixed(1)}px,0) perspective(1000px) rotateY(${(-th).toFixed(4)}rad)`, y = n === c ? 2000 : n < c ? n + 1 : 1500 - n, q = o.toFixed(3), side = th > .0005 ? 'r' : th < -.01 ? 'l' : '';
+      if (e.t !== t) e.style.transform = e.t = t; if (e.y !== y) e.style.zIndex = e.y = y; if (e.q !== q) { e.q = q; e.shade.style.opacity = ((1 - o) * .4).toFixed(3); if (e.disc) e.style.setProperty('--o', q); }
       if (e.side !== side) { e.classList.toggle('r', side === 'r'); e.classList.toggle('l', side === 'l'); e.side = side; } if (o && e.fill) e.fill();
     }
     fronts();
     for (const [n, e] of live) if (n < a - 12 || n > z + 12) { e.remove(); live.delete(n); }
-    const c = Math.round(f); if (c !== at) { live.get(at)?.setAttribute('aria-label', 'Bring forward ' + l[at].title); at = c; live.get(c)?.setAttribute('aria-label', 'Open ' + l[c].title); caption(c); }
+    if (c !== at) { live.get(at)?.setAttribute('aria-label', 'Bring forward ' + l[at].title); at = c; live.get(c)?.setAttribute('aria-label', 'Open ' + l[c].title); caption(c); }
     if (vel || intro) kick();
   };
   const fronts = async () => { // the closed ones get their front while nothing moves, nearest first
