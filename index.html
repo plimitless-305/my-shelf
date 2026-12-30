@@ -181,7 +181,7 @@ input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;disp
 .todo .note+.note{margin-top:8px}
 .lg .fcap .p{font-size:14px;font-weight:500;color:var(--soft);margin-top:4px;-webkit-line-clamp:1}.lg .fcap .row{justify-content:space-between;margin-top:8px;flex-wrap:nowrap}.fcap.in>*{animation:rise .38s cubic-bezier(.2,.9,.25,1.15)}
 @keyframes rise{from{opacity:0;transform:translateY(9px)}}
-.amb{background:linear-gradient(light-dark(color-mix(in oklab,var(--tone) 62%,#fff),color-mix(in oklab,var(--tone) 52%,#0b0910)),light-dark(color-mix(in oklab,var(--tone) 24%,#fff),color-mix(in oklab,var(--tone) 22%,#0b0910)) 74%,var(--bg));transition:--tone .7s;padding-top:calc(14px + env(safe-area-inset-top));overflow:hidden}
+.amb{position:relative;isolation:isolate}.wash{position:absolute;inset:0;z-index:-1;will-change:opacity}.amb,.wash{background:linear-gradient(light-dark(color-mix(in oklab,var(--tone) 62%,#fff),color-mix(in oklab,var(--tone) 52%,#0b0910)),light-dark(color-mix(in oklab,var(--tone) 24%,#fff),color-mix(in oklab,var(--tone) 22%,#0b0910)) 74%,var(--bg))}.amb{padding-top:calc(14px + env(safe-area-inset-top));overflow:hidden}
 .amb .top{display:flex;gap:12px;align-items:center;justify-content:space-between}.amb .chip,.amb .ico{background:light-dark(#fff9,#fff2)}.amb .chip[aria-pressed=true]{background:var(--ink)}
 .spin{height:calc(var(--H) + 34px);width:100%;position:relative;touch-action:pan-y;cursor:grab}.spin .bx{left:50%;bottom:20px}.spin .bx .front,.spin .bx .back{box-shadow:none}
 .back h4{margin:0 0 6px;font-size:15px;line-height:1.15}.back p{display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
@@ -848,6 +848,11 @@ const object = (i, H, tag = 'button') => { // on a shelf only the spine is drawn
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), spots = new Map(), facing = new Map(); let flows = [], flowN = 0;
 const shelf = (l, key = '', big = '') => `<div class="flow ${big ? 'lg' : ''}" tabindex="0" role="group" aria-label="Shelf. Use the left and right arrow keys." data-key="${esc(key || 'f' + flowN++)}" data-ids="${l.slice(0, 500).map(i => i.id).join(' ')}" data-v="${hash(l.slice(0, 500).map(i => [i.updated, i.tone, i.title, i.status, i.cover.length, K(i.kind).doing, K(i.kind).want, i.x.console].join()).join('|')) + '.' + today()}" style="height:${big ? 'clamp(406px,54svh,546px)' : '252px'}"></div>`;
 const tall = i => (conOf(i)?.size || SIZE[i.kind] || SIZE.other)[0];
+/* The room takes the color of what is in front: the new light fades in over the old one, one at a time, so the page itself needn't be painted again on every frame. */
+const light = (room, c, now) => {
+  if (!room || room.want === c) return; const set = v => { room.lit = v; room.style.setProperty('--tone', v); }; room.want = c; if (!room.lit || now || calm.matches) return set(c); if (room.fading) return;
+  const next = () => { const t = room.want, w = document.createElement('i'); if (t === room.lit) { room.fading = false; return; } room.fading = true; w.className = 'wash'; w.style.setProperty('--tone', t); room.prepend(w); const a = w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 550, easing: 'ease' }); a.onfinish = a.oncancel = () => { set(t); w.remove(); next(); }; }; next();
+};
 const mountFlow = el => {
   const big = el.classList.contains('lg'), key = route() + el.dataset.key, by = new Map(items.map(i => [i.id, i])), l = el.dataset.ids.split(' ').map(id => by.get(id)).filter(Boolean), STEP = big ? 74 : 56, OPEN = 80 * Math.PI / 180;
   const floor = big ? 150 : 56, H = el.clientHeight - floor - (big ? 26 : 14), live = new Map(), same = l.findIndex(i => i.id === facing.get(key)), tidy = i => H * .97 / tall(i); // everything stands equally tall
@@ -860,7 +865,7 @@ const mountFlow = el => {
     const go = i.status === 'doing' && act(i);
     cap.innerHTML = big ? `<button class="t" data-a="open" data-id="${i.id}"><span>${esc(i.title)}</span></button>${p.of && i.status === 'doing' ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : note ? `<span class="p">${esc(note.slice(0, 160))}</span>` : ''}<div class="row"><small>${i.status === 'doing' ? esc(where(i)) || esc(label(i.status, i.kind)) : `${esc(label(i.status, i.kind))} ${stars(i.rating)}`}</small>${go || (i.status === 'doing' ? '' : `<button class="btn ink" data-a="open" data-id="${i.id}">Open</button>`)}</div>` : `<span>${esc(i.title)}</span><small>${sub(i)}</small>`;
     cap.classList.remove('in'); capW = cap.offsetWidth; cap.classList.add('in');
-    if (big) el.closest('.amb')?.style.setProperty('--tone', toneFor(i));
+    if (big) light(el.closest('.amb'), toneFor(i));
   };
   const paint = now => {
     raf = 0; if (!el.isConnected) return;
@@ -895,7 +900,7 @@ const mountFlow = el => {
     if (filling) return; filling = true; for (;;) { await quiet(); if (!el.isConnected) break; const l = [...live].filter(x => x[1].fill).sort((a, b) => Math.abs(a[0] - at) - Math.abs(b[0] - at)).slice(0, 4); if (!l.length) break; for (const x of l) x[1].fill(); } filling = false;
   };
   const kick = () => { raf ||= requestAnimationFrame(paint); };
-  el.back = () => { size(); el.scrollLeft = (spots.get(key) || 0) * STEP; kick(); }; // after it was moved into a redrawn page
+  el.back = () => { size(); el.scrollLeft = (spots.get(key) || 0) * STEP; kick(); if (big && l[at]) light(el.closest('.amb'), toneFor(l[at]), true); }; // after it was moved into a redrawn page
   const to = n => el.scrollTo({ left: Math.max(0, Math.min(l.length - 1, n)) * STEP, behavior: calm.matches ? 'auto' : 'smooth' });
   el.at = () => at;
   el.spin = n => { if (calm.matches) return to(n); const s = el.scrollLeft, e = n * STEP, far = s > (l.length - 1) * STEP / 2 ? 0 : (l.length - 1) * STEP, t = performance.now(); el.style.scrollSnapType = 'none'; const go = now => { if (!el.isConnected) return; const k = Math.min(1, (now - t) / 2600), a = Math.min(1, k / .38), b = Math.max(0, (k - .38) / .62); el.scrollLeft = k < .38 ? s + (far - s) * (a * a * (3 - 2 * a)) : far + (e - far) * (1 - (1 - b) ** 4); if (k < 1) requestAnimationFrame(go); else el.style.scrollSnapType = ''; }; requestAnimationFrame(go); };
