@@ -8,3 +8,5 @@ self.addEventListener('fetch', e => {
 });
 // 2026-12-29: play time and trophies from the TrimUI Brick. (Any change to this file makes the app fetch its new version.)
 // 2026-12-30: adding searches every kind at once.
+// 2026-12-30: a faster app. New versions are fetched from the site itself, never from a copy the browser kept.
+FILES.forEach((f, n) => { FILES[n] = new Request(f, { cache: 'reload' }); });

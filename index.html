@@ -61,7 +61,7 @@ nav .add{width:56px;height:56px;min-height:0;border-radius:20px;background:var(-
 .cv{position:relative;display:block;width:100%;aspect-ratio:var(--ar,2/3);container-type:inline-size;border-radius:5px 8px 8px 5px;overflow:hidden;text-align:left;background:var(--c);color:var(--k)}
 /* Artwork is always shown whole. Where its shape differs from the case, a soft blur of its own colors fills the rest. */
 .fr{position:absolute;inset:0;overflow:hidden;background:var(--c)}.fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}.fr img.snug{object-fit:fill}.fr img.low{object-position:50% 100%}
-.mist{position:absolute;inset:-6%;background:50%/100% 100% no-repeat;filter:brightness(.78) saturate(1.15)}
+.mist{position:absolute;inset:-6%;background:50%/100% 100% no-repeat;}
 .tt{position:absolute;inset:0 7% auto;display:grid;align-content:center;color:#fff;text-align:center;font-weight:800;line-height:1.1;text-shadow:0 1px 6px #0009;overflow-wrap:anywhere}.tt>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding-block:.08em}
 .cv .art{position:absolute;inset:0;width:100%;height:100%}
 .cv b{position:absolute;inset:9% 9% auto 12%;font-weight:800;line-height:1.08;font-size:clamp(13px,15cqw,30px);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
@@ -114,13 +114,14 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}d
 .story{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none}.story>div{flex:0 0 min(100%,420px);scroll-snap-align:start;min-height:440px;border-radius:26px;background:oklch(.35 .13 calc(var(--h) + var(--d)));color:#fff;padding:26px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}.story .grid{grid-template-columns:repeat(3,1fr)}.story li{font-weight:750;font-size:20px}.story ol{margin:0;padding-left:26px}
 .lock{min-height:100dvh;background:var(--field);display:grid;place-content:center;gap:16px;padding:24px;justify-items:center;text-align:center}.lock form{display:grid;gap:12px;width:min(300px,80vw)}
 input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}a.btn{text-decoration:none;color:inherit}
-@property --tone{syntax:"<color>";inherits:true;initial-value:#8a7fd8}
+@property --tone{syntax:"<color>";inherits:false;initial-value:#8a7fd8}
 .flow{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(50% - 50vw);width:100vw;cursor:grab;outline-offset:-4px;-webkit-user-select:none;user-select:none}.flow::-webkit-scrollbar{display:none}
 .flow .track{position:relative;height:100%}.flow .track>i{position:absolute;top:0;height:1px;width:1px;scroll-snap-align:start}
 .stage{position:sticky;left:0;width:var(--sw,100vw);height:100%;overflow:hidden}
 .stage::before{content:"";position:absolute;inset:auto 0 0;height:var(--floor);background:linear-gradient(color-mix(in oklab,var(--ink) 13%,transparent),transparent 60%)}
 .bx{position:absolute;left:0;bottom:var(--floor);width:0;height:var(--H);transform-style:preserve-3d;will-change:transform;padding:0;display:block}
 .bx .f{position:absolute;top:0;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:block;background:var(--c);color:var(--k)}
+.flow .fore,.flow .back{display:none}.flow .bx:not(.r) :is(.front,.disc){visibility:hidden}.flow .bx.l .back{display:block}.flow .spine{backface-visibility:visible;-webkit-backface-visibility:visible}
 .bx .spine{right:0;width:var(--T);border-radius:2px}
 .bx .front{left:0;width:var(--W);transform-origin:0 50%;transform:rotateY(90deg)}
 .bx .back{right:var(--T);width:var(--W);transform-origin:100% 50%;transform:rotateY(-90deg);padding:14px;text-align:left;font-size:13px;line-height:1.4}
@@ -173,14 +174,14 @@ input[type=range]{accent-color:var(--hot);padding:0}summary{min-height:44px;disp
 .o-other .front,.o-food .front,.o-podcast .front{border-radius:3px}
 .o-music .front,.o-podcast .front{box-shadow:inset 6px 0 0 #0005}
 .bx .sd{position:absolute;bottom:-7px;left:calc(var(--T)*-1);width:calc(var(--T) + 8px);height:12px;background:radial-gradient(closest-side,#0007,#0000)}
-.fcap{position:absolute;z-index:99;inset:auto 16px 6px;text-align:center;font-weight:750;line-height:1.2;pointer-events:none}.fcap span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.fcap small{display:block;font-size:13px;font-weight:550;color:var(--soft)}
+.fcap{position:absolute;z-index:3000;inset:auto 16px 6px;text-align:center;font-weight:750;line-height:1.2;pointer-events:none}.fcap span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.fcap small{display:block;font-size:13px;font-weight:550;color:var(--soft)}
 .lg .fcap{left:50%;right:auto;bottom:18px;width:min(330px,calc(100vw - 32px));transform:translateX(-50%);pointer-events:auto;text-align:left;border-radius:22px;padding:14px 16px;background:light-dark(#fffc,#1b1826c4);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 10px 34px #0003,inset 0 0 0 1px light-dark(#fff9,#fff2);font-size:18px}
 .fcap .t{display:block;width:100%;text-align:left;font:inherit;pointer-events:auto}.lg .fcap .bar{margin:10px 0 0}.lg .fcap .btn{white-space:nowrap}.flow:not(.lg) .fcap{left:0;right:auto;bottom:4px;width:min(210px,calc(100vw - 32px))}
 .shelves{display:grid;grid-template-columns:minmax(0,1fr);gap:26px 40px}@media(min-width:900px){.shelves{grid-template-columns:repeat(2,minmax(0,1fr))}.shelves>.long{grid-column:1/-1}.shelves>:not(.long) .flow{width:100%;margin-inline:0}}.shelves .hd{margin-bottom:0}.shelves .hd .sub{font-size:15px;font-weight:550;margin-left:6px;letter-spacing:0}
 .todo .note+.note{margin-top:8px}
 .lg .fcap .p{font-size:14px;font-weight:500;color:var(--soft);margin-top:4px;-webkit-line-clamp:1}.lg .fcap .row{justify-content:space-between;margin-top:8px;flex-wrap:nowrap}.fcap.in>*{animation:rise .38s cubic-bezier(.2,.9,.25,1.15)}
 @keyframes rise{from{opacity:0;transform:translateY(9px)}}
-.amb{background:linear-gradient(light-dark(color-mix(in oklab,var(--tone) 62%,#fff),color-mix(in oklab,var(--tone) 52%,#0b0910)),light-dark(color-mix(in oklab,var(--tone) 24%,#fff),color-mix(in oklab,var(--tone) 22%,#0b0910)) 74%,var(--bg));transition:--tone .7s;padding-top:calc(14px + env(safe-area-inset-top));overflow:hidden}
+.amb{position:relative;isolation:isolate}.wash{position:absolute;inset:0;z-index:-1;will-change:opacity}.amb,.wash{background:linear-gradient(light-dark(color-mix(in oklab,var(--tone) 62%,#fff),color-mix(in oklab,var(--tone) 52%,#0b0910)),light-dark(color-mix(in oklab,var(--tone) 24%,#fff),color-mix(in oklab,var(--tone) 22%,#0b0910)) 74%,var(--bg))}.amb{padding-top:calc(14px + env(safe-area-inset-top));overflow:hidden}
 .amb .top{display:flex;gap:12px;align-items:center;justify-content:space-between}.amb .chip,.amb .ico{background:light-dark(#fff9,#fff2)}.amb .chip[aria-pressed=true]{background:var(--ink)}
 .spin{height:calc(var(--H) + 34px);width:100%;position:relative;touch-action:pan-y;cursor:grab}.spin .bx{left:50%;bottom:20px}.spin .bx .front,.spin .bx .back{box-shadow:none}
 .back h4{margin:0 0 6px;font-size:15px;line-height:1.15}.back p{display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
@@ -762,6 +763,12 @@ const ART = [
   c => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => `<circle cx="${20 + n % 3 * 30}" cy="${86 + (n / 3 | 0) * 25}" r="${6 + (n * 5) % 7}" fill="${c}"/>`).join('')];
 /* The shape of a stored picture, read from its first bytes so nothing has to wait for it to load. */
 const pics = new Map();
+const urlOf = src => { // a short address for a stored picture. The picture itself is a very long text, and repeating it in the page is what made everything slow.
+  if (!src?.startsWith('data:')) return src || ''; const a = picOf(src);
+  if (!a.u) try { const n = src.indexOf(','), t = atob(src.slice(n + 1)), u = new Uint8Array(t.length); for (let k = 0; k < t.length; k++) u[k] = t.charCodeAt(k); a.u = URL.createObjectURL(new Blob([u], { type: src.slice(5, src.indexOf(';')) })); } catch { a.u = src; }
+  return a.u;
+};
+const forgetPics = () => { for (const a of pics.values()) if (a.u?.startsWith('blob:')) URL.revokeObjectURL(a.u); pics.clear(); queue.length = 0; };
 const picOf = src => {
   let a = pics.get(src); if (a) return a; a = { n: pics.size + 1, r: 0, mist: '' }; pics.set(src, a);
   try {
@@ -776,16 +783,26 @@ const picOf = src => {
   if (!(a.r > 0 && a.r < 20)) a.r = 0;
   return a;
 };
-let mists = Promise.resolve();
-const mistOf = src => { // a tiny copy blown up again: a blur that costs the phone nothing while things move
-  const a = picOf(src);
-  if (!a.mist && !a.busy) { a.busy = true; mists = mists.then(async () => { if (!pics.has(src)) return; const im = new Image(); im.src = src; await im.decode(); if (!pics.has(src)) return; let from = im; for (const n of [48, 7, 28, 96]) { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(from, 0, 0, n, n); from = c; } a.mist = from.toDataURL('image/jpeg', .8); for (const e of document.querySelectorAll(`[data-mist="${a.n}"]`)) e.style.backgroundImage = `url("${a.mist}")`; }).catch(() => {}); }
-  return `<span class="mist" data-mist="${a.n}"${a.mist ? ` style="background-image:url('${a.mist}')"` : ''}></span>`;
+/* Blurred backdrops are made one at a time while nothing moves, the newest first. */
+const queue = [], idle = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 24)), quiet = async () => { do await idle(); while (Date.now() - lastSwipe < 250); };
+let misting = false;
+const mistAll = async () => {
+  if (misting) return; misting = true;
+  while (queue.length) { await quiet(); const src = queue.pop(), a = pics.get(src); if (!a) continue;
+    try { const im = new Image(); im.src = urlOf(src); await im.decode(); if (!pics.has(src)) continue; let from = im, x; for (const n of [48, 7, 28, 96]) { const c = document.createElement('canvas'); c.width = c.height = n; x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(from, 0, 0, n, n); from = c; }
+      a.mist = from.toDataURL('image/jpeg', .8); const p = x.getImageData(0, 0, 96, 96), d = p.data; // the darker one behind covers: brightness .78, saturation 1.15, worked out once instead of on every frame
+      for (let k = 0; k < d.length; k += 4) { const r = d[k] * .78, g = d[k + 1] * .78, b = d[k + 2] * .78, l = -.15 * (.213 * r + .715 * g + .072 * b); d[k] = 1.15 * r + l; d[k + 1] = 1.15 * g + l; d[k + 2] = 1.15 * b + l; } x.putImageData(p, 0, 0); a.dim = from.toDataURL('image/jpeg', .8);
+      for (const e of document.querySelectorAll(`[data-mist="${a.n}"]`)) e.style.backgroundImage = `url("${e.classList.contains('dim') ? a.dim : a.mist}")`; } catch {} }
+  misting = false;
+};
+const mistOf = (src, dim) => { // a tiny copy blown up again: a blur that costs the phone nothing while things move
+  const a = picOf(src), m = dim ? a.dim : a.mist; if (!a.mist && !a.busy) { a.busy = true; queue.push(src); mistAll(); }
+  return `<span class="mist${dim ? ' dim' : ''}" data-mist="${a.n}"${m ? ` style="background-image:url('${m}')"` : ''}></span>`;
 };
 const between = (lo, n, hi) => Math.max(lo, Math.min(hi, n));
 const framed = (i, f, band = 0) => { // the whole picture inside a frame that is f times as wide as it is tall
-  const r = picOf(i.cover).r || f, im = c => `<img class="${c}" src="${esc(i.cover)}" alt="" loading="lazy">`, room = 1 - f / r;
-  return `<span class="fr"${band ? ` style="top:${band * 100}%"` : ''}>${Math.abs(r / f - 1) < .035 ? im('snug') : mistOf(i.cover) + (room > .24 ? `<span class="tt" style="bottom:${(100 - room * 100).toFixed(1)}%;font-size:${between(7, 62 / Math.sqrt(i.title.length + 4), 15).toFixed(1)}cqw"><span>${esc(i.title)}</span></span>` + im('low') : im(''))}</span>`;
+  const r = picOf(i.cover).r || f, im = c => `<img class="${c}" src="${urlOf(i.cover)}" alt="" loading="lazy" decoding="async">`, room = 1 - f / r;
+  return `<span class="fr"${band ? ` style="top:${band * 100}%"` : ''}>${Math.abs(r / f - 1) < .035 ? im('snug') : mistOf(i.cover, 1) + (room > .24 ? `<span class="tt" style="bottom:${(100 - room * 100).toFixed(1)}%;font-size:${between(7, 62 / Math.sqrt(i.title.length + 4), 15).toFixed(1)}cqw"><span>${esc(i.title)}</span></span>` + im('low') : im(''))}</span>`;
 };
 const cover = (i, small, box, band) => { // box: the shape of the whole cover, when something else decides it
   const h = hash(i.title), [c, k, a] = PAL[h % PAL.length], cls = (i.kind === 'music' || i.kind === 'podcast' ? 'sq ' : i.kind === 'game' ? 'gm ' : ''), con = conOf(i), slim = /^switch/.test(con?.id);
@@ -817,54 +834,73 @@ const FRONT = { game: [.91, .88], movie: [.92, .968], manga: [1, .85] };
 const frontOf = i => { const c = conOf(i); return c ? c.id === 'brick' ? [.84, .72] : [.91, .93] : FRONT[i.kind] || [1, 1]; };
 const dims = (i, H) => { let [h, w, t] = conOf(i)?.size || SIZE[i.kind] || SIZE.other; const r = !conOf(i) && !['music', 'podcast'].includes(i.kind) && i.cover && picOf(i.cover).r, [fx, fy] = frontOf(i); if (r) w = h * between(.5, r * fy / fx, .95); // books, movies and the rest take the shape of their own cover
   const thick = i.kind === 'book' && i.of ? .08 + Math.min(i.of, 900) / 900 * .12 : i.kind === 'show' ? .12 + Math.min(i.seasons.length, 8) * .018 : t; return { H: H * h, W: H * w, T: Math.max(13, H * thick) }; };
-const object = (i, H, tag = 'button') => {
+const object = (i, H, tag = 'button') => { // on a shelf only the spine is drawn at first; e.fill() adds the front
   const { H: h, W, T } = dims(i, H), c = toneFor(i), k = i.tone ? (lum(c) > .58 ? '#16121f' : '#fff') : PAL[hash(i.title) % PAL.length][1], kind = SIZE[i.kind] ? i.kind : 'other', n = Math.max(1, i.seasons.length), e = document.createElement(tag);
   const con = conOf(i); e.className = `bx o-${kind}${con ? ' c-' + con.id : ''}`; Object.assign(e, { W, T }); const [fx, fy] = frontOf(i), run = h * (kind === 'manga' ? .6 : kind === 'show' ? .72 : .78); e.style.cssText = `--fs:${between(8, Math.min(T * .52, run / (i.title.length * .6)), 17).toFixed(1)}px;--H:${h}px;--W:${W}px;--T:${T}px;--c:${c};--k:${k};--p:${con?.p || '#33343c'};--cb:${con?.b || '#fff'};--ck:${con?.k || '#111'};--n:${n}`;
-  if (i.cover) e.style.setProperty('--img', `url("${i.cover}")`);
+  if (i.cover) e.style.setProperty('--img', `url("${urlOf(i.cover)}")`);
   if (tag === 'button') { e.dataset.id = i.id; e.tabIndex = -1; }
-  e.innerHTML = `<span class="sd"></span>${kind === 'music' ? '<span class="f disc"></span>' : ''}<span class="f fore"></span><span class="f back"></span><span class="f spine"><em>${esc(i.title)}</em>${kind === 'show' && i.seasons.length > 1 ? `<i>${n}</i>` : kind === 'manga' || kind === 'anime' ? '<i></i>' : ''}</span><span class="f front"${kind === 'manga' ? ` data-t="${esc(i.title)}"` : ''}>${cover(i, 1, W * fx / (h * fy), con?.id === 'brick' ? 0 : undefined).replace(/^<span class="cw">|<\/span>$/g, '')}<span class="shade"></span></span>`;
+  e.innerHTML = `<span class="sd"></span>${kind === 'music' ? '<span class="f disc"></span>' : ''}<span class="f fore"></span><span class="f back"></span><span class="f spine"><em>${esc(i.title)}</em>${kind === 'show' && i.seasons.length > 1 ? `<i>${n}</i>` : kind === 'manga' || kind === 'anime' ? '<i></i>' : ''}</span><span class="f front"${kind === 'manga' ? ` data-t="${esc(i.title)}"` : ''}><span class="shade"></span></span>`;
+  e.shade = e.querySelector('.shade'); e.disc = e.querySelector('.disc');
+  e.fill = () => { e.fill = null; e.shade.insertAdjacentHTML('beforebegin', cover(i, 1, W * fx / (h * fy), con?.id === 'brick' ? 0 : undefined).replace(/^<span class="cw">|<\/span>$/g, '')); }; if (tag !== 'button') e.fill();
   return e;
 };
 /* ---------- the flow: swipe left to right, the thing in front turns to face you ---------- */
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), spots = new Map(), facing = new Map(); let flows = [], flowN = 0;
-const shelf = (l, key = '', big = '') => `<div class="flow ${big ? 'lg' : ''}" tabindex="0" role="group" aria-label="Shelf. Use the left and right arrow keys." data-key="${esc(key || 'f' + flowN++)}" data-ids="${l.slice(0, 500).map(i => i.id).join(' ')}" style="height:${big ? 'clamp(406px,54svh,546px)' : '252px'}"></div>`;
+const shelf = (l, key = '', big = '') => `<div class="flow ${big ? 'lg' : ''}" tabindex="0" role="group" aria-label="Shelf. Use the left and right arrow keys." data-key="${esc(key || 'f' + flowN++)}" data-ids="${l.slice(0, 500).map(i => i.id).join(' ')}" data-v="${hash(l.slice(0, 500).map(i => [i.updated, i.tone, i.title, i.status, i.cover.length, K(i.kind).doing, K(i.kind).want, i.x.console].join()).join('|')) + '.' + today()}" style="height:${big ? 'clamp(406px,54svh,546px)' : '252px'}"></div>`;
 const tall = i => (conOf(i)?.size || SIZE[i.kind] || SIZE.other)[0];
+/* The room takes the color of what is in front: the new light fades in over the old one, one at a time, so the page itself needn't be painted again on every frame. */
+const light = (room, c, now) => {
+  if (!room || room.want === c) return; const set = v => { room.lit = v; room.style.setProperty('--tone', v); }; room.want = c; if (!room.lit || now || calm.matches) return set(c); if (room.fading) return;
+  const next = () => { const t = room.want, w = document.createElement('i'); if (t === room.lit) { room.fading = false; return; } room.fading = true; w.className = 'wash'; w.style.setProperty('--tone', t); room.prepend(w); const a = w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 550, easing: 'ease' }); a.onfinish = a.oncancel = () => { set(t); w.remove(); next(); }; }; next();
+};
 const mountFlow = el => {
   const big = el.classList.contains('lg'), key = route() + el.dataset.key, by = new Map(items.map(i => [i.id, i])), l = el.dataset.ids.split(' ').map(id => by.get(id)).filter(Boolean), STEP = big ? 74 : 56, OPEN = 80 * Math.PI / 180;
   const floor = big ? 150 : 56, H = el.clientHeight - floor - (big ? 26 : 14), live = new Map(), same = l.findIndex(i => i.id === facing.get(key)), tidy = i => H * .97 / tall(i); // everything stands equally tall
   const box = l.map(i => dims(i, tidy(i))), sin = Math.sin(OPEN), cos = Math.cos(OPEN), wide = b => b.W * sin + b.T * cos + 20, P = [0]; for (const b of box) P.push(P.at(-1) + b.T + 4); // where each one stands when closed
   el.innerHTML = `<div class="track"><div class="stage" style="--floor:${floor}px"><div class="fcap" aria-live="polite"></div></div>${l.map((_, n) => `<i style="left:${n * STEP}px"></i>`).join('')}</div>`;
-  const track = el.firstChild, stage = track.firstChild, cap = stage.firstChild; let SW = 0, EDGE = 16, at = -1, last = null, vel = 0, raf = 0, fresh = !spots.has(key) && !calm.matches, t0 = 0;
-  const size = () => { SW = el.clientWidth; const w = el.closest('.wrap'), r = w?.getBoundingClientRect(); EDGE = Math.max(8, Math.min(SW / 3, r && w ? r.left + parseFloat(getComputedStyle(w).paddingLeft) - el.getBoundingClientRect().left : 16)); if (el.clientWidth < innerWidth - 40) EDGE = 4; el.style.setProperty('--sw', SW + 'px'); track.style.width = SW + (l.length - 1) * STEP + 'px'; };
+  const track = el.firstChild, stage = track.firstChild, cap = stage.firstChild; let capW = 0, filling = false, SW = 0, EDGE = 16, at = -1, last = null, vel = 0, raf = 0, fresh = !spots.has(key) && !calm.matches, t0 = 0;
+  const size = () => { SW = el.clientWidth; const w = el.closest('.wrap'), r = w?.getBoundingClientRect(); EDGE = Math.max(8, Math.min(SW / 3, r && w ? r.left + parseFloat(getComputedStyle(w).paddingLeft) - el.getBoundingClientRect().left : 16)); if (el.clientWidth < innerWidth - 40) EDGE = 4; el.style.setProperty('--sw', SW + 'px'); track.style.width = SW + (l.length - 1) * STEP + 'px'; capW = 0; };
   const caption = n => {
     const i = l[n]; if (!i) return; facing.set(key, i.id); const p = prog(i), note = i.log.at(-1)?.text || i.notes || i.about;
     const go = i.status === 'doing' && act(i);
     cap.innerHTML = big ? `<button class="t" data-a="open" data-id="${i.id}"><span>${esc(i.title)}</span></button>${p.of && i.status === 'doing' ? `<div class="bar"><i style="width:${Math.min(100, p.at / p.of * 100)}%"></i></div>` : note ? `<span class="p">${esc(note.slice(0, 160))}</span>` : ''}<div class="row"><small>${i.status === 'doing' ? esc(where(i)) || esc(label(i.status, i.kind)) : `${esc(label(i.status, i.kind))} ${stars(i.rating)}`}</small>${go || (i.status === 'doing' ? '' : `<button class="btn ink" data-a="open" data-id="${i.id}">Open</button>`)}</div>` : `<span>${esc(i.title)}</span><small>${sub(i)}</small>`;
-    cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
-    if (big) el.closest('.amb')?.style.setProperty('--tone', toneFor(i));
+    cap.classList.remove('in'); capW = cap.offsetWidth; cap.classList.add('in');
+    if (big) light(el.closest('.amb'), toneFor(i));
   };
   const paint = now => {
     raf = 0; if (!el.isConnected) return;
     const f = Math.max(0, Math.min(l.length - 1, el.scrollLeft / STEP)); spots.set(key, f);
     vel = last == null ? 0 : vel * .82 + (f - last) * .9; last = f; if (Math.abs(vel) < .002) vel = 0;
     t0 ||= now; const intro = fresh ? Math.max(0, 1 - (now - t0) / 850) ** 3 : 0; if (!intro) fresh = false;
-    const lean = calm.matches ? 0 : Math.max(-.5, Math.min(.62, vel * 1.5)) + intro * .9, reach = Math.ceil(SW / 24) + 3, a = Math.max(0, Math.floor(f - reach)), z = Math.min(l.length - 1, Math.ceil(f + reach)), row = []; let x = 0, focus = 0;
+    const lean = calm.matches ? 0 : Math.max(-.5, Math.min(.62, vel * 1.5)) + intro * .9, row = []; let x = 0, focus = 0;
+    // The row stays still when it fits. When it doesn't, it slides just enough to reach the other end.
+    const n0 = Math.floor(f), n1 = Math.min(l.length - 1, n0 + 1), k = f - n0, open = wide(box[n0]) * (1 - k) + wide(box[n1]) * k, all = P.at(-1) + open, room = SW - 2 * EDGE - all, spot = EDGE + (room > 0 ? (big ? room / 2 : 0) : l.length > 1 ? room * f / (l.length - 1) : 0) + P[n0] * (1 - k) + P[n1] * k + open / 2;
+    let a = n0, z = n1; const away = intro * SW * .5; // only what fits on the screen, and a little more, exists
+    for (const left = P[n0] - spot - away - 60; a > 0 && P[a] > left; a--); for (const right = P[n1] + SW - spot + 60; z < l.length - 1 && P[z] < right; z++);
     for (let n = a; n <= z; n++) {
       let e = live.get(n); if (!e) { e = object(l[n], tidy(l[n])); e.dataset.n = n; stage.insertBefore(e, cap); live.set(n, e); }
       const d = Math.abs(n - f), u = Math.max(0, 1 - d), o = u * u * (3 - 2 * u), th = OPEN * o + lean * (1 - o), si = Math.sin(Math.abs(th)), w = e.T * Math.cos(th) + e.W * si, gap = 2 + o * 8;
       x += gap; const px = x + e.T * Math.cos(th) + (th < 0 ? e.W * si : 0), mid = x + w / 2; x += w + gap;
       if (d < 1) focus += mid * u; row.push([e, px, th, o, n]);
     }
-    // The row stays still when it fits. When it doesn't, it slides just enough to reach the other end.
-    const n0 = Math.floor(f), n1 = Math.min(l.length - 1, n0 + 1), k = f - n0, open = wide(box[n0]) * (1 - k) + wide(box[n1]) * k, all = P.at(-1) + open, room = SW - 2 * EDGE - all, spot = EDGE + (room > 0 ? (big ? room / 2 : 0) : l.length > 1 ? room * f / (l.length - 1) : 0) + P[n0] * (1 - k) + P[n1] * k + open / 2;
-    const shift = spot - focus + intro * SW * .5;
-    if (!big) { const w = cap.offsetWidth; cap.style.transform = `translateX(${between(Math.min(EDGE, 4) , spot - w / 2, SW - w - 4).toFixed(1)}px)`; }
-    for (const [e, px, th, o, n] of row) { e.style.transform = `translate3d(${(px + shift).toFixed(1)}px,${(-o * 5).toFixed(1)}px,0) perspective(1000px) rotateY(${(-th).toFixed(4)}rad)`; e.style.zIndex = 60 - Math.round(Math.abs(n - f) * 2); e.style.setProperty('--o', o.toFixed(3)); }
-    for (const [n, e] of live) if (n < a || n > z) { e.remove(); live.delete(n); }
-    const c = Math.round(f); if (c !== at) { live.get(at)?.setAttribute('aria-label', 'Bring forward ' + l[at].title); at = c; live.get(c)?.setAttribute('aria-label', 'Open ' + l[c].title); caption(c); }
+    const shift = spot - focus + away;
+    if (!big) { const w = capW ||= cap.offsetWidth, t = `translateX(${between(Math.min(EDGE, 4) , spot - w / 2, SW - w - 4).toFixed(1)}px)`; if (cap.t !== t) cap.style.transform = cap.t = t; }
+    const c = Math.round(f);
+    for (const [e, px, th, o, n] of row) { // only what changed is written. The nearer to the front one, the higher it lies.
+      const t = `translate3d(${(px + shift).toFixed(1)}px,${(-o * 5).toFixed(1)}px,0) perspective(1000px) rotateY(${(-th).toFixed(4)}rad)`, y = n === c ? 2000 : n < c ? n + 1 : 1500 - n, q = o.toFixed(3), side = th > .0005 ? 'r' : th < -.01 ? 'l' : '';
+      if (e.t !== t) e.style.transform = e.t = t; if (e.y !== y) e.style.zIndex = e.y = y; if (e.q !== q) { e.q = q; e.shade.style.opacity = ((1 - o) * .4).toFixed(3); if (e.disc) e.style.setProperty('--o', q); }
+      if (e.side !== side) { e.classList.toggle('r', side === 'r'); e.classList.toggle('l', side === 'l'); e.side = side; } if (o && e.fill) e.fill();
+    }
+    fronts();
+    for (const [n, e] of live) { const off = n < a || n > z; if (e.off !== off) e.hidden = e.off = off; if (n < a - 12 || n > z + 12) { e.remove(); live.delete(n); } }
+    if (c !== at) { live.get(at)?.setAttribute('aria-label', 'Bring forward ' + l[at].title); at = c; live.get(c)?.setAttribute('aria-label', 'Open ' + l[c].title); caption(c); }
     if (vel || intro) kick();
   };
+  const fronts = async () => { // the closed ones get their front while nothing moves, nearest first
+    if (filling) return; filling = true; for (;;) { await quiet(); if (!el.isConnected) break; const l = [...live].filter(x => x[1].fill).sort((a, b) => Math.abs(a[0] - at) - Math.abs(b[0] - at)).slice(0, 4); if (!l.length) break; for (const x of l) x[1].fill(); } filling = false;
+  };
   const kick = () => { raf ||= requestAnimationFrame(paint); };
+  el.back = () => { size(); el.scrollLeft = (spots.get(key) || 0) * STEP; kick(); if (big && l[at]) light(el.closest('.amb'), toneFor(l[at]), true); }; // after it was moved into a redrawn page
   const to = n => el.scrollTo({ left: Math.max(0, Math.min(l.length - 1, n)) * STEP, behavior: calm.matches ? 'auto' : 'smooth' });
   el.at = () => at;
   el.spin = n => { if (calm.matches) return to(n); const s = el.scrollLeft, e = n * STEP, far = s > (l.length - 1) * STEP / 2 ? 0 : (l.length - 1) * STEP, t = performance.now(); el.style.scrollSnapType = 'none'; const go = now => { if (!el.isConnected) return; const k = Math.min(1, (now - t) / 2600), a = Math.min(1, k / .38), b = Math.max(0, (k - .38) / .62); el.scrollLeft = k < .38 ? s + (far - s) * (a * a * (3 - 2 * a)) : far + (e - far) * (1 - (1 - b) ** 4); if (k < 1) requestAnimationFrame(go); else el.style.scrollSnapType = ''; }; requestAnimationFrame(go); };
@@ -884,7 +920,7 @@ const spinner = (el, i) => { // drag to turn the object around, tap to flip it
   const H = Math.min(300, innerHeight * .34), b = object(i, H, 'div'); el.style.setProperty('--H', b.style.getPropertyValue('--H')); el.append(b); b.style.setProperty('--o', 1);
   b.querySelector('.back').innerHTML = `<h4>${esc(i.title)}</h4><p>${esc(i.about || i.notes || [i.by, i.year].filter(Boolean).join(', '))}</p>`;
   const inside = conOf(i)?.in, wide = () => b.classList.contains('wide');
-  if (inside) b.insertAdjacentHTML('beforeend', `<span class="f tray">${inside === 'disc' ? `<span class="dsc">${i.cover ? mistOf(i.cover) + `<img src="${esc(i.cover)}" alt="">` : `<span class="tt"><span>${esc(i.title)}</span></span>`}<b>${conOf(i).tag}</b></span>` : `<span class="gcard"><i><b>${conOf(i).tag}</b>${i.cover ? framed(i, .9) : `<span class="fr"><span class="tt" style="bottom:0;color:var(--k);text-shadow:none;font-size:13cqw"><span>${esc(i.title)}</span></span></span>`}</i></span>`}</span><span class="f lid">${inside === 'card' && i.cover ? mistOf(i.cover) : ''}</span>`);
+  if (inside) b.insertAdjacentHTML('beforeend', `<span class="f tray">${inside === 'disc' ? `<span class="dsc">${i.cover ? mistOf(i.cover) + `<img src="${urlOf(i.cover)}" alt="">` : `<span class="tt"><span>${esc(i.title)}</span></span>`}<b>${conOf(i).tag}</b></span>` : `<span class="gcard"><i><b>${conOf(i).tag}</b>${i.cover ? framed(i, .9) : `<span class="fr"><span class="tt" style="bottom:0;color:var(--k);text-shadow:none;font-size:13cqw"><span>${esc(i.title)}</span></span></span>`}</i></span>`}</span><span class="f lid">${inside === 'card' && i.cover ? mistOf(i.cover) : ''}</span>`);
   let slide = 0; const fit = () => Math.min(.9, (el.clientWidth - 24) / (b.W * 2.02)); // open, both halves stay on screen
   el.openCase = () => { if (!inside) return; const on = b.classList.toggle('wide'), t = sheet.querySelector('[data-a=opencase]'); if (t) t.textContent = on ? 'Close the case' : 'Open the case'; goal = -80 + Math.round((a + 80) / 360) * 360; go(); };
   let a = calm.matches ? -80 : -8, goal = -80, held = null, raf = 0;
@@ -980,7 +1016,14 @@ const results = () => {
   if (lib.view === 'shelf' && !lib.kind) return shown().map(k => [k, l.filter(i => K(i.kind) === k)]).filter(x => x[1].length).map(([k, x]) => `<section><div class="hd"><h2>${esc(k.name)}</h2><button class="lnk" data-a="kind" data-kind="${k.id}">See all ${x.length}</button></div>${shelf(x, 'kind' + k.id)}</section>`).join('');
   return draw(lib.view === 'shelf' ? l : l.slice(0, limit), lib.view) + (l.length > limit && lib.view !== 'shelf' ? `<button class="btn" data-a="more">Show ${Math.min(120, l.length - limit)} more</button>` : '');
 };
-const drawResults = () => { $('results').innerHTML = results(); $('results').querySelectorAll('.flow').forEach(mountFlow); };
+const drawResults = () => paint1($('results'), results());
+/* Redraws part of the page. A shelf that would come out the same keeps its place instead of being built again, and one further down is built when you get near it. */
+const nearby = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { nearby.unobserve(x.target); if (x.target.isConnected && !x.target.back) mountFlow(x.target); } }, { rootMargin: '500px 0px' });
+const paint1 = (root, html) => {
+  const r = route(), id = e => [r, e.className, e.dataset.key, e.dataset.v, e.dataset.ids].join('\n'), had = new Map(); for (const e of root.querySelectorAll('.flow')) e.back ? had.set(e.name1, e) : nearby.unobserve(e);
+  root.innerHTML = html;
+  for (const e of root.querySelectorAll('.flow')) { const k = id(e), o = had.get(k); if (o) { had.delete(k); e.replaceWith(o); o.back(); } else { e.name1 = k; e.getBoundingClientRect().top < innerHeight + 200 ? mountFlow(e) : nearby.observe(e); } }
+};
 const library = () => head('Library', '', `<label class="vh" for="q">Search</label><input id="q" type="search" placeholder="Search titles, people, tags, notes" value="${esc(lib.q)}" autocomplete="off"><div class="chips" style="margin-top:10px"><button class="chip" data-a="kind" data-kind="" aria-pressed="${!lib.kind}">All</button>${shown().map(k => `<button class="chip" data-a="kind" data-kind="${k.id}" aria-pressed="${lib.kind === k.id}">${esc(k.name)}</button>`).join('')}</div>`)
   + `<main class="wrap"><div class="two">${pickOne('lib-status', 'Status', [['', 'Any status'], ...STAT.map(s => [s, label(s, lib.kind)])], lib.status)}${pickOne('lib-sort', 'Sort by', Object.entries(SORT).map(([k, v]) => [k, v[0]]), lib.sort)}${pickOne('lib-view', 'View', VIEWS, lib.view)}</div>${items.length ? '<div><button class="btn" data-a="go" data-to="sort">Set many statuses</button></div>' : ''}<div id="results" style="display:grid;gap:28px">${results()}</div></main>`;
 /* ---------- set statuses: one long list, every status one tap away ---------- */
@@ -1006,10 +1049,10 @@ const srtSet = async (id, s) => {
   toast(`${i.title}: ${label(s, i.kind)}`, 'Undo', async () => { const n = items.find(x => x.id === id); if (!n || n.status !== s) return; Object.assign(n, old); if (on) n.x.sorted = on; else delete n.x.sorted; await saveItem(n); redraw(); });
 };
 const inCol = c => { if (c.rule) { const r = c.rule, t = plain(r.tag); return items.filter(i => (!r.kind || i.kind === r.kind) && (!r.status || i.status === r.status) && i.rating >= r.rating && (!t || [...i.tags, ...i.genres].some(x => plain(x) === t))).sort(SORT[c.sort === 'manual' ? 'added' : c.sort][1]); } const l = c.ids.map(id => items.find(i => i.id === id)).filter(Boolean); return c.sort === 'manual' ? l : l.sort(SORT[c.sort][1]); };
-const collections = () => head('Collections', 'Group anything with anything, in your own order') + `<main class="wrap"><div class="cols">${[...cols].sort((a, b) => b.pin - a.pin).map(c => { const l = inCol(c); return `<button class="col" data-a="go" data-to="c-${c.id}"><span class="fan">${c.cover ? `<img src="${esc(c.cover)}" alt="" style="flex:1;height:100%;object-fit:cover;border-radius:10px">` : l.slice(0, 5).map(i => cover(i, 1, 2 / 3)).join('') || '<span class="none"></span>'}</span><span><h3>${esc(c.name)}</h3><span class="sub">${l.length} ${l.length === 1 ? 'thing' : 'things'}${c.rule ? ', fills itself' : ''}${c.pin ? ', pinned' : ''}</span></span></button>`; }).join('')}</div><div><button class="btn main" data-a="newcol">New collection</button></div></main>`;
+const collections = () => head('Collections', 'Group anything with anything, in your own order') + `<main class="wrap"><div class="cols">${[...cols].sort((a, b) => b.pin - a.pin).map(c => { const l = inCol(c); return `<button class="col" data-a="go" data-to="c-${c.id}"><span class="fan">${c.cover ? `<img src="${urlOf(c.cover)}" alt="" style="flex:1;height:100%;object-fit:cover;border-radius:10px">` : l.slice(0, 5).map(i => cover(i, 1, 2 / 3)).join('') || '<span class="none"></span>'}</span><span><h3>${esc(c.name)}</h3><span class="sub">${l.length} ${l.length === 1 ? 'thing' : 'things'}${c.rule ? ', fills itself' : ''}${c.pin ? ', pinned' : ''}</span></span></button>`; }).join('')}</div><div><button class="btn main" data-a="newcol">New collection</button></div></main>`;
 const collection = c => {
   const l = inCol(c);
-  return head(esc(c.name), esc(c.about), c.cover ? `<img src="${esc(c.cover)}" alt="" style="width:100%;max-height:320px;object-fit:contain;border-radius:18px;margin-top:14px;display:block">` : '') + `<main class="wrap"><div class="two">${pickOne('col-view', 'View', VIEWS, c.view)}${pickOne('col-sort', 'Sort by', [['manual', c.rule ? 'Automatic' : 'My order'], ...Object.entries(SORT).map(([k, v]) => [k, v[0]])], c.sort)}</div><div class="row">${c.rule ? '' : '<button class="btn main" data-a="fill">Add or remove things</button>'}<button class="btn" data-a="pincol">${c.pin ? 'Unpin' : 'Pin'}</button>${!c.rule && c.sort === 'manual' && l.length > 1 ? `<button class="btn" data-a="arrange">${arrange ? 'Done arranging' : 'Arrange'}</button>` : ''}<button class="btn" data-a="editcol">Edit</button></div>${!l.length ? '<div class="empty"><h2>This collection is empty</h2></div>' : arrange && !c.rule && c.sort === 'manual' ? `<div class="list">${l.map((i, n) => `<div>${cover(i)}<b>${esc(i.title)}</b><span class="row"><button class="ico" data-a="mv" data-id="${i.id}" data-d="-1" aria-label="Move ${esc(i.title)} up"${n ? '' : ' disabled'}>${ic('up')}</button><button class="ico" data-a="mv" data-id="${i.id}" data-d="1" aria-label="Move ${esc(i.title)} down"${n < l.length - 1 ? '' : ' disabled'}>${ic('down')}</button></span></div>`).join('')}</div>` : draw(l, c.view)}</main>`;
+  return head(esc(c.name), esc(c.about), c.cover ? `<img src="${urlOf(c.cover)}" alt="" style="width:100%;max-height:320px;object-fit:contain;border-radius:18px;margin-top:14px;display:block">` : '') + `<main class="wrap"><div class="two">${pickOne('col-view', 'View', VIEWS, c.view)}${pickOne('col-sort', 'Sort by', [['manual', c.rule ? 'Automatic' : 'My order'], ...Object.entries(SORT).map(([k, v]) => [k, v[0]])], c.sort)}</div><div class="row">${c.rule ? '' : '<button class="btn main" data-a="fill">Add or remove things</button>'}<button class="btn" data-a="pincol">${c.pin ? 'Unpin' : 'Pin'}</button>${!c.rule && c.sort === 'manual' && l.length > 1 ? `<button class="btn" data-a="arrange">${arrange ? 'Done arranging' : 'Arrange'}</button>` : ''}<button class="btn" data-a="editcol">Edit</button></div>${!l.length ? '<div class="empty"><h2>This collection is empty</h2></div>' : arrange && !c.rule && c.sort === 'manual' ? `<div class="list">${l.map((i, n) => `<div>${cover(i)}<b>${esc(i.title)}</b><span class="row"><button class="ico" data-a="mv" data-id="${i.id}" data-d="-1" aria-label="Move ${esc(i.title)} up"${n ? '' : ' disabled'}>${ic('up')}</button><button class="ico" data-a="mv" data-id="${i.id}" data-d="1" aria-label="Move ${esc(i.title)} down"${n < l.length - 1 ? '' : ' disabled'}>${ic('down')}</button></span></div>`).join('')}</div>` : draw(l, c.view)}</main>`;
 };
 const bars = r => { const top = Math.max(1, ...r.map(x => x[1])); return `<div class="yr">${r.map(([n, v]) => `<div><span>${esc(n)}</span><i style="width:${v / top * 100}%"></i><b>${v}</b></div>`).join('')}</div>`; };
 let tab = 'log';
@@ -1050,12 +1093,12 @@ ${bkSettings()}
 <section><div class="hd"><h2>What you track</h2></div>${kinds.map(k => `<label class="tick"><input type="checkbox" id="kind-${k.id}" data-kindon="${k.id}"${k.on ? ' checked' : ''}><span>${esc(k.name)}</span></label>`).join('')}<button class="btn" style="margin-top:10px" data-a="newkind">Add your own kind</button></section>
 <section><div class="hd"><h2>Add many at once</h2></div><button class="btn" data-a="bulk">Paste a list of titles</button></section>
 <section><div class="hd"><h2>Start over</h2></div><button class="btn warn" data-a="wipe">Erase everything on this device</button></section></main>`;
-let seen = ''; const render = () => {
+let seen = '', drawn = ''; const render = same => { // same: nothing on the page itself was touched, so an unchanged page can stay
   if (lockRec && !KEY) return lockScreen();
   document.documentElement.style.setProperty('--h', prefs.hue ?? 285); $('nav').parentElement.hidden = false;
   const r = route(), c = r.startsWith('c-') && cols.find(c => c.id === r.slice(2));
-  $('app').innerHTML = r === 'library' ? library() : r === 'sort' ? sorter() : r === 'collections' || (r.startsWith('c-') && !c) ? collections() : c ? collection(c) : r === 'logbook' ? logbook() : r === 'planner' ? planner() : r === 'options' ? settings() : home();
-  document.querySelectorAll('.flow').forEach(mountFlow);
+  const html = r === 'library' ? library() : r === 'sort' ? sorter() : r === 'collections' || (r.startsWith('c-') && !c) ? collections() : c ? collection(c) : r === 'logbook' ? logbook() : r === 'planner' ? planner() : r === 'options' ? settings() : home();
+  if (html === drawn && r === seen && (same || r === 'home')) return; paint1($('app'), drawn = html);
   if (r !== seen) $('app').querySelector('main')?.classList.add('enter'); seen = r;
   const cur = c ? 'collections' : r === 'sort' ? 'library' : r;
   $('nav').innerHTML = NAV.map(n => n ? `<button data-a="go" data-to="${n[0]}"${cur === n[0] ? ' aria-current="page"' : ''}>${ic(n[2])}${n[1]}</button>` : `<button class="add" data-a="new" aria-label="Add something">${ic('plus')}</button>`).join('');
@@ -1091,7 +1134,7 @@ const detail = (id, keep) => {
   const k = K(i.kind), p = prog(i), inC = cols.filter(c => c.rule ? inCol(c).includes(i) : c.ids.includes(id));
   const facts = [['Coming up', i.due && [i.dueWhat, day(i.due)].filter(Boolean).join(', ')], ['Time spent', spent(i) ? hrs(spent(i)) : ''], ...fields.map(f => [f.name, f.type === 'date' && i.x[f.id] ? day(i.x[f.id]) : i.x[f.id]]), ['Started', i.started && day(i.started)], ['Finished', i.finished && day(i.finished)], ['Times repeated', i.again || ''], ['Tags', i.tags.join(', ')], ['Genres', i.genres.join(', ')], ['Collections', inC.map(c => c.name).join(', ')]].filter(f => f[1]);
   const back = showSheet(`<div class="sh"><button class="btn" data-a="close">Close</button><span class="row"><button class="btn" data-a="fav" aria-pressed="${i.fav}">${i.fav ? '♥ Favorite' : '♡ Favorite'}</button><button class="btn ink" data-a="edit">Edit</button></span></div><div class="bd">
-  <div class="art-hero${i.cover ? ' pic' : ''}">${i.cover ? `<img class="bg" src="${esc(i.cover)}" alt="">` : ''}<div class="spin" tabindex="0" role="button" aria-label="Turn it over"></div>${i.sticky ? `<span class="sticky" style="position:static;transform:rotate(-2deg)">${esc(i.sticky)}</span>` : ''}<div><h1>${esc(i.title)}</h1><p style="margin-top:6px">${esc([k.one, i.year, i.by].filter(Boolean).join(', '))}</p></div><div class="row" style="justify-content:center"><button class="btn main" data-a="${prefs.timer?.id === id ? 'stop' : 'start'}">${prefs.timer?.id === id ? 'Stop timer' : `${ic('play')} Start timer`}</button>${conOf(i)?.in ? '<button class="btn" style="color:var(--ink)" data-a="opencase">Open the case</button>' : ''}<button class="btn" style="color:var(--ink)" data-a="pin">${i.pin ? 'Unpin' : 'Pin'}</button>${prefs.offline || (i.cover && i.src) ? '' : '<button class="btn" style="color:var(--ink)" data-a="find">Find artwork</button>'}</div></div>
+  <div class="art-hero${i.cover ? ' pic' : ''}">${i.cover ? `<img class="bg" src="${urlOf(i.cover)}" alt="">` : ''}<div class="spin" tabindex="0" role="button" aria-label="Turn it over"></div>${i.sticky ? `<span class="sticky" style="position:static;transform:rotate(-2deg)">${esc(i.sticky)}</span>` : ''}<div><h1>${esc(i.title)}</h1><p style="margin-top:6px">${esc([k.one, i.year, i.by].filter(Boolean).join(', '))}</p></div><div class="row" style="justify-content:center"><button class="btn main" data-a="${prefs.timer?.id === id ? 'stop' : 'start'}">${prefs.timer?.id === id ? 'Stop timer' : `${ic('play')} Start timer`}</button>${conOf(i)?.in ? '<button class="btn" style="color:var(--ink)" data-a="opencase">Open the case</button>' : ''}<button class="btn" style="color:var(--ink)" data-a="pin">${i.pin ? 'Unpin' : 'Pin'}</button>${prefs.offline || (i.cover && i.src) ? '' : '<button class="btn" style="color:var(--ink)" data-a="find">Find artwork</button>'}</div></div>
   ${seg(i, 'status')}
   ${i.kind === 'game' ? `<div><h3>Played on</h3><div class="chips">${conChips(conOf(i)?.id, 'setcon', i.id)}<button class="chip" data-a="consoles">${myCons().length ? 'More' : 'Choose your consoles'}</button></div></div>` : ''}
   <div><h3 id="rl">Rating</h3>${rate(i.rating)}</div>
@@ -1149,7 +1192,7 @@ const think = async id => {
   const r = await box(`<h2>Add a thought</h2><p>${esc(i.title)}</p><textarea id="tho-text" aria-label="Your thought" placeholder="What did you think?" style="min-height:110px"></textarea><label>Which day was it?<input id="tho-day" type="date" value="${today()}"></label><div class="row"><button class="btn main" data-a="yes">Add to journal</button><button class="btn" data-a="no">Cancel</button></div>`);
   const n = items.find(x => x.id === id); if (!r?.th || !n) return; n.log.push({ id: uid(), date: r.td || today(), text: r.th, mins: 0 }); await saveItem(n); refresh(); toast('Added to your journal');
 };
-const refresh = () => { render(); if (sheet.open && openId && !ed) detail(openId, true); };
+const refresh = () => { if (sheet.open && openId && !ed) detail(openId, true); else render(); }; // the page behind an open item is redrawn when it closes
 
 /* ---------- editor ---------- */
 const blank = kind => cleanItem({ kind: kind || prefs.last || 'game', title: ' ' });
@@ -1181,7 +1224,7 @@ const form = keep => {
 };
 let dt; const keepDraft = () => { clearTimeout(dt); dt = setTimeout(() => { if (ed) { draft = snap(); put('meta', { id: 'draft', v: draft }); } }, 400); };
 const dropDraft = () => { clearTimeout(dt); draft = null; return del('meta', 'draft'); };
-const closeSheet = () => { ed = null; openId = null; sheet.close(); sheet.innerHTML = ''; render(); };
+const closeSheet = () => { ed = null; openId = null; sheet.close(); sheet.innerHTML = ''; render(true); };
 const cancelEdit = async () => { if (JSON.stringify(ed) !== edWas && !await confirmBox('Discard your changes?', 'Discard', 'Keep editing')) return; const back = !ed.isNew && ed.id; await dropDraft(); ed = null; back ? detail(back) : closeSheet(); };
 const saveEdit = async () => {
   if (!ed.title.trim()) { $('f-title').focus(); return toast('Give it a title first.'); }
@@ -1637,13 +1680,13 @@ document.addEventListener('change', async e => {
 addEventListener('hashchange', () => { srt.ids = null; srt.n = 60; if (route() === 'sort') srt.show = unsorted().length ? 'new' : 'all'; render(); scrollTo(0, 0); });
 
 /* ---------- start ---------- */
-const erase = async () => { pics.clear(); sy = null; clearTimeout(syT); for (const s of ['items', 'meta', 'pics']) await del(s, (await raw(s)).map(x => x.id)); KEY = lockRec = null; items = []; cols = []; plans = []; fields = []; skips = []; bkNow = null; bkLast = 0; kinds = clone(KINDS); prefs = { id: 'prefs' }; draft = null; jots = {}; days = {}; clearTimeout(jt); };
-const lockScreen = (msg = '') => { $('nav').parentElement.hidden = true; $('app').innerHTML = `<div class="lock"><h1>My Shelf</h1><form id="unlock"><label class="vh" for="pass-0">Passcode</label><input id="pass-0" type="password" autocomplete="current-password" placeholder="Passcode"><button class="btn main">Unlock</button></form><p role="alert">${msg}</p><button class="lnk" style="color:inherit" data-a="forgot">Forgot it?</button></div>`; $('pass-0').focus(); };
+const erase = async () => { forgetPics(); sy = null; clearTimeout(syT); for (const s of ['items', 'meta', 'pics']) await del(s, (await raw(s)).map(x => x.id)); KEY = lockRec = null; items = []; cols = []; plans = []; fields = []; skips = []; bkNow = null; bkLast = 0; kinds = clone(KINDS); prefs = { id: 'prefs' }; draft = null; jots = {}; days = {}; clearTimeout(jt); };
+const lockScreen = (msg = '') => { drawn = ''; $('nav').parentElement.hidden = true; $('app').innerHTML = `<div class="lock"><h1>My Shelf</h1><form id="unlock"><label class="vh" for="pass-0">Passcode</label><input id="pass-0" type="password" autocomplete="current-password" placeholder="Passcode"><button class="btn main">Unlock</button></form><p role="alert">${msg}</p><button class="lnk" style="color:inherit" data-a="forgot">Forgot it?</button></div>`; $('pass-0').focus(); };
 let lastSave = Promise.resolve();
 const lock = () => { // clear the screen and the key first; the unsaved words are encrypted and stored afterwards, so a storage failure can't keep the app open
   if (!lockRec || !KEY) return;
   const k = KEY, rows = [{ id: 'jots', v: jots }]; if (ed) rows.push({ id: 'draft', v: snap() });
-  sy = null; clearTimeout(syT); nameKey = boxKey = null; pics.clear(); names = new Map(); clearTimeout(dt); clearTimeout(jt); KEY = null; jots = {}; items = []; cols = []; plans = []; fields = []; skips = []; bkNow = null; bkLast = 0; days = {}; draft = null; prefs = { id: 'prefs' }; ed = openId = edBase = null; edWas = ''; S.list = []; S.q = lib.q = ''; out = null;
+  sy = null; clearTimeout(syT); nameKey = boxKey = null; forgetPics(); names = new Map(); clearTimeout(dt); clearTimeout(jt); KEY = null; jots = {}; items = []; cols = []; plans = []; fields = []; skips = []; bkNow = null; bkLast = 0; days = {}; draft = null; prefs = { id: 'prefs' }; ed = openId = edBase = null; edWas = ''; S.list = []; S.q = lib.q = ''; out = null;
   try { reply(null); ask.innerHTML = ''; hideToast(); T.textContent = ''; if (sheet.open) sheet.close(); sheet.innerHTML = ''; } finally { lockScreen(); }
   lastSave = (async () => { const sealed = await Promise.all(rows.map(async r => ({ id: r.id, ...await enc(k, r) }))); await tx('meta', 'readwrite', o => { for (const r of sealed) o.put(r); }); })().catch(() => {});
 };
@@ -1672,7 +1715,14 @@ const boot = async () => {
   if (lockRec) lockScreen(); else await load();
 };
 boot();
-if (location.protocol === 'https:' && 'serviceWorker' in navigator && self === top) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* A new version is looked for when you open the app or come back to it, and takes over once you have paused, never while something is open or being saved. Without this, an app left open on a Mac stayed on the version it started with. */
+if (location.protocol === 'https:' && 'serviceWorker' in navigator && self === top) {
+  const sw = navigator.serviceWorker, had = !!sw.controller; let looked = Date.now(), used = Date.now(), ready = false, wait;
+  for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove']) addEventListener(e, () => { used = Date.now(); }, { passive: true, capture: true });
+  const swap = () => { if (ready && !ed && !sheet.open && !ask.open && !busyTyping() && !syBusy && !psBusy && !filling && !(lockRec && KEY) && (document.hidden || Date.now() - used > 20000)) { clearInterval(wait); location.reload(); } };
+  sw.addEventListener('controllerchange', () => { if (had && !ready) { ready = true; wait = setInterval(swap, 3000); } });
+  sw.register('sw.js').then(r => { const look = () => { if (!document.hidden && Date.now() - looked > 6e5) { looked = Date.now(); r.update().catch(() => {}); } }; document.addEventListener('visibilitychange', look); addEventListener('focus', look); setInterval(look, 6e5); }).catch(() => {});
+}
 }
 </script>
 </body>
